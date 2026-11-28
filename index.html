@@ -817,6 +817,337 @@
             color: #f43f5e;
             border-color: rgba(244, 63, 94, 0.5);
         }
+
+        /* --- ШТОРКА #ТЕГІВ ТА НАЛАШТУВАННЯ #ТЕГІВ (v40) --- */
+        #tags-sheet-panel {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden !important;
+            padding: 0 !important;
+            max-height: 90vh;
+            height: 88vh;
+        }
+        #tags-sheet-body-wrap {
+            position: relative;
+            flex: 1 1 0%;
+            min-height: 0;
+            display: flex;
+        }
+        #tags-sheet-scroll {
+            flex: 1 1 0%;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            padding: 0.5rem 1.25rem 1.5rem 1.25rem;
+        }
+        #tags-sheet-body-wrap.scrub-right #tags-sheet-scroll { padding-right: 2.35rem; }
+        #tags-sheet-body-wrap.scrub-left #tags-sheet-scroll { padding-left: 2.35rem; }
+
+        /* Pin-бар #тегів у шторці */
+        .tags-pin-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.42rem 0.78rem;
+            border-radius: 0.75rem;
+            background-color: rgb(var(--accent-rgb) / 0.14);
+            border: 1px solid rgb(var(--accent-rgb) / 0.42);
+            color: rgb(var(--accent-rgb));
+            font-weight: 800;
+            font-size: 0.82rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            cursor: pointer;
+            transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+        }
+        .tags-pin-chip.is-active {
+            background-color: rgb(var(--accent-rgb));
+            color: var(--on-accent);
+        }
+
+        /* Горизонтальні рейки (верхній блок "Часті") */
+        .tags-rails-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 0.25rem;
+        }
+        .tags-rails-grid {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: max-content;
+            gap: 0.45rem;
+        }
+        .tags-rails-grid.rows-1 { grid-template-rows: repeat(1, minmax(0, auto)); }
+        .tags-rails-grid.rows-2 { grid-template-rows: repeat(2, minmax(0, auto)); }
+        .tags-rails-grid.rows-3 { grid-template-rows: repeat(3, minmax(0, auto)); }
+        .tags-rail-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 0.85rem;
+            min-height: 42px;
+            border-radius: 0.8rem;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-main);
+            font-weight: 800;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            cursor: pointer;
+            transition: border-color 0.15s ease, transform 0.12s ease;
+        }
+        .tags-rail-chip:hover { border-color: rgb(var(--accent-rgb)); }
+        .tags-rail-chip.is-active {
+            background-color: rgb(var(--accent-rgb));
+            border-color: rgb(var(--accent-rgb));
+            color: var(--on-accent);
+        }
+
+        /* Липкий заголовок букви */
+        .tag-alpha-hdr {
+            position: sticky;
+            top: 0;
+            z-index: 6;
+            padding: 0.3rem 0.25rem;
+            margin-top: 0.55rem;
+            margin-bottom: 0.3rem;
+            background-color: var(--bg-surface);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.72rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            color: rgb(var(--accent-rgb));
+            border-bottom: 1px solid var(--border-main);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .tag-alpha-hdr:first-child { margin-top: 0; }
+
+        /* Рядок та плитка тегу */
+        .tag-row-wrap {
+            border-radius: 0.85rem;
+            border: 1px solid var(--border-main);
+            background-color: var(--bg-card);
+            overflow: hidden;
+            transition: border-color 0.15s ease, transform 0.12s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        .tag-row-wrap.is-active {
+            border-color: rgb(var(--accent-rgb));
+            box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / 0.5);
+        }
+        .tag-row-wrap.is-hold-selected {
+            border-color: rgb(var(--accent-rgb));
+            box-shadow: 0 0 0 2px rgb(var(--accent-rgb));
+            transform: scale(1.01);
+        }
+        .tag-row-head {
+            position: relative;
+            display: flex;
+            align-items: stretch;
+            overflow: hidden;
+        }
+        .tag-size-sm .tag-row-head { min-height: 42px; }
+        .tag-size-md .tag-row-head { min-height: 48px; }
+        .tag-size-lg .tag-row-head { min-height: 54px; }
+
+        .tag-pop-bar {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            background-color: rgb(var(--accent-rgb) / 0.09);
+            pointer-events: none;
+            z-index: 0;
+            transition: width 0.25s ease;
+        }
+        .tag-row-main {
+            position: relative;
+            z-index: 1;
+            flex: 1 1 0%;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.45rem 0.75rem;
+            text-align: left;
+            cursor: pointer;
+        }
+        .tag-size-sm .tag-row-name { font-size: 0.84rem; }
+        .tag-size-md .tag-row-name { font-size: 0.92rem; }
+        .tag-size-lg .tag-row-name { font-size: 1rem; }
+        .tag-row-name {
+            font-weight: 800;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .tag-acc-btn {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            padding: 0 0.75rem;
+            min-width: 54px;
+            border-left: 1px solid var(--border-main);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.76rem;
+            font-weight: 900;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .tag-acc-btn.is-open {
+            background-color: rgb(var(--accent-rgb) / 0.12);
+            color: rgb(var(--accent-rgb));
+        }
+        .tag-acc-chev {
+            display: inline-block;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            font-size: 0.7rem;
+        }
+        .tag-acc-btn.is-open .tag-acc-chev { transform: rotate(180deg); }
+
+        .tag-acc-body {
+            border-top: 1px solid var(--border-main);
+            background-color: var(--bg-input);
+            padding: 0.45rem 0.6rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+        .tag-acc-item {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.42rem 0.55rem;
+            border-radius: 0.65rem;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-main);
+            min-width: 0;
+        }
+
+        /* Сітка 2 колонки (Плитка) */
+        .tags-tile-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.45rem;
+        }
+        .tags-tile-grid .tag-row-wrap.is-expanded {
+            grid-column: 1 / -1;
+        }
+
+        /* Боковий скраббер А-Я */
+        #tags-scrubber {
+            position: absolute;
+            top: 0.35rem;
+            bottom: 0.75rem;
+            width: 26px;
+            z-index: 15;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            padding: 4px 0;
+        }
+        #tags-scrubber.visible { display: flex; }
+        #tags-scrubber.side-right { right: 4px; }
+        #tags-scrubber.side-left { left: 4px; }
+        .tag-scrub-letter {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 10px;
+            font-weight: 900;
+            line-height: 1.15;
+            color: var(--text-muted);
+            width: 22px;
+            text-align: center;
+            border-radius: 4px;
+            transition: color 0.1s ease, transform 0.1s ease;
+        }
+        .tag-scrub-letter.active {
+            color: rgb(var(--accent-rgb));
+            transform: scale(1.25);
+        }
+        #tags-scrub-bubble {
+            position: absolute;
+            top: 50%;
+            z-index: 25;
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background-color: rgb(var(--accent-rgb));
+            color: var(--on-accent);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 1.25rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 24px -4px rgb(var(--accent-rgb) / 0.55);
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(-50%) scale(0.75);
+            transition: opacity 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #tags-scrub-bubble.side-right { right: 38px; }
+        #tags-scrub-bubble.side-left { left: 38px; }
+        #tags-scrub-bubble.show {
+            opacity: 1;
+            transform: translateY(-50%) scale(1);
+        }
+
+        /* Плаваюча панель дій для #тегу (аналог Pin-бару на головній, без затемнення) */
+        #tag-action-dock {
+            position: fixed;
+            top: calc(max(env(safe-area-inset-top, 0px), 10px) + 0.45rem);
+            left: 50%;
+            z-index: 88;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+            transform: translate3d(-50%, -140%, 0) scale(0.94);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+            will-change: transform, opacity;
+        }
+        #tag-action-dock.active {
+            transform: translate3d(-50%, 0, 0) scale(1);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        #tag-dock-label {
+            padding: 0.22rem 0.75rem;
+            border-radius: 9999px;
+            background-color: var(--bg-card);
+            border: 1px solid rgb(var(--accent-rgb) / 0.45);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1.25;
+            color: rgb(var(--accent-rgb));
+            max-width: 82vw;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1197,28 +1528,86 @@
         </div>
     </div>
 
+    <!-- ПЛАВАЮЧА ПАНЕЛЬ ДІЙ ДЛЯ #ТЕГІВ (БЕЗ ЗАТЕМНЕННЯ ЕКРАНА) -->
+    <div id="tag-action-dock" aria-hidden="true">
+        <div class="pin-dock-pill">
+            <button type="button" data-action="tag-dock-pin" id="tag-dock-pin-btn" class="pin-drop-zone" title="Закріпити / Відкріпити">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1z"/></svg>
+            </button>
+            <button type="button" data-action="tag-dock-rename" class="pin-drop-zone" style="background-color: rgb(var(--accent-rgb) / 0.14); color: rgb(var(--accent-rgb));" title="Перейменувати">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button type="button" data-action="tag-dock-merge" class="pin-drop-zone" title="Об’єднати з іншим">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></svg>
+            </button>
+            <button type="button" data-action="tag-dock-delete" data-pin-drop="unpin" class="pin-drop-zone" title="Видалити з усіх карток">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
+            <button type="button" data-action="tag-dock-close" class="pin-drop-zone" title="Закрити панель">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div id="tag-dock-label">#тег</div>
+    </div>
+
     <div id="tags-sheet-modal" data-backdrop="close-tags-sheet" class="sheet-backdrop fixed inset-0 bg-black/60 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-        <div id="tags-sheet-panel" class="sheet-panel theme-surface w-full max-w-md rounded-t-2xl sm:rounded-xl p-5 border-t sm:border space-y-4 max-h-[85vh] overflow-y-auto">
-            <div id="tags-drag-handle" class="w-12 h-2 bg-stone-400/50 rounded-full mx-auto -mt-1 cursor-grab active:cursor-grabbing touch-none sm:hidden"></div>
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg bg-accent text-onaccent font-mono-code font-black text-sm flex items-center justify-center">#</span>
-                    <span class="font-black text-base uppercase tracking-tight" id="tags-sheet-title">Усі хештеги</span>
+        <div id="tags-sheet-panel" class="sheet-panel theme-surface w-full max-w-md rounded-t-2xl sm:rounded-xl border-t sm:border">
+            <div class="px-5 pt-3 pb-3 space-y-2.5 border-b shrink-0" style="border-color: var(--border-main);">
+                <div id="tags-drag-handle" class="w-12 h-2 bg-stone-400/50 rounded-full mx-auto cursor-grab active:cursor-grabbing touch-none sm:hidden"></div>
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-7 h-7 rounded-lg bg-accent text-onaccent font-mono-code font-black text-sm flex items-center justify-center shrink-0">#</span>
+                        <span class="font-black text-base uppercase tracking-tight truncate" id="tags-sheet-title">Усі хештеги</span>
+                        <span id="tags-sheet-total" class="px-2 py-0.5 rounded-md bg-accent/15 text-accent text-xs font-mono-code font-black shrink-0">0</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-action="open-tagsettings-from-tags" title="Налаштування #тегів" class="key-press w-9 h-9 rounded-lg theme-input flex items-center justify-center hover:text-accent transition">
+                            <svg class="w-4 h-4 mono-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        </button>
+                        <button type="button" data-action="close-tags-sheet" class="key-press w-9 h-9 rounded-lg theme-input flex items-center justify-center"><svg class="w-4 h-4 mono-icon" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+                    </div>
                 </div>
-                <button data-action="close-tags-sheet" class="key-press w-9 h-9 rounded-lg theme-input flex items-center justify-center"><svg class="w-4 h-4 mono-icon" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
-            </div>
-            <div class="space-y-2">
                 <div class="flex items-center theme-input rounded-lg px-3 py-2">
                     <svg class="w-4 h-4 mono-icon mr-2 shrink-0 opacity-70" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
                     <input id="tags-search-input" type="text" placeholder="Пошук тегу..." class="w-full bg-transparent text-xs sm:text-sm outline-none font-mono-code">
+                    <button type="button" id="tags-search-clear" data-action="clear-tags-search" class="hidden w-6 h-6 rounded-md items-center justify-center theme-muted hover:text-accent shrink-0 ml-1">✕</button>
                 </div>
-                <div class="grid grid-cols-3 gap-1 p-1 rounded-lg theme-input">
-                    <button data-action="set-tags-sort" data-mode="popular" id="tag-sort-popular" class="key-press py-1 rounded-md text-xs font-bold transition">Популярні</button>
-                    <button data-action="set-tags-sort" data-mode="az" id="tag-sort-az" class="key-press py-1 rounded-md text-xs font-bold transition">А–Я</button>
-                    <button data-action="set-tags-sort" data-mode="za" id="tag-sort-za" class="key-press py-1 rounded-md text-xs font-bold transition">Я–А</button>
+                <div class="grid grid-cols-4 gap-1 p-1 rounded-lg theme-input">
+                    <button type="button" data-action="set-tags-sort" data-mode="popular" id="tag-sort-popular" class="key-press py-1.5 rounded-md text-xs font-bold transition">Популярні</button>
+                    <button type="button" data-action="set-tags-sort" data-mode="az" id="tag-sort-az" class="key-press py-1.5 rounded-md text-xs font-bold transition">А–Я</button>
+                    <button type="button" data-action="set-tags-sort" data-mode="za" id="tag-sort-za" class="key-press py-1.5 rounded-md text-xs font-bold transition">Я–А</button>
+                    <button type="button" data-action="set-tags-sort" data-mode="recent" id="tag-sort-recent" class="key-press py-1.5 rounded-md text-xs font-bold transition">Останні</button>
                 </div>
+                <!-- Банер режиму об'єднання тегів -->
+                <div id="tags-merge-bar" class="hidden rounded-xl px-3 py-2 bg-accent/15 border border-accent/40 items-center justify-between gap-2">
+                    <span id="tags-merge-text" class="text-xs font-extrabold text-accent truncate">Обери тег, у який об’єднати…</span>
+                    <button type="button" data-action="cancel-tag-merge" class="key-press px-2.5 py-1 rounded-lg theme-card text-xs font-bold shrink-0">Скасувати</button>
+                </div>
+                <!-- Банер спецфільтра (Одинаки / Схожі дублі) -->
+                <div id="tags-special-bar" class="hidden rounded-xl px-3 py-2 bg-amber-500/15 border border-amber-500/40 items-center justify-between gap-2">
+                    <span id="tags-special-text" class="text-xs font-extrabold text-amber-600 truncate">Ревізія</span>
+                    <button type="button" data-action="clear-tags-special" class="key-press px-2.5 py-1 rounded-lg theme-card text-xs font-bold shrink-0">Усі теги</button>
+                </div>
+                <!-- Pin-бар #тегів -->
+                <div id="tags-pin-bar-wrap" class="hidden items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5"></div>
             </div>
-            <div id="tags-cloud-container" class="flex flex-wrap gap-2 py-1"></div>
+
+            <div id="tags-sheet-body-wrap">
+                <div id="tags-sheet-scroll">
+                    <div id="tags-rails-section" class="hidden space-y-2 pb-3 mb-3 border-b" style="border-color: var(--border-main);">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono-code font-bold uppercase theme-muted">Часті</span>
+                            <span id="tags-rails-count" class="text-[10px] font-mono-code theme-muted"></span>
+                        </div>
+                        <div class="tags-rails-scroll no-scrollbar">
+                            <div id="tags-rails-grid" class="tags-rails-grid rows-2"></div>
+                        </div>
+                    </div>
+                    <div id="tags-cloud-container" class="space-y-1.5"></div>
+                </div>
+                <div id="tags-scrubber" class="side-right" aria-hidden="true"></div>
+                <div id="tags-scrub-bubble" class="side-right" aria-hidden="true">А</div>
+            </div>
         </div>
     </div>
 
@@ -1265,6 +1654,21 @@
                             <div class="min-w-0 space-y-0.5 ml-1">
                                 <div class="text-sm font-extrabold truncate">Вигляд Pin-бару</div>
                                 <div id="settings-pinbar-sub" class="text-xs theme-muted truncate">Іконка та назва</div>
+                            </div>
+                        </div>
+                        <span class="text-accent font-mono-code text-lg font-black shrink-0">›</span>
+                    </button>
+                </div>
+
+                <!-- ВИГЛЯД ТА РОБОТА #ТЕГІВ -->
+                <div class="space-y-2 mt-6">
+                    <div class="text-[11px] font-mono-code font-bold uppercase theme-muted px-1">Хештеги</div>
+                    <button type="button" data-action="open-tagsettings-sheet" class="key-press w-full theme-card border rounded-2xl p-4 flex items-center justify-between gap-3 text-left hover:border-accent transition shadow-xs">
+                        <div class="flex items-center gap-4 min-w-0">
+                            <span class="w-10 h-10 rounded-xl bg-accent/15 text-accent flex items-center justify-center shrink-0 font-mono-code font-black text-base">#</span>
+                            <div class="min-w-0 space-y-0.5 ml-1">
+                                <div class="text-sm font-extrabold truncate">Вигляд та робота #тегів</div>
+                                <div id="settings-tags-sub" class="text-xs theme-muted truncate">Список, рейки, скраббер А–Я та база</div>
                             </div>
                         </div>
                         <span class="text-accent font-mono-code text-lg font-black shrink-0">›</span>
@@ -1450,6 +1854,211 @@
 
             <div class="text-xs theme-muted leading-relaxed px-1 pb-2">
                 Затисни будь-який закріплений сайт у Pin-барі, щоб змінити порядок вліво-вправо або потягнути вгору до швидких дій.
+            </div>
+        </div>
+    </div>
+
+    <!-- ШТОРКА НАЛАШТУВАНЬ #ТЕГІВ -->
+    <div id="tagsettings-sheet-modal" data-backdrop="close-tagsettings-sheet" class="sheet-backdrop fixed inset-0 bg-black/60 z-60 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div id="tagsettings-sheet-panel" class="sheet-panel theme-surface w-full max-w-md rounded-t-2xl sm:rounded-xl p-5 border-t sm:border space-y-5 max-h-[90vh] overflow-y-auto" style="background-color: var(--bg-body);">
+            <div id="tagsettings-drag-handle" class="w-12 h-2 bg-stone-400/50 rounded-full mx-auto -mt-1 cursor-grab active:cursor-grabbing touch-none sm:hidden"></div>
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-accent/15 text-accent flex items-center justify-center shrink-0 font-mono-code font-black text-sm">#</span>
+                    <span class="font-black text-base uppercase tracking-tight">Вигляд та робота #тегів</span>
+                </div>
+                <button type="button" data-action="close-tagsettings-sheet" class="key-press w-9 h-9 rounded-xl theme-input flex items-center justify-center"><svg class="w-4 h-4 mono-icon" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+            </div>
+
+            <!-- 1. ЗОВНІШНІЙ ВИГЛЯД І СІТКА -->
+            <div class="space-y-2">
+                <div class="text-[11px] font-mono-code font-bold uppercase theme-muted px-1">Зовнішній вигляд і сітка</div>
+                <div class="theme-card border rounded-2xl p-4 space-y-3.5 shadow-xs">
+                    <div class="space-y-2">
+                        <div class="text-xs font-extrabold">Формат нижнього списку</div>
+                        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl theme-input">
+                            <button type="button" data-action="set-ts" data-key="layout" data-val="list" id="ts-layout-list" class="key-press py-2 rounded-lg text-xs font-bold transition">Список</button>
+                            <button type="button" data-action="set-ts" data-key="layout" data-val="tile" id="ts-layout-tile" class="key-press py-2 rounded-lg text-xs font-bold transition">Плитка (2 кол.)</button>
+                        </div>
+                    </div>
+                    <div class="space-y-2 pt-3 border-t" style="border-color: var(--border-main);">
+                        <div class="text-xs font-extrabold">Розмір тегів і відступи</div>
+                        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl theme-input">
+                            <button type="button" data-action="set-ts" data-key="size" data-val="sm" id="ts-size-sm" class="key-press py-2 rounded-lg text-xs font-bold transition">Компакт</button>
+                            <button type="button" data-action="set-ts" data-key="size" data-val="md" id="ts-size-md" class="key-press py-2 rounded-lg text-xs font-bold transition">Стандарт</button>
+                            <button type="button" data-action="set-ts" data-key="size" data-val="lg" id="ts-size-lg" class="key-press py-2 rounded-lg text-xs font-bold transition">Великий</button>
+                        </div>
+                    </div>
+                    <button type="button" data-action="toggle-ts" data-key="showHash" class="w-full pt-3 border-t flex items-center justify-between gap-3 text-left" style="border-color: var(--border-main);">
+                        <div class="min-w-0 space-y-0.5 pr-2">
+                            <div class="text-xs font-extrabold">Символ «#» перед назвою</div>
+                            <div class="text-xs theme-muted leading-snug">Якщо вимкнено — показує чисте слово без решітки</div>
+                        </div>
+                        <span id="ts-sw-showHash" class="lb-switch on" role="switch" aria-checked="true"></span>
+                    </button>
+                    <button type="button" data-action="toggle-ts" data-key="showPopBar" class="w-full pt-3 border-t flex items-center justify-between gap-3 text-left" style="border-color: var(--border-main);">
+                        <div class="min-w-0 space-y-0.5 pr-2">
+                            <div class="text-xs font-extrabold">Смужка популярності в рядку</div>
+                            <div class="text-xs theme-muted leading-snug">Тонкий фоновий прогрес-бар «ваги» тегу</div>
+                        </div>
+                        <span id="ts-sw-showPopBar" class="lb-switch on" role="switch" aria-checked="true"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. ПОВЕДІНКА ТА НАВІГАЦІЯ -->
+            <div class="space-y-2">
+                <div class="text-[11px] font-mono-code font-bold uppercase theme-muted px-1">Поведінка та навігація</div>
+                <div class="theme-card border rounded-2xl p-4 space-y-3.5 shadow-xs">
+                    <div class="space-y-2">
+                        <div class="text-xs font-extrabold">Сортування при відкритті</div>
+                        <div class="grid grid-cols-4 gap-1 p-1 rounded-xl theme-input">
+                            <button type="button" data-action="set-ts" data-key="defaultSort" data-val="popular" id="ts-defaultSort-popular" class="key-press py-2 rounded-lg text-xs font-bold transition">Топ</button>
+                            <button type="button" data-action="set-ts" data-key="defaultSort" data-val="az" id="ts-defaultSort-az" class="key-press py-2 rounded-lg text-xs font-bold transition">А–Я</button>
+                            <button type="button" data-action="set-ts" data-key="defaultSort" data-val="za" id="ts-defaultSort-za" class="key-press py-2 rounded-lg text-xs font-bold transition">Я–А</button>
+                            <button type="button" data-action="set-ts" data-key="defaultSort" data-val="recent" id="ts-defaultSort-recent" class="key-press py-2 rounded-lg text-xs font-bold transition">Останні</button>
+                        </div>
+                    </div>
+
+                    <button type="button" data-action="toggle-ts" data-key="showRails" class="w-full pt-3 border-t flex items-center justify-between gap-3 text-left" style="border-color: var(--border-main);">
+                        <div class="min-w-0 space-y-0.5 pr-2">
+                            <div class="text-xs font-extrabold">Верхній блок «Часті» (рейки)</div>
+                            <div class="text-xs theme-muted leading-snug">Горизонтальна стрічка популярних тегів зверху</div>
+                        </div>
+                        <span id="ts-sw-showRails" class="lb-switch on" role="switch" aria-checked="true"></span>
+                    </button>
+                    <div id="ts-rails-opts" class="space-y-2.5 pl-2 border-l-2" style="border-color: rgb(var(--accent-rgb) / 0.35);">
+                        <div class="space-y-1.5">
+                            <div class="text-xs font-bold theme-muted">Кількість рядів рейок</div>
+                            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl theme-input">
+                                <button type="button" data-action="set-ts" data-key="railsRows" data-val="1" id="ts-railsRows-1" class="key-press py-1.5 rounded-lg text-xs font-bold transition">1 ряд</button>
+                                <button type="button" data-action="set-ts" data-key="railsRows" data-val="2" id="ts-railsRows-2" class="key-press py-1.5 rounded-lg text-xs font-bold transition">2 ряди</button>
+                                <button type="button" data-action="set-ts" data-key="railsRows" data-val="3" id="ts-railsRows-3" class="key-press py-1.5 rounded-lg text-xs font-bold transition">3 ряди</button>
+                            </div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="text-xs font-bold theme-muted">Поріг потрапляння у «Часті»</div>
+                            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl theme-input">
+                                <button type="button" data-action="set-ts" data-key="railsMinCount" data-val="2" id="ts-railsMinCount-2" class="key-press py-1.5 rounded-lg text-xs font-bold transition">Від 2+</button>
+                                <button type="button" data-action="set-ts" data-key="railsMinCount" data-val="3" id="ts-railsMinCount-3" class="key-press py-1.5 rounded-lg text-xs font-bold transition">Від 3+</button>
+                                <button type="button" data-action="set-ts" data-key="railsMinCount" data-val="5" id="ts-railsMinCount-5" class="key-press py-1.5 rounded-lg text-xs font-bold transition">Від 5+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" data-action="toggle-ts" data-key="showPinBar" class="w-full pt-3 border-t flex items-center justify-between gap-3 text-left" style="border-color: var(--border-main);">
+                        <div class="min-w-0 space-y-0.5 pr-2">
+                            <div class="text-xs font-extrabold">Pin-бар #тегів у шторці</div>
+                            <div class="text-xs theme-muted leading-snug">Закріплені теги зверху під пошуком</div>
+                        </div>
+                        <span id="ts-sw-showPinBar" class="lb-switch on" role="switch" aria-checked="true"></span>
+                    </button>
+                    <div id="ts-pinbar-opts" class="space-y-1.5 pl-2 border-l-2" style="border-color: rgb(var(--accent-rgb) / 0.35);">
+                        <div class="text-xs font-bold theme-muted">Ліміт закріплених #тегів</div>
+                        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl theme-input">
+                            <button type="button" data-action="set-ts" data-key="pinLimit" data-val="6" id="ts-pinLimit-6" class="key-press py-1.5 rounded-lg text-xs font-bold transition">До 6</button>
+                            <button type="button" data-action="set-ts" data-key="pinLimit" data-val="12" id="ts-pinLimit-12" class="key-press py-1.5 rounded-lg text-xs font-bold transition">До 12</button>
+                            <button type="button" data-action="set-ts" data-key="pinLimit" data-val="30" id="ts-pinLimit-30" class="key-press py-1.5 rounded-lg text-xs font-bold transition">До 30</button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-3 border-t" style="border-color: var(--border-main);">
+                        <div class="text-xs font-extrabold">Боковий скраббер А–Я (у режимах А–Я / Я–А)</div>
+                        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl theme-input">
+                            <button type="button" data-action="set-ts" data-key="scrubber" data-val="right" id="ts-scrubber-right" class="key-press py-2 rounded-lg text-xs font-bold transition">Справа</button>
+                            <button type="button" data-action="set-ts" data-key="scrubber" data-val="left" id="ts-scrubber-left" class="key-press py-2 rounded-lg text-xs font-bold transition">Зліва</button>
+                            <button type="button" data-action="set-ts" data-key="scrubber" data-val="off" id="ts-scrubber-off" class="key-press py-2 rounded-lg text-xs font-bold transition">Вимк.</button>
+                        </div>
+                    </div>
+
+                    <button type="button" data-action="toggle-ts" data-key="rememberScroll" class="w-full pt-3 border-t flex items-center justify-between gap-3 text-left" style="border-color: var(--border-main);">
+                        <div class="min-w-0 space-y-0.5 pr-2">
+                            <div class="text-xs font-extrabold">Запам’ятовувати позицію скролу</div>
+                            <div class="text-xs theme-muted leading-snug">Інакше щоразу відкривати з самого верху</div>
+                        </div>
+                        <span id="ts-sw-rememberScroll" class="lb-switch" role="switch" aria-checked="false"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. ЛОГІКА ТАПІВ І ПОШУКУ -->
+            <div class="space-y-2">
+                <div class="text-[11px] font-mono-code font-bold uppercase theme-muted px-1">Логіка тапів і пошуку</div>
+                <div class="theme-card border rounded-2xl p-4 space-y-3.5 shadow-xs">
+                    <div class="space-y-2">
+                        <div class="text-xs font-extrabold">Короткий тап по назві тегу</div>
+                        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl theme-input">
+                            <button type="button" data-action="set-ts" data-key="tapAction" data-val="filter" id="ts-tapAction-filter" class="key-press py-2 rounded-lg text-xs font-bold transition">Фільтр стрічки</button>
+                            <button type="button" data-action="set-ts" data-key="tapAction" data-val="expand" id="ts-tapAction-expand" class="key-press py-2 rounded-lg text-xs font-bold transition">Розкрити лінки</button>
+                        </div>
+                    </div>
+                    <div class="space-y-2 pt-3 border-t" style="border-color: var(--border-main);">
+                        <div class="text-xs font-extrabold">Пошук усередині шторки</div>
+                        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl theme-input">
+                            <button type="button" data-action="set-ts" data-key="searchScope" data-val="tags" id="ts-searchScope-tags" class="key-press py-2 rounded-lg text-xs font-bold transition">Тільки #теги</button>
+                            <button type="button" data-action="set-ts" data-key="searchScope" data-val="all" id="ts-searchScope-all" class="key-press py-2 rounded-lg text-xs font-bold transition">#Теги + сайти</button>
+                        </div>
+                    </div>
+                    <button type="button" data-action="toggle-ts" data-key="hideSingletons" class="w-full pt-3 border-t flex items-center justify-between gap-3 text-left" style="border-color: var(--border-main);">
+                        <div class="min-w-0 space-y-0.5 pr-2">
+                            <div class="text-xs font-extrabold">Ховати «одинаків» (1 посилання)</div>
+                            <div class="text-xs theme-muted leading-snug">Рідкісні теги сховаються під кнопку внизу списку</div>
+                        </div>
+                        <span id="ts-sw-hideSingletons" class="lb-switch" role="switch" aria-checked="false"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. ГЕНЕРАЦІЯ ТА КАРТКИ -->
+            <div class="space-y-2">
+                <div class="text-[11px] font-mono-code font-bold uppercase theme-muted px-1">Генерація та картки</div>
+                <div class="theme-card border rounded-2xl p-4 space-y-3.5 shadow-xs">
+                    <div class="space-y-2">
+                        <div class="text-xs font-extrabold">Авто-теги при додаванні посилання</div>
+                        <div class="grid grid-cols-4 gap-1 p-1 rounded-xl theme-input">
+                            <button type="button" data-action="set-ts" data-key="autoTagCount" data-val="0" id="ts-autoTagCount-0" class="key-press py-2 rounded-lg text-xs font-bold transition">0</button>
+                            <button type="button" data-action="set-ts" data-key="autoTagCount" data-val="2" id="ts-autoTagCount-2" class="key-press py-2 rounded-lg text-xs font-bold transition">2</button>
+                            <button type="button" data-action="set-ts" data-key="autoTagCount" data-val="4" id="ts-autoTagCount-4" class="key-press py-2 rounded-lg text-xs font-bold transition">4</button>
+                            <button type="button" data-action="set-ts" data-key="autoTagCount" data-val="6" id="ts-autoTagCount-6" class="key-press py-2 rounded-lg text-xs font-bold transition">6</button>
+                        </div>
+                    </div>
+                    <div class="space-y-2 pt-3 border-t" style="border-color: var(--border-main);">
+                        <div class="text-xs font-extrabold">Регістр тегів</div>
+                        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl theme-input">
+                            <button type="button" data-action="set-ts" data-key="tagCase" data-val="lower" id="ts-tagCase-lower" class="key-press py-2 rounded-lg text-xs font-bold transition">нижній (#кіно)</button>
+                            <button type="button" data-action="set-ts" data-key="tagCase" data-val="keep" id="ts-tagCase-keep" class="key-press py-2 rounded-lg text-xs font-bold transition">Як написано (#iOS)</button>
+                        </div>
+                    </div>
+                    <div class="space-y-2 pt-3 border-t" style="border-color: var(--border-main);">
+                        <div class="text-xs font-extrabold">Ліміт тегів на картці в стрічці</div>
+                        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl theme-input">
+                            <button type="button" data-action="set-ts" data-key="cardTagLimit" data-val="0" id="ts-cardTagLimit-0" class="key-press py-2 rounded-lg text-xs font-bold transition">Усі</button>
+                            <button type="button" data-action="set-ts" data-key="cardTagLimit" data-val="2" id="ts-cardTagLimit-2" class="key-press py-2 rounded-lg text-xs font-bold transition">До 2</button>
+                            <button type="button" data-action="set-ts" data-key="cardTagLimit" data-val="3" id="ts-cardTagLimit-3" class="key-press py-2 rounded-lg text-xs font-bold transition">До 3</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. ОБСЛУГОВУВАННЯ БАЗИ -->
+            <div class="space-y-2 pb-3">
+                <div class="text-[11px] font-mono-code font-bold uppercase theme-muted px-1">Обслуговування бази #тегів</div>
+                <div class="theme-card border rounded-2xl overflow-hidden shadow-xs">
+                    <button type="button" data-action="tags-review-singletons" class="key-press w-full p-4 flex items-center justify-between gap-3 text-left hover:opacity-90 transition">
+                        <div class="min-w-0 space-y-0.5">
+                            <div class="text-sm font-extrabold">Ревізія «одинаків» (1 посилання)</div>
+                            <div class="text-xs theme-muted leading-snug">Показати одноразові теги для швидкої чистки</div>
+                        </div>
+                        <span class="text-accent font-mono-code text-lg font-black shrink-0">›</span>
+                    </button>
+                    <button type="button" data-action="tags-review-duplicates" class="key-press w-full p-4 border-t flex items-center justify-between gap-3 text-left hover:opacity-90 transition" style="border-color: var(--border-main);">
+                        <div class="min-w-0 space-y-0.5">
+                            <div class="text-sm font-extrabold">Пошук схожих дублів</div>
+                            <div class="text-xs theme-muted leading-snug">Знайти пари на злиття (#книга / #книги, #кіно / #кино)</div>
+                        </div>
+                        <span class="text-accent font-mono-code text-lg font-black shrink-0">›</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1849,6 +2458,35 @@
         let shakeRandomEnabled = false;
         let pinBarMode = 'both';
         let pinOrder = [];
+        let pinnedTags = [];
+        const DEFAULT_TAG_SETTINGS = {
+            layout: 'list',
+            size: 'md',
+            showHash: true,
+            showPopBar: true,
+            defaultSort: 'popular',
+            showRails: true,
+            railsRows: 2,
+            railsMinCount: 2,
+            showPinBar: true,
+            pinLimit: 12,
+            scrubber: 'right',
+            rememberScroll: false,
+            tapAction: 'filter',
+            searchScope: 'tags',
+            hideSingletons: false,
+            autoTagCount: 4,
+            tagCase: 'lower',
+            cardTagLimit: 0
+        };
+        let tagSettings = { ...DEFAULT_TAG_SETTINGS };
+        let _tagsLastScrollTop = 0;
+        let _expandedTagKeys = new Set();
+        let _showHiddenSingletonsTemp = false;
+        let _tagsSpecialFilter = null;
+        let _tagMergeSource = null;
+        let _activeDockTag = null;
+        let _suppressTagClickUntil = 0;
         let _isPinDragging = false;
         let _suppressPinClickUntil = 0;
 
@@ -2087,7 +2725,7 @@
             try {
                 await _captureItemHistory();
                 checkAndSaveWeeklyAutoSnapshot(false);
-                const state = { items: ITEMS, lockedFolders: Array.from(LOCKED_FOLDERS), pinnedFolders: Array.from(PINNED_FOLDERS), themeMode, viewMode, sortMode, fontScale, shakeRandom: shakeRandomEnabled, pinBarMode, pinOrder };
+                const state = { items: ITEMS, lockedFolders: Array.from(LOCKED_FOLDERS), pinnedFolders: Array.from(PINNED_FOLDERS), themeMode, viewMode, sortMode, fontScale, shakeRandom: shakeRandomEnabled, pinBarMode, pinOrder, pinnedTags, tagSettings };
                 await _idbPut('app_state', state);
             } catch (e) {
                 console.error('IDB Save Error:', e);
@@ -2191,6 +2829,8 @@
             if (typeof parsed.shakeRandom === 'boolean') shakeRandomEnabled = parsed.shakeRandom;
             if (['both', 'title', 'icon'].includes(parsed.pinBarMode)) pinBarMode = parsed.pinBarMode;
             if (Array.isArray(parsed.pinOrder)) pinOrder = parsed.pinOrder.map(x => Number(x)).filter(x => !Number.isNaN(x));
+            if (Array.isArray(parsed.pinnedTags)) pinnedTags = parsed.pinnedTags.map(x => String(x).trim()).filter(Boolean);
+            if (parsed.tagSettings && typeof parsed.tagSettings === 'object') tagSettings = { ...DEFAULT_TAG_SETTINGS, ...parsed.tagSettings };
         }
 
         // --- НАВІГАЦІЯ, APK-СУМІСНИЙ СТЕК #HASH, ЖЕСТИ ВІД КРАЮ ТА ПОДВІЙНИЙ СВАЙП ДЛЯ ВИХОДУ ---
@@ -2298,6 +2938,11 @@
             }
             if (document.getElementById('appearance-sheet-modal')?.classList.contains('open')) {
                 viaHistory ? _hideAppearanceSheet() : closeAppearanceSheet();
+                if (viaHistory) _restoreGuardHash();
+                return true;
+            }
+            if (document.getElementById('tagsettings-sheet-modal')?.classList.contains('open')) {
+                viaHistory ? _hideTagSettingsSheet() : closeTagSettingsSheet();
                 if (viaHistory) _restoreGuardHash();
                 return true;
             }
@@ -2436,7 +3081,7 @@
         }
 
         function _forceCloseAllUI() {
-            _hideSidebar(); _hideCatsSheet(); _hideTagsSheet(); _hideSettingsSheet(); _hideAppearanceSheet(); _hidePinbarSheet(); _hideBackupSheet(); _hideAboutSheet(); _hideCalendarSheet(); _hideEditSheet(); _hideDomainLinksSheet(); _hideBulkEditSheet(); _hideQRModal(); _hideConfirmModal();
+            _hideSidebar(); _hideCatsSheet(); _hideTagsSheet(); _hideTagSettingsSheet(); _hideSettingsSheet(); _hideAppearanceSheet(); _hidePinbarSheet(); _hideBackupSheet(); _hideAboutSheet(); _hideCalendarSheet(); _hideEditSheet(); _hideDomainLinksSheet(); _hideBulkEditSheet(); _hideQRModal(); _hideConfirmModal();
         }
 
         function openMobileSidebar() {
@@ -3155,25 +3800,299 @@
 
         function selectCategoryFromSheet(cat) { selectedFolder = cat; selectedTag = null; renderApp(); closeCategoriesSheet(); closeMobileSidebar(); }
 
-        function openTagsSheet() {
+        function formatTagDisplay(rawTag) {
+            const clean = String(rawTag || '').trim();
+            if (!clean) return '';
+            const noHash = clean.replace(/^#+/, '');
+            return tagSettings.showHash ? ('#' + noHash) : noHash;
+        }
+
+        function normalizeTagForSave(rawTag) {
+            const clean = String(rawTag || '').trim().replace(/^#+/, '');
+            if (!clean) return '';
+            return '#' + (tagSettings.tagCase === 'keep' ? clean : clean.toLowerCase());
+        }
+
+        function hideTagActionDock() {
+            _activeDockTag = null;
+            const dock = document.getElementById('tag-action-dock');
+            if (dock) {
+                dock.classList.remove('active');
+                dock.setAttribute('aria-hidden', 'true');
+            }
+            document.querySelectorAll('.is-hold-selected').forEach(el => el.classList.remove('is-hold-selected'));
+        }
+
+        function showTagActionDock(tagLabel, triggerEl) {
+            _activeDockTag = tagLabel;
+            document.querySelectorAll('.is-hold-selected').forEach(el => el.classList.remove('is-hold-selected'));
+            if (triggerEl) triggerEl.classList.add('is-hold-selected');
+            const dock = document.getElementById('tag-action-dock');
+            const lbl = document.getElementById('tag-dock-label');
+            const pinBtn = document.getElementById('tag-dock-pin-btn');
+            if (!dock) return;
+            const isPinned = pinnedTags.some(t => t.toLowerCase() === tagLabel.toLowerCase());
+            if (lbl) lbl.textContent = formatTagDisplay(tagLabel);
+            if (pinBtn) {
+                pinBtn.title = isPinned ? 'Відкріпити з Pin-бару' : 'Закріпити у Pin-бар';
+                pinBtn.style.backgroundColor = isPinned ? 'rgb(var(--accent-rgb))' : 'var(--bg-input)';
+                pinBtn.style.color = isPinned ? 'var(--on-accent)' : 'var(--text-main)';
+            }
+            dock.classList.add('active');
+            dock.setAttribute('aria-hidden', 'false');
+            try { navigator.vibrate && navigator.vibrate(24); } catch (e) {}
+        }
+
+        function togglePinTag(tagLabel) {
+            if (!tagLabel) return;
+            const low = tagLabel.toLowerCase();
+            const idx = pinnedTags.findIndex(t => t.toLowerCase() === low);
+            if (idx >= 0) {
+                pinnedTags.splice(idx, 1);
+                showToast(`Відкріплено: ${formatTagDisplay(tagLabel)}`);
+            } else {
+                const lim = Number(tagSettings.pinLimit) || 12;
+                if (pinnedTags.length >= lim) {
+                    showToast(`Ліміт Pin-бару #тегів: ${lim} шт.`);
+                    return;
+                }
+                pinnedTags.push(tagLabel);
+                showToast(`Закріплено у Pin-бар: ${formatTagDisplay(tagLabel)}`);
+            }
+            hideTagActionDock();
+            saveStateToStorage();
+            renderTagsCloud();
+        }
+
+        function renameTagEverywhere(oldLabel) {
+            if (!oldLabel) return;
+            hideTagActionDock();
+            const raw = prompt('Нова назва хештегу:', oldLabel.replace(/^#+/, ''));
+            if (raw === null) return;
+            const nextTag = normalizeTagForSave(raw.replace(/\s+/g, ''));
+            if (!nextTag || nextTag === '#') { showToast('Назва порожня'); return; }
+            if (nextTag.toLowerCase() === oldLabel.toLowerCase() && nextTag === oldLabel) return;
+            const oldLow = oldLabel.toLowerCase();
+            let touched = 0;
+            ITEMS.forEach(item => {
+                if (!Array.isArray(item.tags)) return;
+                let changed = false;
+                const mapped = item.tags.map(tg => {
+                    if (String(tg).trim().toLowerCase() === oldLow) { changed = true; return nextTag; }
+                    return tg;
+                });
+                if (changed) {
+                    const seen = new Set();
+                    item.tags = mapped.filter(tg => {
+                        const k = String(tg).trim().toLowerCase();
+                        if (!k || seen.has(k)) return false;
+                        seen.add(k); return true;
+                    });
+                    touched++;
+                }
+            });
+            pinnedTags = pinnedTags.map(pt => pt.toLowerCase() === oldLow ? nextTag : pt);
+            pinnedTags = Array.from(new Map(pinnedTags.map(pt => [pt.toLowerCase(), pt])).values());
+            if (selectedTag && selectedTag.toLowerCase() === oldLow) selectedTag = nextTag;
+            saveStateToStorage();
+            renderApp();
+            renderTagsCloud();
+            showToast(`Перейменовано у ${touched} картках ✓`);
+        }
+
+        function startTagMerge(sourceLabel) {
+            if (!sourceLabel) return;
+            hideTagActionDock();
+            _tagMergeSource = sourceLabel;
+            const bar = document.getElementById('tags-merge-bar');
+            const txt = document.getElementById('tags-merge-text');
+            if (txt) txt.textContent = `Об’єднати ${formatTagDisplay(sourceLabel)} → тапни цільовий тег`;
+            if (bar) { bar.classList.remove('hidden'); bar.classList.add('flex'); }
+            renderTagsCloud();
+        }
+
+        function cancelTagMerge() {
+            _tagMergeSource = null;
+            const bar = document.getElementById('tags-merge-bar');
+            if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
+            renderTagsCloud();
+        }
+
+        function executeTagMerge(sourceLabel, targetLabel) {
+            if (!sourceLabel || !targetLabel) return;
+            const srcLow = sourceLabel.toLowerCase();
+            const dstLow = targetLabel.toLowerCase();
+            if (srcLow === dstLow) { cancelTagMerge(); return; }
+            let moved = 0;
+            ITEMS.forEach(item => {
+                if (!Array.isArray(item.tags)) return;
+                const hasSrc = item.tags.some(tg => String(tg).trim().toLowerCase() === srcLow);
+                if (!hasSrc) return;
+                const mapped = item.tags.map(tg => String(tg).trim().toLowerCase() === srcLow ? targetLabel : tg);
+                const seen = new Set();
+                item.tags = mapped.filter(tg => {
+                    const k = String(tg).trim().toLowerCase();
+                    if (!k || seen.has(k)) return false;
+                    seen.add(k); return true;
+                });
+                moved++;
+            });
+            pinnedTags = pinnedTags.filter(pt => pt.toLowerCase() !== srcLow);
+            if (selectedTag && selectedTag.toLowerCase() === srcLow) selectedTag = targetLabel;
+            _tagMergeSource = null;
+            const bar = document.getElementById('tags-merge-bar');
+            if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
+            saveStateToStorage();
+            renderApp();
+            renderTagsCloud();
+            showToast(`Об’єднано у ${formatTagDisplay(targetLabel)} (${moved} карток) ✓`);
+        }
+
+        function deleteTagEverywhere(tagLabel) {
+            if (!tagLabel) return;
+            hideTagActionDock();
+            const low = tagLabel.toLowerCase();
+            pendingDeleteAction = () => {
+                let removedFrom = 0;
+                ITEMS.forEach(item => {
+                    if (!Array.isArray(item.tags)) return;
+                    const next = item.tags.filter(tg => String(tg).trim().toLowerCase() !== low);
+                    if (next.length !== item.tags.length) {
+                        item.tags = next;
+                        removedFrom++;
+                    }
+                });
+                pinnedTags = pinnedTags.filter(pt => pt.toLowerCase() !== low);
+                if (selectedTag && selectedTag.toLowerCase() === low) selectedTag = null;
+                saveStateToStorage();
+                renderApp();
+                renderTagsCloud();
+                showToast(`Видалено ${formatTagDisplay(tagLabel)} із ${removedFrom} карток`);
+            };
+            showConfirmModal(`Видалити ${formatTagDisplay(tagLabel)}?`, 'Тег буде прибрано з усіх карток у базі. Самі посилання залишаться.');
+        }
+
+        function openTagsSheet(specialFilter = null) {
             _pushModalState(); _hideSidebar();
-            const searchIn = document.getElementById('tags-search-input'); if (searchIn) searchIn.value = '';
-            setTagsSortMode(tagsSortMode || 'popular');
+            hideTagActionDock();
+            _tagMergeSource = null;
+            _tagsSpecialFilter = specialFilter;
+            _showHiddenSingletonsTemp = false;
+            const mergeBar = document.getElementById('tags-merge-bar');
+            if (mergeBar) { mergeBar.classList.add('hidden'); mergeBar.classList.remove('flex'); }
+            const searchIn = document.getElementById('tags-search-input');
+            if (searchIn) {
+                searchIn.value = '';
+                searchIn.placeholder = tagSettings.searchScope === 'all' ? 'Пошук тегу або сайту...' : 'Пошук тегу...';
+            }
+            const clearBtn = document.getElementById('tags-search-clear');
+            if (clearBtn) { clearBtn.classList.add('hidden'); clearBtn.classList.remove('flex'); }
+
+            tagsSortMode = tagSettings.defaultSort || 'popular';
+            setTagsSortMode(tagsSortMode);
+
             const modal = document.getElementById('tags-sheet-modal'); const panel = document.getElementById('tags-sheet-panel');
-            panel.style.transform = ''; modal.classList.remove('hidden'); modal.style.display = 'flex'; setTimeout(() => modal.classList.add('open'), 10);
+            const scroller = document.getElementById('tags-sheet-scroll');
+            panel.style.transform = ''; modal.classList.remove('hidden'); modal.style.display = 'flex';
+            requestAnimationFrame(() => {
+                if (scroller) scroller.scrollTop = tagSettings.rememberScroll ? _tagsLastScrollTop : 0;
+                modal.classList.add('open');
+            });
         }
         function closeTagsSheet() { safeCloseModal(_hideTagsSheet); }
         function _hideTagsSheet() {
+            hideTagActionDock();
+            _tagMergeSource = null;
+            const scroller = document.getElementById('tags-sheet-scroll');
+            if (scroller && tagSettings.rememberScroll) _tagsLastScrollTop = scroller.scrollTop;
             const modal = document.getElementById('tags-sheet-modal'); const panel = document.getElementById('tags-sheet-panel');
             panel.style.transform = ''; modal.classList.remove('open'); setTimeout(() => { modal.classList.add('hidden'); modal.style.display = 'none'; }, 340);
         }
         function setTagsSortMode(mode) {
+            if (!['popular', 'az', 'za', 'recent'].includes(mode)) mode = 'popular';
             tagsSortMode = mode;
-            ['popular', 'az', 'za'].forEach(m => {
+            ['popular', 'az', 'za', 'recent'].forEach(m => {
                 const btn = document.getElementById(`tag-sort-${m}`);
                 if (btn) { btn.style.backgroundColor = (m === mode) ? 'var(--bg-card)' : 'transparent'; btn.style.boxShadow = (m === mode) ? '0 1px 2px rgba(0,0,0,0.12)' : 'none'; }
             });
             renderTagsCloud();
+        }
+
+        function syncTagSettingsUI() {
+            const segs = {
+                layout: ['list', 'tile'],
+                size: ['sm', 'md', 'lg'],
+                defaultSort: ['popular', 'az', 'za', 'recent'],
+                railsRows: [1, 2, 3],
+                railsMinCount: [2, 3, 5],
+                pinLimit: [6, 12, 30],
+                scrubber: ['right', 'left', 'off'],
+                tapAction: ['filter', 'expand'],
+                searchScope: ['tags', 'all'],
+                autoTagCount: [0, 2, 4, 6],
+                tagCase: ['lower', 'keep'],
+                cardTagLimit: [0, 2, 3]
+            };
+            Object.keys(segs).forEach(k => {
+                segs[k].forEach(v => {
+                    const b = document.getElementById(`ts-${k}-${v}`);
+                    if (!b) return;
+                    const active = String(tagSettings[k]) === String(v);
+                    b.style.backgroundColor = active ? 'var(--bg-card)' : 'transparent';
+                    b.style.boxShadow = active ? '0 1px 2px rgba(0,0,0,0.12)' : 'none';
+                    b.style.color = active ? 'rgb(var(--accent-rgb))' : '';
+                });
+            });
+            ['showHash', 'showPopBar', 'showRails', 'showPinBar', 'rememberScroll', 'hideSingletons'].forEach(k => {
+                const sw = document.getElementById(`ts-sw-${k}`);
+                if (!sw) return;
+                const on = Boolean(tagSettings[k]);
+                sw.classList.toggle('on', on);
+                sw.setAttribute('aria-checked', on ? 'true' : 'false');
+            });
+            const rOpts = document.getElementById('ts-rails-opts');
+            if (rOpts) rOpts.style.display = tagSettings.showRails ? 'block' : 'none';
+            const pOpts = document.getElementById('ts-pinbar-opts');
+            if (pOpts) pOpts.style.display = tagSettings.showPinBar ? 'block' : 'none';
+            const sub = document.getElementById('settings-tags-sub');
+            if (sub) {
+                const lName = tagSettings.layout === 'tile' ? 'Плитка' : 'Список';
+                const sName = tagSettings.scrubber === 'off' ? 'без скраббера' : (tagSettings.scrubber === 'left' ? 'скраббер зліва' : 'скраббер справа');
+                sub.textContent = `${lName}, ${sName}`;
+            }
+        }
+
+        function setTagSettingValue(key, rawVal) {
+            const numKeys = ['railsRows', 'railsMinCount', 'pinLimit', 'autoTagCount', 'cardTagLimit'];
+            tagSettings[key] = numKeys.includes(key) ? Number(rawVal) : rawVal;
+            syncTagSettingsUI();
+            saveStateToStorage();
+            if (document.getElementById('tags-sheet-modal')?.classList.contains('open')) renderTagsCloud();
+            renderApp(true);
+        }
+
+        function toggleTagSettingBool(key) {
+            tagSettings[key] = !tagSettings[key];
+            syncTagSettingsUI();
+            saveStateToStorage();
+            if (document.getElementById('tags-sheet-modal')?.classList.contains('open')) renderTagsCloud();
+            renderApp(true);
+        }
+
+        function openTagSettingsSheet() {
+            _pushModalState(); _hideSidebar();
+            syncTagSettingsUI();
+            const modal = document.getElementById('tagsettings-sheet-modal'); const panel = document.getElementById('tagsettings-sheet-panel');
+            if (!modal || !panel) return;
+            panel.style.transform = ''; panel.scrollTop = 0; modal.classList.remove('hidden'); modal.style.display = 'flex';
+            setTimeout(() => modal.classList.add('open'), 10);
+        }
+        function closeTagSettingsSheet() { safeCloseModal(_hideTagSettingsSheet); }
+        function _hideTagSettingsSheet() {
+            const modal = document.getElementById('tagsettings-sheet-modal'); const panel = document.getElementById('tagsettings-sheet-panel');
+            if (!modal || !panel) return;
+            panel.style.transform = ''; modal.classList.remove('open');
+            setTimeout(() => { modal.classList.add('hidden'); modal.style.display = 'none'; }, 340);
         }
 
         function setImportDupMode(mode) {
@@ -3229,6 +4148,7 @@
         function openPinbarSheet() {
             _pushModalState(); _hideSidebar();
             setPinBarMode(pinBarMode || 'both', false);
+            syncTagSettingsUI();
             const modal = document.getElementById('pinbar-sheet-modal'); const panel = document.getElementById('pinbar-sheet-panel');
             if (!modal || !panel) return;
             panel.style.transform = ''; panel.scrollTop = 0; modal.classList.remove('hidden'); modal.style.display = 'flex';
@@ -3456,14 +4376,75 @@
             `;
         }
 
-        function getTagMapSorted(sortBy = 'popular', filterQ = '') {
+        function _levenshtein1(a, b) {
+            if (Math.abs(a.length - b.length) > 1) return false;
+            if (a === b) return true;
+            let i = 0, j = 0, edits = 0;
+            while (i < a.length && j < b.length) {
+                if (a[i] === b[j]) { i++; j++; }
+                else {
+                    edits++; if (edits > 1) return false;
+                    if (a.length > b.length) i++;
+                    else if (b.length > a.length) j++;
+                    else { i++; j++; }
+                }
+            }
+            return true;
+        }
+
+        function findDuplicateCandidateKeys(allTags) {
+            const dupKeys = new Set();
+            const stems = allTags.map(t => ({
+                key: t.label.toLowerCase(),
+                clean: t.label.replace(/^#+/, '').toLowerCase().replace(/і/g, 'и').replace(/ї/g, 'и').replace(/є/g, 'е')
+            }));
+            for (let i = 0; i < stems.length; i++) {
+                if (stems[i].clean.length < 3) continue;
+                for (let j = i + 1; j < stems.length; j++) {
+                    if (stems[j].clean.length < 3) continue;
+                    const a = stems[i].clean, b = stems[j].clean;
+                    if (a === b || _levenshtein1(a, b) || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a)) && Math.abs(a.length - b.length) <= 2)) {
+                        dupKeys.add(stems[i].key);
+                        dupKeys.add(stems[j].key);
+                    }
+                }
+            }
+            return dupKeys;
+        }
+
+        function getTagMapSorted(sortBy = 'popular', filterQ = '', includeItems = false) {
             const tagCounts = new Map();
-            ITEMS.forEach(item => { (item.tags || []).forEach(rawTag => { const clean = rawTag.trim(); if (!clean) return; const key = clean.toLowerCase(); const prev = tagCounts.get(key) || { label: clean, count: 0 }; prev.count += 1; tagCounts.set(key, prev); }); });
+            ITEMS.forEach((item, idx) => {
+                (item.tags || []).forEach(rawTag => {
+                    const clean = String(rawTag || '').trim();
+                    if (!clean) return;
+                    const key = clean.toLowerCase();
+                    let entry = tagCounts.get(key);
+                    if (!entry) {
+                        entry = { label: clean, key, count: 0, recentIdx: idx, items: [] };
+                        tagCounts.set(key, entry);
+                    }
+                    entry.count += 1;
+                    if (idx < entry.recentIdx) entry.recentIdx = idx;
+                    if (includeItems) entry.items.push(item);
+                });
+            });
             let arr = Array.from(tagCounts.values());
-            if (filterQ) { const q = filterQ.toLowerCase(); arr = arr.filter(tObj => tObj.label.toLowerCase().includes(q)); }
-            if (sortBy === 'popular') arr.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
-            else if (sortBy === 'az') arr.sort((a, b) => a.label.localeCompare(b.label));
-            else if (sortBy === 'za') arr.sort((a, b) => b.label.localeCompare(a.label));
+            if (filterQ) {
+                const q = filterQ.toLowerCase();
+                arr = arr.filter(tObj => {
+                    if (tObj.label.toLowerCase().includes(q)) return true;
+                    if (tagSettings.searchScope === 'all' && includeItems) {
+                        return tObj.items.some(it => (it.domain || '').toLowerCase().includes(q) || (it.title || '').toLowerCase().includes(q) || (it.name || '').toLowerCase().includes(q));
+                    }
+                    return false;
+                });
+            }
+            const cleanName = s => s.replace(/^#+/, '');
+            if (sortBy === 'popular') arr.sort((a, b) => b.count - a.count || cleanName(a.label).localeCompare(cleanName(b.label), 'uk'));
+            else if (sortBy === 'az') arr.sort((a, b) => cleanName(a.label).localeCompare(cleanName(b.label), 'uk'));
+            else if (sortBy === 'za') arr.sort((a, b) => cleanName(b.label).localeCompare(cleanName(a.label), 'uk'));
+            else if (sortBy === 'recent') arr.sort((a, b) => a.recentIdx - b.recentIdx || b.count - a.count);
             return arr;
         }
 
@@ -3472,20 +4453,281 @@
             const topTags = getTagMapSorted('popular').slice(0, 15);
             previewEl.innerHTML = topTags.map(tObj => {
                 const isAct = selectedTag && selectedTag.toLowerCase() === tObj.label.toLowerCase();
-                return `<button data-action="select-tag" data-tag="${esc(tObj.label)}" class="key-press px-3 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 transition ${isAct ? 'bg-accent text-onaccent' : 'theme-input'}"><span>${esc(tObj.label)}</span><span class="text-xs font-mono-code font-bold opacity-75">${tObj.count}</span></button>`;
+                return `<button data-action="select-tag" data-tag="${esc(tObj.label)}" class="key-press px-3 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 transition ${isAct ? 'bg-accent text-onaccent' : 'theme-input'}"><span>${esc(formatTagDisplay(tObj.label))}</span><span class="text-xs font-mono-code font-bold opacity-75">${tObj.count}</span></button>`;
             }).join('');
         }
 
+        function _tagFirstLetter(label) {
+            const ch = label.replace(/^#+/, '').trim().charAt(0).toUpperCase();
+            if (!ch) return '#';
+            if (/[А-ЯІЇЄҐA-Z]/.test(ch)) return ch;
+            return '#';
+        }
+
+        function _renderTagRowHtml(tObj, maxCount) {
+            const isAct = selectedTag && selectedTag.toLowerCase() === tObj.key;
+            const isExpanded = _expandedTagKeys.has(tObj.key);
+            const isPinned = pinnedTags.some(pt => pt.toLowerCase() === tObj.key);
+            const pct = maxCount > 0 ? Math.max(6, Math.round((tObj.count / maxCount) * 100)) : 0;
+            const displayLabel = formatTagDisplay(tObj.label);
+            const isMergeSrc = _tagMergeSource && _tagMergeSource.toLowerCase() === tObj.key;
+
+            let accBodyHtml = '';
+            if (isExpanded && Array.isArray(tObj.items) && tObj.items.length > 0) {
+                accBodyHtml = `<div class="tag-acc-body">` + tObj.items.slice(0, 15).map(it => {
+                    const locked = isItemLocked(it);
+                    return `<div class="tag-acc-item">
+                        ${getSiteFaviconHtml(it, 'w-7 h-7', 'w-4 h-4')}
+                        <button type="button" data-action="tag-acc-open-edit" data-id="${it.id}" class="flex-1 min-w-0 text-left cursor-pointer">
+                            <div class="text-xs font-bold truncate">${esc(it.title || it.name)}</div>
+                            <div class="text-[10px] font-mono-code theme-muted truncate">${esc(it.domain)}</div>
+                        </button>
+                        <button type="button" data-action="tag-acc-open-url" data-id="${it.id}" ${locked ? 'disabled' : ''} class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition ${locked ? 'theme-input opacity-40 cursor-not-allowed' : 'key-press bg-accent/15 text-accent'}">${locked ? LINE_ICONS.lock : LINE_ICONS.extArrow}</button>
+                    </div>`;
+                }).join('') + (tObj.items.length > 15 ? `<button type="button" data-action="select-tag" data-tag="${esc(tObj.label)}" class="key-press text-xs font-bold text-accent py-1 text-center">Показати всі ${tObj.items.length} посилань →</button>` : '') + `</div>`;
+            }
+
+            return `<div class="tag-row-wrap ${isAct ? 'is-active' : ''} ${isExpanded ? 'is-expanded' : ''} ${isMergeSrc ? 'opacity-45' : ''}" data-hold-tag="${esc(tObj.label)}">
+                <div class="tag-row-head">
+                    ${tagSettings.showPopBar ? `<div class="tag-pop-bar" style="width:${pct}%"></div>` : ''}
+                    <button type="button" data-action="tag-row-tap" data-tag="${esc(tObj.label)}" class="tag-row-main">
+                        ${isPinned ? `<span class="text-accent shrink-0" style="font-size:11px">★</span>` : ''}
+                        <span class="tag-row-name">${esc(displayLabel)}</span>
+                    </button>
+                    <button type="button" data-action="toggle-tag-acc" data-tag-key="${esc(tObj.key)}" data-stop="1" title="Показати посилання" class="tag-acc-btn ${isExpanded ? 'is-open' : ''}">
+                        <span>${tObj.count}</span>
+                        <span class="tag-acc-chev">▾</span>
+                    </button>
+                </div>
+                ${accBodyHtml}
+            </div>`;
+        }
+
         function renderTagsCloud() {
-            const q = (document.getElementById('tags-search-input')?.value || '').trim();
-            const sorted = getTagMapSorted(tagsSortMode, q);
-            const container = document.getElementById('tags-cloud-container'); if (!container) return;
-            let html = `<button data-action="select-tag" data-tag="" class="key-press px-3.5 py-2 rounded-lg text-xs font-mono-code font-bold flex items-center gap-2 transition ${selectedTag === null ? 'bg-accent text-onaccent' : 'theme-input'}"><span>${t('allFolders')}</span><span class="opacity-75">${ITEMS.length}</span></button>`;
-            html += sorted.map(tObj => {
-                const isAct = selectedTag && selectedTag.toLowerCase() === tObj.label.toLowerCase();
-                return `<button data-action="select-tag" data-tag="${esc(tObj.label)}" class="key-press px-3.5 py-2 rounded-lg text-xs font-mono-code font-bold flex items-center gap-1.5 transition ${isAct ? 'bg-accent text-onaccent' : 'theme-input'}"><span>${esc(tObj.label)}</span><span class="text-[10px] opacity-70 px-1.5 py-0.2 rounded bg-black/10">${tObj.count}</span></button>`;
-            }).join('');
+            const searchIn = document.getElementById('tags-search-input');
+            const q = (searchIn?.value || '').trim();
+            const clearBtn = document.getElementById('tags-search-clear');
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', !q);
+                clearBtn.classList.toggle('flex', Boolean(q));
+            }
+
+            const allUnfiltered = getTagMapSorted('popular', '', true);
+            const totalEl = document.getElementById('tags-sheet-total');
+            if (totalEl) totalEl.textContent = allUnfiltered.length;
+
+            // Спецбанер (Одинаки / Дублі)
+            const spBar = document.getElementById('tags-special-bar');
+            const spTxt = document.getElementById('tags-special-text');
+            if (spBar && spTxt) {
+                if (_tagsSpecialFilter === 'singletons') {
+                    spTxt.textContent = 'Ревізія: теги з 1 посиланням (затисни, щоб видалити)';
+                    spBar.classList.remove('hidden'); spBar.classList.add('flex');
+                } else if (_tagsSpecialFilter === 'duplicates') {
+                    spTxt.textContent = 'Схожі дублі (затисни тег → Об’єднати)';
+                    spBar.classList.remove('hidden'); spBar.classList.add('flex');
+                } else {
+                    spBar.classList.add('hidden'); spBar.classList.remove('flex');
+                }
+            }
+
+            // 1. Pin-бар #тегів
+            const pinWrap = document.getElementById('tags-pin-bar-wrap');
+            if (pinWrap) {
+                const countByKey = new Map(allUnfiltered.map(o => [o.key, o]));
+                const validPinned = pinnedTags.map(pt => countByKey.get(pt.toLowerCase())).filter(Boolean);
+                if (tagSettings.showPinBar && validPinned.length > 0 && !q && !_tagsSpecialFilter) {
+                    pinWrap.classList.remove('hidden'); pinWrap.classList.add('flex');
+                    pinWrap.innerHTML = validPinned.map(tObj => {
+                        const isAct = selectedTag && selectedTag.toLowerCase() === tObj.key;
+                        return `<button type="button" data-action="tag-row-tap" data-tag="${esc(tObj.label)}" data-hold-tag="${esc(tObj.label)}" class="key-press tags-pin-chip ${isAct ? 'is-active' : ''}"><span>${esc(formatTagDisplay(tObj.label))}</span><span class="text-[10px] font-mono-code opacity-75">${tObj.count}</span></button>`;
+                    }).join('');
+                } else {
+                    pinWrap.classList.add('hidden'); pinWrap.classList.remove('flex'); pinWrap.innerHTML = '';
+                }
+            }
+
+            // 2. Верхній блок «Часті» (горизонтальні рейки)
+            const railsSec = document.getElementById('tags-rails-section');
+            const railsGrid = document.getElementById('tags-rails-grid');
+            const railsCnt = document.getElementById('tags-rails-count');
+            if (railsSec && railsGrid) {
+                const minC = Number(tagSettings.railsMinCount) || 2;
+                const frequent = allUnfiltered.filter(o => o.count >= minC).slice(0, 18);
+                if (tagSettings.showRails && frequent.length > 0 && !q && !_tagsSpecialFilter) {
+                    railsSec.classList.remove('hidden');
+                    const rows = [1, 2, 3].includes(Number(tagSettings.railsRows)) ? Number(tagSettings.railsRows) : 2;
+                    railsGrid.className = `tags-rails-grid rows-${rows}`;
+                    if (railsCnt) railsCnt.textContent = `${frequent.length} шт.`;
+                    railsGrid.innerHTML = frequent.map(tObj => {
+                        const isAct = selectedTag && selectedTag.toLowerCase() === tObj.key;
+                        return `<button type="button" data-action="tag-row-tap" data-tag="${esc(tObj.label)}" data-hold-tag="${esc(tObj.label)}" class="key-press tags-rail-chip ${isAct ? 'is-active' : ''}"><span>${esc(formatTagDisplay(tObj.label))}</span><span class="text-xs font-mono-code opacity-70">${tObj.count}</span></button>`;
+                    }).join('');
+                } else {
+                    railsSec.classList.add('hidden');
+                    railsGrid.innerHTML = '';
+                }
+            }
+
+            // 3. Основний нижній каталог
+            let list = getTagMapSorted(tagsSortMode, q, true);
+            if (_tagsSpecialFilter === 'singletons') {
+                list = list.filter(o => o.count === 1);
+            } else if (_tagsSpecialFilter === 'duplicates') {
+                const dupKeys = findDuplicateCandidateKeys(allUnfiltered);
+                list = list.filter(o => dupKeys.has(o.key));
+                list.sort((a, b) => a.label.replace(/^#+/, '').localeCompare(b.label.replace(/^#+/, ''), 'uk'));
+            }
+
+            let hiddenSingletonsCount = 0;
+            if (tagSettings.hideSingletons && !_showHiddenSingletonsTemp && !q && !_tagsSpecialFilter) {
+                const filteredList = list.filter(o => o.count > 1);
+                hiddenSingletonsCount = list.length - filteredList.length;
+                list = filteredList;
+            }
+
+            const maxCount = allUnfiltered.length > 0 ? allUnfiltered[0].count : 1;
+            const container = document.getElementById('tags-cloud-container');
+            const bodyWrap = document.getElementById('tags-sheet-body-wrap');
+            const scrubber = document.getElementById('tags-scrubber');
+            const bubble = document.getElementById('tags-scrub-bubble');
+            if (!container) return;
+
+            const sizeCls = `tag-size-${tagSettings.size || 'md'}`;
+            const isTile = tagSettings.layout === 'tile';
+            const isAlphaSort = (tagsSortMode === 'az' || tagsSortMode === 'za') && !_tagsSpecialFilter;
+
+            let html = '';
+            if (!q && !_tagsSpecialFilter && !_tagMergeSource) {
+                html += `<button type="button" data-action="select-tag" data-tag="" class="key-press w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-between transition mb-2 ${selectedTag === null ? 'bg-accent text-onaccent' : 'theme-input'}"><span>${t('allFolders')}</span><span class="font-mono-code opacity-80">${ITEMS.length}</span></button>`;
+            }
+
+            const lettersPresent = [];
+            if (list.length === 0) {
+                html += `<div class="py-10 text-center text-xs font-mono-code theme-muted">${_tagsSpecialFilter === 'duplicates' ? 'Схожих дублів не знайдено ✓' : 'Нічого не знайдено'}</div>`;
+            } else if (isAlphaSort) {
+                const groups = new Map();
+                list.forEach(tObj => {
+                    const ltr = _tagFirstLetter(tObj.label);
+                    if (!groups.has(ltr)) groups.set(ltr, []);
+                    groups.get(ltr).push(tObj);
+                });
+                groups.forEach((itemsInGroup, ltr) => {
+                    lettersPresent.push(ltr);
+                    html += `<div class="tag-alpha-hdr" data-alpha-group="${esc(ltr)}"><span>${esc(ltr)}</span><span class="opacity-65">${itemsInGroup.length}</span></div>`;
+                    html += `<div class="${sizeCls} ${isTile ? 'tags-tile-grid' : 'space-y-1.5'}">` + itemsInGroup.map(o => _renderTagRowHtml(o, maxCount)).join('') + `</div>`;
+                });
+            } else {
+                html += `<div class="${sizeCls} ${isTile ? 'tags-tile-grid' : 'space-y-1.5'}">` + list.map(o => _renderTagRowHtml(o, maxCount)).join('') + `</div>`;
+            }
+
+            if (hiddenSingletonsCount > 0) {
+                html += `<button type="button" data-action="show-hidden-singletons" class="key-press w-full mt-3 py-2.5 rounded-xl theme-input text-xs font-bold theme-muted hover:text-accent transition">Показати рідкісні теги з 1 посиланням (+${hiddenSingletonsCount})</button>`;
+            }
+
             container.innerHTML = html;
+
+            // 4. Боковий скраббер А–Я (тільки в режимах А–Я / Я–А)
+            const showScrub = isAlphaSort && tagSettings.scrubber !== 'off' && lettersPresent.length > 2;
+            const side = tagSettings.scrubber === 'left' ? 'left' : 'right';
+            if (bodyWrap) {
+                bodyWrap.classList.toggle('scrub-right', showScrub && side === 'right');
+                bodyWrap.classList.toggle('scrub-left', showScrub && side === 'left');
+            }
+            if (scrubber && bubble) {
+                scrubber.classList.toggle('visible', showScrub);
+                scrubber.classList.toggle('side-right', side === 'right');
+                scrubber.classList.toggle('side-left', side === 'left');
+                bubble.classList.toggle('side-right', side === 'right');
+                bubble.classList.toggle('side-left', side === 'left');
+                if (showScrub) {
+                    scrubber.innerHTML = lettersPresent.map(ltr => `<span class="tag-scrub-letter" data-letter="${esc(ltr)}">${esc(ltr)}</span>`).join('');
+                } else {
+                    scrubber.innerHTML = '';
+                }
+            }
+        }
+
+        function attachTagsInteractions() {
+            const sheet = document.getElementById('tags-sheet-panel');
+            const scroller = document.getElementById('tags-sheet-scroll');
+            const scrubber = document.getElementById('tags-scrubber');
+            const bubble = document.getElementById('tags-scrub-bubble');
+            if (!sheet || !scroller) return;
+
+            // Утримання 280мс на будь-якому тегу -> плаваюча панель дій зверху (без затемнення)
+            let holdTimer = null, startX = 0, startY = 0;
+            function clearHold() { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } }
+            function onHoldStart(x, y, target) {
+                const el = target.closest('[data-hold-tag]');
+                if (!el || target.closest('.tag-acc-btn') || target.closest('.tag-acc-body')) return;
+                startX = x; startY = y;
+                clearHold();
+                holdTimer = setTimeout(() => {
+                    holdTimer = null;
+                    _suppressTagClickUntil = Date.now() + 380;
+                    showTagActionDock(el.dataset.holdTag, el);
+                }, 280);
+            }
+            sheet.addEventListener('touchstart', e => {
+                if (e.touches.length === 1) onHoldStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+            }, { passive: true });
+            sheet.addEventListener('touchmove', e => {
+                if (!holdTimer || !e.touches.length) return;
+                if (Math.abs(e.touches[0].clientX - startX) > 10 || Math.abs(e.touches[0].clientY - startY) > 10) clearHold();
+            }, { passive: true });
+            sheet.addEventListener('touchend', clearHold, { passive: true });
+            sheet.addEventListener('touchcancel', clearHold, { passive: true });
+            sheet.addEventListener('contextmenu', e => {
+                const el = e.target.closest('[data-hold-tag]');
+                if (el) { e.preventDefault(); showTagActionDock(el.dataset.holdTag, el); }
+            });
+
+            // Боковий скраббер А–Я
+            if (scrubber && bubble) {
+                let scrubbing = false, lastLtr = '';
+                function jumpToClientY(clientY) {
+                    const rect = scrubber.getBoundingClientRect();
+                    const letters = Array.from(scrubber.querySelectorAll('.tag-scrub-letter'));
+                    if (!letters.length || rect.height <= 0) return;
+                    const ratio = Math.max(0, Math.min(0.999, (clientY - rect.top) / rect.height));
+                    const idx = Math.floor(ratio * letters.length);
+                    const el = letters[idx];
+                    if (!el) return;
+                    const ltr = el.dataset.letter;
+                    letters.forEach(l => l.classList.toggle('active', l === el));
+                    bubble.textContent = ltr;
+                    bubble.style.top = Math.max(36, Math.min(rect.height - 20, clientY - rect.top)) + 'px';
+                    bubble.classList.add('show');
+                    if (ltr !== lastLtr) {
+                        lastLtr = ltr;
+                        const hdr = scroller.querySelector(`.tag-alpha-hdr[data-alpha-group="${CSS.escape(ltr)}"]`);
+                        if (hdr) hdr.scrollIntoView({ block: 'start' });
+                    }
+                }
+                function endScrub() {
+                    if (!scrubbing) return;
+                    scrubbing = false; lastLtr = '';
+                    bubble.classList.remove('show');
+                    scrubber.querySelectorAll('.tag-scrub-letter.active').forEach(l => l.classList.remove('active'));
+                }
+                scrubber.addEventListener('touchstart', e => {
+                    if (e.touches.length !== 1) return;
+                    scrubbing = true;
+                    if (e.cancelable) e.preventDefault();
+                    jumpToClientY(e.touches[0].clientY);
+                }, { passive: false });
+                scrubber.addEventListener('touchmove', e => {
+                    if (!scrubbing || !e.touches.length) return;
+                    if (e.cancelable) e.preventDefault();
+                    jumpToClientY(e.touches[0].clientY);
+                }, { passive: false });
+                scrubber.addEventListener('touchend', endScrub, { passive: true });
+                scrubber.addEventListener('touchcancel', endScrub, { passive: true });
+                scrubber.addEventListener('mousedown', e => { scrubbing = true; jumpToClientY(e.clientY); });
+                window.addEventListener('mousemove', e => { if (scrubbing) jumpToClientY(e.clientY); });
+                window.addEventListener('mouseup', endScrub);
+            }
         }
 
         function selectTagAndClose(tag) { selectedTag = tag; if (tag) selectedFolder = 'ALL'; renderApp(); closeTagsSheet(); closeMobileSidebar(); }
@@ -3688,7 +4930,7 @@
         }
 
         function exportFullJsonBackup() {
-            const backup = { app: 'LinkBox', version: 2, exportedAt: new Date().toISOString(), items: ITEMS, lockedFolders: Array.from(LOCKED_FOLDERS), pinnedFolders: Array.from(PINNED_FOLDERS), themeMode, viewMode, sortMode, fontScale, pinBarMode, pinOrder };
+            const backup = { app: 'LinkBox', version: 2, exportedAt: new Date().toISOString(), items: ITEMS, lockedFolders: Array.from(LOCKED_FOLDERS), pinnedFolders: Array.from(PINNED_FOLDERS), themeMode, viewMode, sortMode, fontScale, pinBarMode, pinOrder, pinnedTags, tagSettings };
             const dateTag = new Date().toISOString().slice(0, 10);
             _exportFileAndroidAndShare(`linkbox_backup_${dateTag}.json`, JSON.stringify(backup, null, 2), 'application/json', t('exportedJson'));
         }
@@ -4071,7 +5313,7 @@
                 cardsEl.innerHTML = filtered.map(s => {
                     const locked = isItemLocked(s); const isDup = highlightedDuplicateId === s.id; const isSelected = selectedIds.has(s.id);
                     const clickActionAttr = isSelectMode ? `data-action="toggle-card-select" data-id="${s.id}"` : `data-action="open-edit" data-id="${s.id}"`;
-                    return `<div id="card-${s.id}" ${clickActionAttr} class="rounded-xl p-4 sm:p-5 theme-card border grid grid-cols-1 md:grid-cols-12 gap-4 items-center cursor-pointer hover:border-accent transition ${isDup || isSelected ? 'ring-2 ring-accent border-accent' : ''}"><div class="md:col-span-5 flex flex-col justify-between space-y-3"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0">${isSelectMode ? `<span class="w-6 h-6 rounded-md border flex items-center justify-center shrink-0 ${isSelected ? 'bg-accent border-accent text-white' : 'theme-input'}">${isSelected ? '✓' : ''}</span>` : ''}<div class="relative">${getSiteFaviconHtml(s, 'w-9 h-9', 'w-5 h-5')}</div><div class="min-w-0"><div class="flex items-center gap-1.5 min-w-0"><div class="font-black text-base truncate">${esc(s.name)}</div>${renderUnreadDot(s)}</div><div class="text-xs font-mono-code theme-muted truncate">${esc(s.domain)}</div></div></div><div class="flex items-center flex-wrap justify-end gap-1 shrink-0">${!locked ? `<button data-action="toggle-pin" data-id="${s.id}" data-stop="1" title="${t('pinBtn')}" class="key-press w-7 h-7 rounded-md flex items-center justify-center transition ${s.pinned ? 'text-accent bg-accent/15' : 'theme-input opacity-55 hover:opacity-100'}">${s.pinned ? LINE_ICONS.pinFilled : LINE_ICONS.pin}</button>` : ''}${renderPrioStar(s, 'w-7 h-7')}</div></div><div class="flex items-center justify-end flex-wrap gap-1">${renderCatBadges(s)}</div><div class="flex items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">${(s.tags || []).map(tg => `<button type="button" data-action="filter-tag-card" data-tag="${esc(tg)}" data-stop="1" class="text-[11px] font-mono-code theme-muted hover:text-accent transition">${esc(tg)}</button>`).join('')}</div><div class="flex items-stretch gap-2 shrink-0"><button type="button" data-action="show-qr" data-id="${s.id}" data-stop="1" title="QR-код" class="key-press w-11 h-10 rounded-lg theme-input flex items-center justify-center shrink-0 text-accent hover:bg-accent/15 transition">${LINE_ICONS.qr}</button><button data-action="copy-url" data-url="${esc(s.url)}" data-stop="1" title="Копіювати URL" class="key-press w-11 h-10 rounded-lg theme-input flex items-center justify-center shrink-0"><svg class="w-4 h-4 mono-icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="1"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div></div></div><div class="md:col-span-7 md:border-l md:pl-4 space-y-2.5 flex flex-col justify-between" style="border-color: var(--border-main)"><div class="space-y-1.5"><div class="text-base font-bold">${esc(s.title)}</div><p class="text-sm theme-muted leading-relaxed">${esc(s.note)}</p></div><div class="pt-1"><button data-action="open-item" data-id="${s.id}" data-stop="1" ${locked ? 'disabled' : ''} class="w-full py-2.5 px-3 rounded-lg font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition ${locked ? 'theme-input opacity-45 cursor-not-allowed' : 'key-press bg-accent text-onaccent'}"><span>${t('openMain')}</span>${locked ? LINE_ICONS.lock : LINE_ICONS.extArrow}</button></div></div></div>`;
+                    return `<div id="card-${s.id}" ${clickActionAttr} class="rounded-xl p-4 sm:p-5 theme-card border grid grid-cols-1 md:grid-cols-12 gap-4 items-center cursor-pointer hover:border-accent transition ${isDup || isSelected ? 'ring-2 ring-accent border-accent' : ''}"><div class="md:col-span-5 flex flex-col justify-between space-y-3"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0">${isSelectMode ? `<span class="w-6 h-6 rounded-md border flex items-center justify-center shrink-0 ${isSelected ? 'bg-accent border-accent text-white' : 'theme-input'}">${isSelected ? '✓' : ''}</span>` : ''}<div class="relative">${getSiteFaviconHtml(s, 'w-9 h-9', 'w-5 h-5')}</div><div class="min-w-0"><div class="flex items-center gap-1.5 min-w-0"><div class="font-black text-base truncate">${esc(s.name)}</div>${renderUnreadDot(s)}</div><div class="text-xs font-mono-code theme-muted truncate">${esc(s.domain)}</div></div></div><div class="flex items-center flex-wrap justify-end gap-1 shrink-0">${!locked ? `<button data-action="toggle-pin" data-id="${s.id}" data-stop="1" title="${t('pinBtn')}" class="key-press w-7 h-7 rounded-md flex items-center justify-center transition ${s.pinned ? 'text-accent bg-accent/15' : 'theme-input opacity-55 hover:opacity-100'}">${s.pinned ? LINE_ICONS.pinFilled : LINE_ICONS.pin}</button>` : ''}${renderPrioStar(s, 'w-7 h-7')}</div></div><div class="flex items-center justify-end flex-wrap gap-1">${renderCatBadges(s)}</div><div class="flex items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">${(() => { const allT = s.tags || []; const lim = Number(tagSettings.cardTagLimit) || 0; const vis = lim > 0 ? allT.slice(0, lim) : allT; const rest = lim > 0 && allT.length > lim ? `<span class=\"text-[10px] font-mono-code theme-muted opacity-70\">+${allT.length - lim}</span>` : ''; return vis.map(tg => `<button type=\"button\" data-action=\"filter-tag-card\" data-tag=\"${esc(tg)}\" data-stop=\"1\" class=\"text-[11px] font-mono-code theme-muted hover:text-accent transition\">${esc(formatTagDisplay(tg))}</button>`).join('') + rest; })()}</div><div class="flex items-stretch gap-2 shrink-0"><button type="button" data-action="show-qr" data-id="${s.id}" data-stop="1" title="QR-код" class="key-press w-11 h-10 rounded-lg theme-input flex items-center justify-center shrink-0 text-accent hover:bg-accent/15 transition">${LINE_ICONS.qr}</button><button data-action="copy-url" data-url="${esc(s.url)}" data-stop="1" title="Копіювати URL" class="key-press w-11 h-10 rounded-lg theme-input flex items-center justify-center shrink-0"><svg class="w-4 h-4 mono-icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="1"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div></div></div><div class="md:col-span-7 md:border-l md:pl-4 space-y-2.5 flex flex-col justify-between" style="border-color: var(--border-main)"><div class="space-y-1.5"><div class="text-base font-bold">${esc(s.title)}</div><p class="text-sm theme-muted leading-relaxed">${esc(s.note)}</p></div><div class="pt-1"><button data-action="open-item" data-id="${s.id}" data-stop="1" ${locked ? 'disabled' : ''} class="w-full py-2.5 px-3 rounded-lg font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition ${locked ? 'theme-input opacity-45 cursor-not-allowed' : 'key-press bg-accent text-onaccent'}"><span>${t('openMain')}</span>${locked ? LINE_ICONS.lock : LINE_ICONS.extArrow}</button></div></div></div>`;
                 }).join('');
             } else {
                 cardsEl.className = 'space-y-2';
@@ -4864,7 +6106,7 @@
             return {
                 id: Date.now() + Math.floor(Math.random() * 100000), name: cleanName, domain, url: finalUrl, title: finalTitle,
                 cat, cats: scored.cats.slice(), aiSuggestedCats: Array.from(new Set([...scored.cats, ...suggestedCats])), date: dateStr, color, autoCat: true,
-                note: localized.note, tags: localized.tags, svg, siteLang: 'UK',
+                note: localized.note, tags: (Number(tagSettings.autoTagCount) === 0 ? [] : localized.tags.slice(0, Number(tagSettings.autoTagCount) || 4).map(normalizeTagForSave).filter(Boolean)), svg, siteLang: 'UK',
                 lockedOverride: catKey === 'nsfw' ? true : null, pinned: false, folderPriority: false, pendingOffline: false, isRead: false
             };
         }
@@ -5508,6 +6750,8 @@
                         if (Array.isArray(maybeJson.pinnedFolders)) maybeJson.pinnedFolders.forEach(f => PINNED_FOLDERS.add(f));
                         if (['both', 'title', 'icon'].includes(maybeJson.pinBarMode)) pinBarMode = maybeJson.pinBarMode;
                         if (Array.isArray(maybeJson.pinOrder)) pinOrder = maybeJson.pinOrder.map(x => Number(x)).filter(x => !Number.isNaN(x));
+                        if (Array.isArray(maybeJson.pinnedTags)) pinnedTags = maybeJson.pinnedTags.map(x => String(x).trim()).filter(Boolean);
+                        if (maybeJson.tagSettings && typeof maybeJson.tagSettings === 'object') tagSettings = { ...DEFAULT_TAG_SETTINGS, ...maybeJson.tagSettings };
                         await saveStateToStorage(true);
                         checkAndSaveWeeklyAutoSnapshot(true);
                         _setImportOverlay(false);
@@ -5844,7 +7088,7 @@
             item.userEdited = true;
             try { if (parsedCats.length > 0 && _prevCats.join('|') !== item.cats.join('|')) learnFromItem(item, _prevCats); } catch (e) {}
             const rawTags = document.getElementById('sheet-tags').value.trim();
-            item.tags = rawTags ? rawTags.split(/\s+/).filter(Boolean).map(tg => tg.startsWith('#') ? tg : `#${tg}`) : [];
+            item.tags = rawTags ? rawTags.split(/\s+/).filter(Boolean).map(normalizeTagForSave).filter(Boolean) : [];
             const _starAdded = !item.folderPriority && sheetTempFolderPriority;
             const _prioChanged = Boolean(item.folderPriority) !== Boolean(sheetTempFolderPriority);
             const _savedId = item.id;
@@ -6573,6 +7817,7 @@
                     else if (bdAction === 'close-settings-sheet') closeSettingsSheet();
                     else if (bdAction === 'close-appearance-sheet') closeAppearanceSheet();
                     else if (bdAction === 'close-pinbar-sheet') closePinbarSheet();
+                    else if (bdAction === 'close-tagsettings-sheet') closeTagSettingsSheet();
                     else if (bdAction === 'close-backup-sheet') closeBackupSheet();
                     else if (bdAction === 'close-ai-sheet') closeAiSheet();
                     else if (bdAction === 'close-edit-sheet') closeEditSheet();
@@ -6619,6 +7864,44 @@
                     case 'open-appearance-sheet': openAppearanceSheet(); break;
                     case 'close-appearance-sheet': closeAppearanceSheet(); break;
                     case 'open-pinbar-sheet': openPinbarSheet(); break;
+                    case 'open-tagsettings-sheet': openTagSettingsSheet(); break;
+                    case 'open-tagsettings-from-tags': closeTagsSheet(); setTimeout(() => openTagSettingsSheet(), 120); break;
+                    case 'close-tagsettings-sheet': closeTagSettingsSheet(); break;
+                    case 'set-ts': setTagSettingValue(actionEl.dataset.key, actionEl.dataset.val); break;
+                    case 'toggle-ts': toggleTagSettingBool(actionEl.dataset.key); break;
+                    case 'tags-review-singletons': closeTagSettingsSheet(); closeSettingsSheet(); setTimeout(() => openTagsSheet('singletons'), 140); break;
+                    case 'tags-review-duplicates': closeTagSettingsSheet(); closeSettingsSheet(); setTimeout(() => openTagsSheet('duplicates'), 140); break;
+                    case 'clear-tags-special': _tagsSpecialFilter = null; renderTagsCloud(); break;
+                    case 'clear-tags-search': { const inp = document.getElementById('tags-search-input'); if (inp) inp.value = ''; renderTagsCloud(); break; }
+                    case 'show-hidden-singletons': _showHiddenSingletonsTemp = true; renderTagsCloud(); break;
+                    case 'toggle-tag-acc': {
+                        const k = actionEl.dataset.tagKey;
+                        if (k) { if (_expandedTagKeys.has(k)) _expandedTagKeys.delete(k); else _expandedTagKeys.add(k); renderTagsCloud(); }
+                        break;
+                    }
+                    case 'tag-row-tap': {
+                        if (Date.now() < _suppressTagClickUntil) break;
+                        const tg = actionEl.dataset.tag;
+                        if (!tg) break;
+                        if (_tagMergeSource) { executeTagMerge(_tagMergeSource, tg); break; }
+                        if (_activeDockTag) { hideTagActionDock(); break; }
+                        if (tagSettings.tapAction === 'expand') {
+                            const k = tg.toLowerCase();
+                            if (_expandedTagKeys.has(k)) _expandedTagKeys.delete(k); else _expandedTagKeys.add(k);
+                            renderTagsCloud();
+                        } else {
+                            selectTagAndClose(tg);
+                        }
+                        break;
+                    }
+                    case 'tag-acc-open-url': openItemById(Number(actionEl.dataset.id), e); break;
+                    case 'tag-acc-open-edit': { const id = Number(actionEl.dataset.id); closeTagsSheet(); setTimeout(() => openEditSheet(id), 120); break; }
+                    case 'tag-dock-pin': togglePinTag(_activeDockTag); break;
+                    case 'tag-dock-rename': renameTagEverywhere(_activeDockTag); break;
+                    case 'tag-dock-merge': startTagMerge(_activeDockTag); break;
+                    case 'tag-dock-delete': deleteTagEverywhere(_activeDockTag); break;
+                    case 'tag-dock-close': hideTagActionDock(); break;
+                    case 'cancel-tag-merge': cancelTagMerge(); break;
                     case 'close-pinbar-sheet': closePinbarSheet(); break;
                     case 'set-pinbar-mode': setPinBarMode(actionEl.dataset.mode); break;
                     case 'open-pin-item': {
@@ -6786,6 +8069,9 @@
             attachSheetDrag('settings-drag-handle', 'settings-sheet-panel', closeSettingsSheet);
             attachSheetDrag('appearance-drag-handle', 'appearance-sheet-panel', closeAppearanceSheet);
             attachSheetDrag('pinbar-drag-handle', 'pinbar-sheet-panel', closePinbarSheet);
+            attachSheetDrag('tagsettings-drag-handle', 'tagsettings-sheet-panel', closeTagSettingsSheet);
+            attachTagsInteractions();
+            syncTagSettingsUI();
             attachSheetDrag('backup-drag-handle', 'backup-sheet-panel', closeBackupSheet);
             attachPinBarDragAndDrop();
             attachSheetDrag('about-drag-handle', 'about-sheet-panel', closeAboutSheet);
