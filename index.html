@@ -834,6 +834,7 @@
             display: flex;
         }
         #tags-sheet-scroll {
+            position: relative;
             flex: 1 1 0%;
             min-height: 0;
             overflow-y: auto;
@@ -841,8 +842,8 @@
             -webkit-overflow-scrolling: touch;
             padding: 0.5rem 1.25rem 1.5rem 1.25rem;
         }
-        #tags-sheet-body-wrap.scrub-right #tags-sheet-scroll { padding-right: 2.35rem; }
-        #tags-sheet-body-wrap.scrub-left #tags-sheet-scroll { padding-left: 2.35rem; }
+        #tags-sheet-body-wrap.scrub-right #tags-sheet-scroll { padding-right: 2.75rem; }
+        #tags-sheet-body-wrap.scrub-left #tags-sheet-scroll { padding-left: 2.75rem; }
 
         /* Pin-бар #тегів у шторці */
         .tags-pin-chip {
@@ -869,21 +870,22 @@
             color: var(--on-accent);
         }
 
-        /* Горизонтальні рейки (верхній блок "Часті") */
-        .tags-rails-scroll {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            padding-bottom: 0.25rem;
-        }
-        .tags-rails-grid {
-            display: grid;
-            grid-auto-flow: column;
-            grid-auto-columns: max-content;
+        /* Незалежні горизонтальні рейки (верхній блок "Популярні") */
+        .tags-rails-stack {
+            display: flex;
+            flex-direction: column;
             gap: 0.45rem;
         }
-        .tags-rails-grid.rows-1 { grid-template-rows: repeat(1, minmax(0, auto)); }
-        .tags-rails-grid.rows-2 { grid-template-rows: repeat(2, minmax(0, auto)); }
-        .tags-rails-grid.rows-3 { grid-template-rows: repeat(3, minmax(0, auto)); }
+        .tags-rail-row {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-x pan-y;
+            padding-bottom: 0.1rem;
+        }
         .tags-rail-chip {
             display: inline-flex;
             align-items: center;
@@ -1051,37 +1053,39 @@
         /* Боковий скраббер А-Я */
         #tags-scrubber {
             position: absolute;
-            top: 0.35rem;
+            top: 0.4rem;
             bottom: 0.75rem;
-            width: 26px;
-            z-index: 15;
+            width: 36px;
+            z-index: 20;
             display: none;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 1px;
+            gap: 8px;
             touch-action: none;
             user-select: none;
             -webkit-user-select: none;
-            padding: 4px 0;
+            padding: 10px 0;
         }
         #tags-scrubber.visible { display: flex; }
-        #tags-scrubber.side-right { right: 4px; }
-        #tags-scrubber.side-left { left: 4px; }
+        #tags-scrubber.dense { justify-content: space-between; gap: 0px; }
+        #tags-scrubber.side-right { right: 2px; }
+        #tags-scrubber.side-left { left: 2px; }
         .tag-scrub-letter {
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: 10px;
+            font-size: 11.5px;
             font-weight: 900;
             line-height: 1.15;
             color: var(--text-muted);
-            width: 22px;
+            width: 32px;
             text-align: center;
-            border-radius: 4px;
+            border-radius: 6px;
+            padding: 1px 0;
             transition: color 0.1s ease, transform 0.1s ease;
         }
         .tag-scrub-letter.active {
             color: rgb(var(--accent-rgb));
-            transform: scale(1.25);
+            transform: scale(1.3);
         }
         #tags-scrub-bubble {
             position: absolute;
@@ -1104,8 +1108,8 @@
             transform: translateY(-50%) scale(0.75);
             transition: opacity 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        #tags-scrub-bubble.side-right { right: 38px; }
-        #tags-scrub-bubble.side-left { left: 38px; }
+        #tags-scrub-bubble.side-right { right: 44px; }
+        #tags-scrub-bubble.side-left { left: 44px; }
         #tags-scrub-bubble.show {
             opacity: 1;
             transform: translateY(-50%) scale(1);
@@ -1131,6 +1135,52 @@
             transform: translate3d(-50%, 0, 0) scale(1);
             opacity: 1;
             pointer-events: auto;
+        }
+        .tag-dock-pill {
+            display: inline-flex;
+            align-items: stretch;
+            gap: 0.35rem;
+            padding: 0.38rem 0.45rem;
+            border-radius: 1.35rem;
+            background-color: var(--bg-header);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgb(var(--accent-rgb) / 0.45);
+            box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.24);
+        }
+        .tag-dock-btn {
+            min-width: 66px;
+            padding: 0.45rem 0.45rem 0.38rem;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.22rem;
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            border: 1px solid transparent;
+            transition: transform 0.12s ease, background-color 0.14s ease, color 0.14s ease;
+        }
+        .tag-dock-btn:active { transform: scale(0.95); }
+        .tag-dock-btn-txt {
+            font-size: 9.5px;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+        }
+        .tag-dock-btn.is-accent {
+            background-color: rgb(var(--accent-rgb) / 0.14);
+            color: rgb(var(--accent-rgb));
+        }
+        .tag-dock-btn.is-solid {
+            background-color: rgb(var(--accent-rgb));
+            color: var(--on-accent);
+        }
+        .tag-dock-btn.is-danger {
+            background-color: rgba(244, 63, 94, 0.14);
+            color: #f43f5e;
         }
         #tag-dock-label {
             padding: 0.22rem 0.75rem;
@@ -1209,6 +1259,13 @@
             </div>
 
 
+        </div>
+
+        <div id="demo-cleanup-wrap" class="hidden px-4 pb-3 pt-1 touch-none">
+            <button type="button" data-action="delete-demo-items" class="key-press w-full py-2.5 px-3.5 rounded-xl bg-rose-500/15 text-rose-500 border border-rose-500/30 flex items-center justify-center gap-2 text-xs font-extrabold hover:bg-rose-500 hover:text-white transition">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                <span>Видалити демо</span>
+            </button>
         </div>
 
         <div class="p-4 border-t touch-none" style="border-color: var(--border-main)">
@@ -1291,19 +1348,17 @@
                         </svg>
                     </div>
 
-                    <div data-action="scroll-top" data-stop="1" class="key-press flex flex-col min-w-0 cursor-pointer" title="Тап: нагору, ще тап: усі посилання">
-                        <div class="flex items-center gap-2">
-                            <h1 class="text-base sm:text-lg font-black tracking-tight uppercase truncate">LinkBox</h1>
-                        </div>
-                        <div class="flex items-center gap-1.5 leading-none">
-                            <span class="text-[10px] font-mono-code theme-muted block truncate">Smart Link Organizer</span>
-                            <button id="offline-queue-pill" data-action="process-offline" data-stop="1" title="Черга офлайн-посилань" class="hidden text-[10px] font-mono-code font-bold px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-600 border border-amber-500/40 shrink-0 items-center gap-1">
-                                <span>⏳</span><span id="offline-queue-count">0</span>
-                            </button>
-                        </div>
+                    <div data-action="scroll-top" data-stop="1" class="key-press flex items-center gap-2 shrink-0 cursor-pointer" title="Тап: нагору, ще тап: усі посилання">
+                        <h1 class="text-base sm:text-lg font-black tracking-tight uppercase whitespace-nowrap">LinkBox</h1>
+                        <button id="offline-queue-pill" data-action="process-offline" data-stop="1" title="Черга офлайн-посилань" class="hidden text-[10px] font-mono-code font-bold px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-600 border border-amber-500/40 shrink-0 items-center gap-1">
+                            <span>⏳</span><span id="offline-queue-count">0</span>
+                        </button>
                     </div>
                 </div>
-                <span id="total-count-pill" title="Усього посилань у базі" class="text-sm font-mono-code font-black px-2.5 py-1 rounded-lg theme-input theme-muted shrink-0">0</span>
+                <button type="button" id="header-scope-pill" data-action="header-scope-tap" data-stop="1" title="Поточний розділ (тап: скинути фільтр)" class="key-press px-2.5 py-1 rounded-xl theme-input flex flex-col items-end justify-center min-w-0 border border-transparent transition" style="max-width: 58vw; min-width: 64px;">
+                    <span id="header-scope-label" class="text-[10px] font-extrabold truncate w-full theme-muted leading-none" style="text-align: right;">Усі посилання</span>
+                    <span id="total-count-pill" class="text-sm font-mono-code font-black leading-none mt-1">0</span>
+                </button>
             </div>
         </header>
 
@@ -1530,21 +1585,22 @@
 
     <!-- ПЛАВАЮЧА ПАНЕЛЬ ДІЙ ДЛЯ #ТЕГІВ (БЕЗ ЗАТЕМНЕННЯ ЕКРАНА) -->
     <div id="tag-action-dock" aria-hidden="true">
-        <div class="pin-dock-pill">
-            <button type="button" data-action="tag-dock-pin" id="tag-dock-pin-btn" class="pin-drop-zone" title="Закріпити / Відкріпити">
+        <div class="tag-dock-pill">
+            <button type="button" data-action="tag-dock-pin" id="tag-dock-pin-btn" class="tag-dock-btn" title="Закріпити / Відкріпити">
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1z"/></svg>
+                <span id="tag-dock-pin-txt" class="tag-dock-btn-txt">Закріпити</span>
             </button>
-            <button type="button" data-action="tag-dock-rename" class="pin-drop-zone" style="background-color: rgb(var(--accent-rgb) / 0.14); color: rgb(var(--accent-rgb));" title="Перейменувати">
+            <button type="button" data-action="tag-dock-rename" class="tag-dock-btn is-accent" title="Перейменувати">
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                <span class="tag-dock-btn-txt">Змінити</span>
             </button>
-            <button type="button" data-action="tag-dock-merge" class="pin-drop-zone" title="Об’єднати з іншим">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></svg>
+            <button type="button" data-action="tag-dock-merge" class="tag-dock-btn" title="Об’єднати з іншим">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="13" height="9" rx="4.5"/><rect x="9" y="10" width="13" height="9" rx="4.5" fill="var(--bg-input)"/><line x1="15.5" y1="12.5" x2="15.5" y2="16.5"/><line x1="13.5" y1="14.5" x2="17.5" y2="14.5"/></svg>
+                <span class="tag-dock-btn-txt">Об’єднати</span>
             </button>
-            <button type="button" data-action="tag-dock-delete" data-pin-drop="unpin" class="pin-drop-zone" title="Видалити з усіх карток">
+            <button type="button" data-action="tag-dock-delete" class="tag-dock-btn is-danger" title="Видалити з усіх карток">
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-            </button>
-            <button type="button" data-action="tag-dock-close" class="pin-drop-zone" title="Закрити панель">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                <span class="tag-dock-btn-txt">Видалити</span>
             </button>
         </div>
         <div id="tag-dock-label">#тег</div>
@@ -1596,12 +1652,10 @@
                 <div id="tags-sheet-scroll">
                     <div id="tags-rails-section" class="hidden space-y-2 pb-3 mb-3 border-b" style="border-color: var(--border-main);">
                         <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-mono-code font-bold uppercase theme-muted">Часті</span>
+                            <span class="text-[11px] font-mono-code font-bold uppercase theme-muted">Популярні</span>
                             <span id="tags-rails-count" class="text-[10px] font-mono-code theme-muted"></span>
                         </div>
-                        <div class="tags-rails-scroll no-scrollbar">
-                            <div id="tags-rails-grid" class="tags-rails-grid rows-2"></div>
-                        </div>
+                        <div id="tags-rails-stack" class="tags-rails-stack"></div>
                     </div>
                     <div id="tags-cloud-container" class="space-y-1.5"></div>
                 </div>
@@ -1922,7 +1976,7 @@
 
                     <button type="button" data-action="toggle-ts" data-key="showRails" class="w-full pt-3 border-t flex items-center justify-between gap-3 text-left" style="border-color: var(--border-main);">
                         <div class="min-w-0 space-y-0.5 pr-2">
-                            <div class="text-xs font-extrabold">Верхній блок «Часті» (рейки)</div>
+                            <div class="text-xs font-extrabold">Верхній блок «Популярні» (рейки)</div>
                             <div class="text-xs theme-muted leading-snug">Горизонтальна стрічка популярних тегів зверху</div>
                         </div>
                         <span id="ts-sw-showRails" class="lb-switch on" role="switch" aria-checked="true"></span>
@@ -1937,7 +1991,7 @@
                             </div>
                         </div>
                         <div class="space-y-1.5">
-                            <div class="text-xs font-bold theme-muted">Поріг потрапляння у «Часті»</div>
+                            <div class="text-xs font-bold theme-muted">Поріг потрапляння у «Популярні»</div>
                             <div class="grid grid-cols-3 gap-1 p-1 rounded-xl theme-input">
                                 <button type="button" data-action="set-ts" data-key="railsMinCount" data-val="2" id="ts-railsMinCount-2" class="key-press py-1.5 rounded-lg text-xs font-bold transition">Від 2+</button>
                                 <button type="button" data-action="set-ts" data-key="railsMinCount" data-val="3" id="ts-railsMinCount-3" class="key-press py-1.5 rounded-lg text-xs font-bold transition">Від 3+</button>
@@ -1956,9 +2010,9 @@
                     <div id="ts-pinbar-opts" class="space-y-1.5 pl-2 border-l-2" style="border-color: rgb(var(--accent-rgb) / 0.35);">
                         <div class="text-xs font-bold theme-muted">Ліміт закріплених #тегів</div>
                         <div class="grid grid-cols-3 gap-1 p-1 rounded-xl theme-input">
-                            <button type="button" data-action="set-ts" data-key="pinLimit" data-val="6" id="ts-pinLimit-6" class="key-press py-1.5 rounded-lg text-xs font-bold transition">До 6</button>
-                            <button type="button" data-action="set-ts" data-key="pinLimit" data-val="12" id="ts-pinLimit-12" class="key-press py-1.5 rounded-lg text-xs font-bold transition">До 12</button>
-                            <button type="button" data-action="set-ts" data-key="pinLimit" data-val="30" id="ts-pinLimit-30" class="key-press py-1.5 rounded-lg text-xs font-bold transition">До 30</button>
+                            <button type="button" data-action="set-ts" data-key="pinLimit" data-val="5" id="ts-pinLimit-5" class="key-press py-1.5 rounded-lg text-xs font-bold transition">До 5</button>
+                            <button type="button" data-action="set-ts" data-key="pinLimit" data-val="10" id="ts-pinLimit-10" class="key-press py-1.5 rounded-lg text-xs font-bold transition">До 10</button>
+                            <button type="button" data-action="set-ts" data-key="pinLimit" data-val="15" id="ts-pinLimit-15" class="key-press py-1.5 rounded-lg text-xs font-bold transition">До 15</button>
                         </div>
                     </div>
 
@@ -2469,7 +2523,7 @@
             railsRows: 2,
             railsMinCount: 2,
             showPinBar: true,
-            pinLimit: 12,
+            pinLimit: 10,
             scrubber: 'right',
             rememberScroll: false,
             tapAction: 'filter',
@@ -2489,6 +2543,7 @@
         let _suppressTagClickUntil = 0;
         let _isPinDragging = false;
         let _suppressPinClickUntil = 0;
+        let demoDismissed = false;
 
         const SEARCH_PLACEHOLDERS = [
             'https://www...',
@@ -2601,6 +2656,7 @@
             { id: 9, name: 'Укрпошта', domain: 'ukrposhta.ua', url: 'https://www.ukrposhta.ua', title: 'Національний поштовий оператор України', cat: 'Веб-ресурси', cats: ['Веб-ресурси', 'Покупки'], date: '08/11/26', color: '#7A8A6A', note: 'Відстеження міжнародних і внутрішніх відправлень, пошук поштових індексів та філателія.', tags: ['#пошта', '#доставка', '#трекінг'], svg: LINE_ICONS.globe, lockedOverride: null, pinned: false, folderPriority: false, pendingOffline: false, isRead: true },
             { id: 10, name: 'Укрзалізниця', domain: 'uz.gov.ua', url: 'https://www.uz.gov.ua', title: 'Розклад руху поїздів та залізничні квитки', cat: 'Поїздки', cats: ['Поїздки'], date: '07/11/26', color: '#D2546A', note: 'Офіційний портал Укрзалізниці: розклад пасажирських рейсів, купівля квитків та інформація для пасажирів.', tags: ['#поїздки', '#квитки', '#залізниця'], svg: LINE_ICONS.travel, lockedOverride: true, pinned: false, folderPriority: false, pendingOffline: false, isRead: true }
         ];
+        const DEMO_ITEM_URLS = new Set(DEFAULT_ITEMS.map(d => d.url.toLowerCase()));
         let ITEMS = structuredClone(DEFAULT_ITEMS);
         const STORAGE_KEY = 'linkbox_android_v3';
 
@@ -2725,7 +2781,7 @@
             try {
                 await _captureItemHistory();
                 checkAndSaveWeeklyAutoSnapshot(false);
-                const state = { items: ITEMS, lockedFolders: Array.from(LOCKED_FOLDERS), pinnedFolders: Array.from(PINNED_FOLDERS), themeMode, viewMode, sortMode, fontScale, shakeRandom: shakeRandomEnabled, pinBarMode, pinOrder, pinnedTags, tagSettings };
+                const state = { items: ITEMS, lockedFolders: Array.from(LOCKED_FOLDERS), pinnedFolders: Array.from(PINNED_FOLDERS), themeMode, viewMode, sortMode, fontScale, shakeRandom: shakeRandomEnabled, pinBarMode, pinOrder, pinnedTags, tagSettings, demoDismissed };
                 await _idbPut('app_state', state);
             } catch (e) {
                 console.error('IDB Save Error:', e);
@@ -2830,7 +2886,14 @@
             if (['both', 'title', 'icon'].includes(parsed.pinBarMode)) pinBarMode = parsed.pinBarMode;
             if (Array.isArray(parsed.pinOrder)) pinOrder = parsed.pinOrder.map(x => Number(x)).filter(x => !Number.isNaN(x));
             if (Array.isArray(parsed.pinnedTags)) pinnedTags = parsed.pinnedTags.map(x => String(x).trim()).filter(Boolean);
-            if (parsed.tagSettings && typeof parsed.tagSettings === 'object') tagSettings = { ...DEFAULT_TAG_SETTINGS, ...parsed.tagSettings };
+            if (parsed.tagSettings && typeof parsed.tagSettings === 'object') {
+                tagSettings = { ...DEFAULT_TAG_SETTINGS, ...parsed.tagSettings };
+                if (![5, 10, 15].includes(Number(tagSettings.pinLimit))) {
+                    const oldLim = Number(tagSettings.pinLimit) || 10;
+                    tagSettings.pinLimit = oldLim <= 6 ? 5 : (oldLim <= 12 ? 10 : 15);
+                }
+            }
+            if (typeof parsed.demoDismissed === 'boolean') demoDismissed = parsed.demoDismissed;
         }
 
         // --- НАВІГАЦІЯ, APK-СУМІСНИЙ СТЕК #HASH, ЖЕСТИ ВІД КРАЮ ТА ПОДВІЙНИЙ СВАЙП ДЛЯ ВИХОДУ ---
@@ -3830,14 +3893,15 @@
             const dock = document.getElementById('tag-action-dock');
             const lbl = document.getElementById('tag-dock-label');
             const pinBtn = document.getElementById('tag-dock-pin-btn');
+            const pinTxt = document.getElementById('tag-dock-pin-txt');
             if (!dock) return;
             const isPinned = pinnedTags.some(t => t.toLowerCase() === tagLabel.toLowerCase());
             if (lbl) lbl.textContent = formatTagDisplay(tagLabel);
             if (pinBtn) {
                 pinBtn.title = isPinned ? 'Відкріпити з Pin-бару' : 'Закріпити у Pin-бар';
-                pinBtn.style.backgroundColor = isPinned ? 'rgb(var(--accent-rgb))' : 'var(--bg-input)';
-                pinBtn.style.color = isPinned ? 'var(--on-accent)' : 'var(--text-main)';
+                pinBtn.classList.toggle('is-solid', isPinned);
             }
+            if (pinTxt) pinTxt.textContent = isPinned ? 'Відкріпити' : 'Закріпити';
             dock.classList.add('active');
             dock.setAttribute('aria-hidden', 'false');
             try { navigator.vibrate && navigator.vibrate(24); } catch (e) {}
@@ -3851,7 +3915,7 @@
                 pinnedTags.splice(idx, 1);
                 showToast(`Відкріплено: ${formatTagDisplay(tagLabel)}`);
             } else {
-                const lim = Number(tagSettings.pinLimit) || 12;
+                const lim = Number(tagSettings.pinLimit) || 10;
                 if (pinnedTags.length >= lim) {
                     showToast(`Ліміт Pin-бару #тегів: ${lim} шт.`);
                     return;
@@ -4025,7 +4089,7 @@
                 defaultSort: ['popular', 'az', 'za', 'recent'],
                 railsRows: [1, 2, 3],
                 railsMinCount: [2, 3, 5],
-                pinLimit: [6, 12, 30],
+                pinLimit: [5, 10, 15],
                 scrubber: ['right', 'left', 'off'],
                 tapAction: ['filter', 'expand'],
                 searchScope: ['tags', 'all'],
@@ -4247,7 +4311,7 @@
                     tag: 'ШАПКА · ВСЕЇДНИЙ РЯДОК · PIN-БАР · ВИГЛЯД',
                     title: 'Головний екран',
                     items: [
-                        ['Шапка', 'Натискання по ній піднімає стрічку на самий верх поточного фільтра. Повторний тап, коли вже нагорі, скидає всі фільтри й повертає повний список. Працює як ліфт: спершу на верхній поверх, а другим натисканням — одразу у вестибюль. Схема проста: <span class="font-mono-code text-xs px-1.5 py-0.5 rounded theme-input">Натискання → нагору → ще раз → усі лінки</span>'],
+                        ['Шапка й індикатор розділу', 'Натискання по шапці піднімає стрічку на самий верх, а повторний тап скидає фільтри до всіх посилань. Справа в шапці живе живий двоповерховий індикатор: зверху показує поточний розділ («Усі посилання», назву папки її кольором або #тег), а знизу — точну кількість карток. Тап по індикатору з активним фільтром миттєво повертає до всіх посилань.'],
                         ['Всеїдний рядок (Пошук + Додавання)', 'Один рядок на головній тягне за двох: і шукає, і зберігає. Поки друкуєш — він миттєво перебирає назву, домен, заголовок, папки, нотатку та #теги, а в порожньому полі час від часу підкидає короткі життєві фрази для настрою. Пам’ять тепер живе в телефоні, а голова вільна для чогось приємнішого.'],
                         ['Рандом', 'Живе на головній одразу за кнопкою «Додати». Відкриває випадкове посилання з бази, а закриті замком чемно оминає. Лотерея, де неможливо програти (хіба що натрапиш на статтю, яку обіцяв прочитати ще три роки тому).'],
                         ['Pin-бар', 'Закріплені сайти лежать у горизонтальній стрічці під пошуком — чисто, без зайвих кнопок і трьох крапок (посилання під замком сюди не потрапляють). Короткий тап відкриває сайт. Затисни палець на ~0,3 с — і можна вільно перетягувати сайти вліво-вправо (порядок зберігається) або потягнути вгору на плаваючу панель швидких дій: відкріпити, відкрити картку, скопіювати, QR-код чи поділитися. У «Налаштуваннях → Вигляд Pin-бару» перемикається формат: іконка та назва, тільки назва або тільки іконка.'],
@@ -4275,7 +4339,7 @@
                     tag: 'ПАПКИ · ТЕГИ · НЕЙРОМЕРЕЖА',
                     title: 'Порядок',
                     items: [
-                        ['Категорії й теги', 'У боковому меню лежать найпопулярніші, а повні списки відкриваються окремими шторками з власним пошуком і сортуванням: популярні, А–Я, Я–А.'],
+                        ['Категорії й шторка #тегів', 'У боковому меню лежать найпопулярніші папки й теги, а повні списки відкриваються окремими шторками. У шторці «Усі хештеги» є пошук (по тегах або разом із сайтами), 4 режими сортування (Популярні, А–Я, Я–А, Останні), Pin-бар закріплених #тегів зверху та незалежні горизонтальні рейки «Популярні» (1–3 ряди). Тап по лічильнику справа (▾) розкриває прив’язані посилання прямо під тегом, а утримання тегу відкриває плаваючу панель дій: Закріпити, Змінити, Об’єднати або Видалити. В алфавітних режимах збоку працює скраббер А–Я, а в «Налаштуваннях → Вигляд та робота #тегів» регулюються сітка, розмір, ліміт Pin-бару (5/10/15), авто-теги, ревізія одинаків і пошук схожих дублів.'],
                         ['Мульти-папки', 'Один сайт може легально жити на кілька сімей: папки просто вписуються через кому. Плашки папок і #теги на картках натискаються й миттєво фільтрують стрічку.'],
                         ['Автопілот', 'Без жодних ключів працюють вбудовані правила: тема визначається за доменом і змістом, а на твоїх ручних правках система тихо вчиться. Налаштувань — нуль, користі — вагон.'],
                         ['Нейромережа', 'Підключається через Gemini, Groq, Mistral, Cerebras, OpenRouter, GitHub Models (є безкоштовні варіанти), DeepSeek, Claude, OpenAI або власний Base URL. До ШІ летять тільки заголовок, опис і домен — ніяких зайвих одкровень. Якщо ШІ втомився чи ліміт вичерпано, запасні правила підхоплюють роботу самі.'],
@@ -4547,25 +4611,31 @@
                 }
             }
 
-            // 2. Верхній блок «Часті» (горизонтальні рейки)
+            // 2. Верхній блок «Популярні» (незалежні горизонтальні рейки)
             const railsSec = document.getElementById('tags-rails-section');
-            const railsGrid = document.getElementById('tags-rails-grid');
+            const railsStack = document.getElementById('tags-rails-stack');
             const railsCnt = document.getElementById('tags-rails-count');
-            if (railsSec && railsGrid) {
+            if (railsSec && railsStack) {
                 const minC = Number(tagSettings.railsMinCount) || 2;
-                const frequent = allUnfiltered.filter(o => o.count >= minC).slice(0, 18);
+                const frequent = allUnfiltered.filter(o => o.count >= minC).slice(0, 24);
                 if (tagSettings.showRails && frequent.length > 0 && !q && !_tagsSpecialFilter) {
                     railsSec.classList.remove('hidden');
-                    const rows = [1, 2, 3].includes(Number(tagSettings.railsRows)) ? Number(tagSettings.railsRows) : 2;
-                    railsGrid.className = `tags-rails-grid rows-${rows}`;
+                    const requestedRows = [1, 2, 3].includes(Number(tagSettings.railsRows)) ? Number(tagSettings.railsRows) : 2;
+                    const rowCount = Math.min(requestedRows, frequent.length);
+                    const buckets = Array.from({ length: rowCount }, () => []);
+                    frequent.forEach((tObj, i) => buckets[i % rowCount].push(tObj));
                     if (railsCnt) railsCnt.textContent = `${frequent.length} шт.`;
-                    railsGrid.innerHTML = frequent.map(tObj => {
-                        const isAct = selectedTag && selectedTag.toLowerCase() === tObj.key;
-                        return `<button type="button" data-action="tag-row-tap" data-tag="${esc(tObj.label)}" data-hold-tag="${esc(tObj.label)}" class="key-press tags-rail-chip ${isAct ? 'is-active' : ''}"><span>${esc(formatTagDisplay(tObj.label))}</span><span class="text-xs font-mono-code opacity-70">${tObj.count}</span></button>`;
-                    }).join('');
+                    railsStack.innerHTML = buckets.map(rowItems =>
+                        `<div class="tags-rail-row no-scrollbar">` +
+                        rowItems.map(tObj => {
+                            const isAct = selectedTag && selectedTag.toLowerCase() === tObj.key;
+                            return `<button type="button" data-action="tag-row-tap" data-tag="${esc(tObj.label)}" data-hold-tag="${esc(tObj.label)}" class="key-press tags-rail-chip ${isAct ? 'is-active' : ''}"><span>${esc(formatTagDisplay(tObj.label))}</span><span class="text-xs font-mono-code opacity-70">${tObj.count}</span></button>`;
+                        }).join('') +
+                        `</div>`
+                    ).join('');
                 } else {
                     railsSec.classList.add('hidden');
-                    railsGrid.innerHTML = '';
+                    railsStack.innerHTML = '';
                 }
             }
 
@@ -4614,7 +4684,7 @@
                 });
                 groups.forEach((itemsInGroup, ltr) => {
                     lettersPresent.push(ltr);
-                    html += `<div class="tag-alpha-hdr" data-alpha-group="${esc(ltr)}"><span>${esc(ltr)}</span><span class="opacity-65">${itemsInGroup.length}</span></div>`;
+                    html += `<div class="tag-alpha-anchor" data-alpha-anchor="${esc(ltr)}" style="height:0;margin:0;padding:0;pointer-events:none;"></div><div class="tag-alpha-hdr" data-alpha-group="${esc(ltr)}"><span>${esc(ltr)}</span><span class="opacity-65">${itemsInGroup.length}</span></div>`;
                     html += `<div class="${sizeCls} ${isTile ? 'tags-tile-grid' : 'space-y-1.5'}">` + itemsInGroup.map(o => _renderTagRowHtml(o, maxCount)).join('') + `</div>`;
                 });
             } else {
@@ -4641,8 +4711,10 @@
                 bubble.classList.toggle('side-right', side === 'right');
                 bubble.classList.toggle('side-left', side === 'left');
                 if (showScrub) {
+                    scrubber.classList.toggle('dense', lettersPresent.length > 16);
                     scrubber.innerHTML = lettersPresent.map(ltr => `<span class="tag-scrub-letter" data-letter="${esc(ltr)}">${esc(ltr)}</span>`).join('');
                 } else {
+                    scrubber.classList.remove('dense');
                     scrubber.innerHTML = '';
                 }
             }
@@ -4655,7 +4727,8 @@
             const bubble = document.getElementById('tags-scrub-bubble');
             if (!sheet || !scroller) return;
 
-            // Утримання 280мс на будь-якому тегу -> плаваюча панель дій зверху (без затемнення)
+            // Утримання на тегу -> плаваюча панель дій зверху (без затемнення)
+            // На рейках і Pin-барі затримка 450мс, у списку 360мс; будь-який зсув > 6px або скрол одразу скасовує утримання
             let holdTimer = null, startX = 0, startY = 0;
             function clearHold() { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } }
             function onHoldStart(x, y, target) {
@@ -4663,19 +4736,22 @@
                 if (!el || target.closest('.tag-acc-btn') || target.closest('.tag-acc-body')) return;
                 startX = x; startY = y;
                 clearHold();
+                const isHorizontalStrip = Boolean(target.closest('.tags-rail-row, #tags-pin-bar-wrap'));
+                const delay = isHorizontalStrip ? 450 : 360;
                 holdTimer = setTimeout(() => {
                     holdTimer = null;
                     _suppressTagClickUntil = Date.now() + 380;
                     showTagActionDock(el.dataset.holdTag, el);
-                }, 280);
+                }, delay);
             }
             sheet.addEventListener('touchstart', e => {
                 if (e.touches.length === 1) onHoldStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
             }, { passive: true });
             sheet.addEventListener('touchmove', e => {
                 if (!holdTimer || !e.touches.length) return;
-                if (Math.abs(e.touches[0].clientX - startX) > 10 || Math.abs(e.touches[0].clientY - startY) > 10) clearHold();
+                if (Math.abs(e.touches[0].clientX - startX) > 6 || Math.abs(e.touches[0].clientY - startY) > 6) clearHold();
             }, { passive: true });
+            sheet.addEventListener('scroll', clearHold, true);
             sheet.addEventListener('touchend', clearHold, { passive: true });
             sheet.addEventListener('touchcancel', clearHold, { passive: true });
             sheet.addEventListener('contextmenu', e => {
@@ -4683,26 +4759,51 @@
                 if (el) { e.preventDefault(); showTagActionDock(el.dataset.holdTag, el); }
             });
 
-            // Боковий скраббер А–Я
+            // Закриття плаваючої панелі по тапу повз неї
+            document.addEventListener('click', e => {
+                if (!_activeDockTag) return;
+                if (Date.now() < _suppressTagClickUntil) return;
+                if (e.target.closest('#tag-action-dock')) return;
+                hideTagActionDock();
+            });
+
+            // Боковий скраббер А–Я (точний розрахунок за статичним якорем + плавний скрол вгору й вниз)
             if (scrubber && bubble) {
                 let scrubbing = false, lastLtr = '';
+                function getOffsetInsideScroller(el) {
+                    let y = 0;
+                    let cur = el;
+                    while (cur && cur !== scroller) {
+                        y += cur.offsetTop;
+                        cur = cur.offsetParent;
+                    }
+                    return y;
+                }
                 function jumpToClientY(clientY) {
-                    const rect = scrubber.getBoundingClientRect();
+                    const wrapRect = scrubber.parentElement ? scrubber.parentElement.getBoundingClientRect() : scrubber.getBoundingClientRect();
                     const letters = Array.from(scrubber.querySelectorAll('.tag-scrub-letter'));
-                    if (!letters.length || rect.height <= 0) return;
-                    const ratio = Math.max(0, Math.min(0.999, (clientY - rect.top) / rect.height));
-                    const idx = Math.floor(ratio * letters.length);
-                    const el = letters[idx];
-                    if (!el) return;
-                    const ltr = el.dataset.letter;
-                    letters.forEach(l => l.classList.toggle('active', l === el));
+                    if (!letters.length) return;
+                    let bestEl = letters[0];
+                    let minDist = Infinity;
+                    for (let i = 0; i < letters.length; i++) {
+                        const r = letters[i].getBoundingClientRect();
+                        const mid = (r.top + r.bottom) / 2;
+                        const d = Math.abs(clientY - mid);
+                        if (d < minDist) { minDist = d; bestEl = letters[i]; }
+                    }
+                    const ltr = bestEl.dataset.letter;
+                    letters.forEach(l => l.classList.toggle('active', l === bestEl));
                     bubble.textContent = ltr;
-                    bubble.style.top = Math.max(36, Math.min(rect.height - 20, clientY - rect.top)) + 'px';
+                    const relY = clientY - wrapRect.top;
+                    bubble.style.top = Math.max(32, Math.min(wrapRect.height - 32, relY)) + 'px';
                     bubble.classList.add('show');
                     if (ltr !== lastLtr) {
                         lastLtr = ltr;
-                        const hdr = scroller.querySelector(`.tag-alpha-hdr[data-alpha-group="${CSS.escape(ltr)}"]`);
-                        if (hdr) hdr.scrollIntoView({ block: 'start' });
+                        const anchor = scroller.querySelector(`.tag-alpha-anchor[data-alpha-anchor="${CSS.escape(ltr)}"]`);
+                        if (anchor) {
+                            const targetY = Math.max(0, getOffsetInsideScroller(anchor) - 4);
+                            scroller.scrollTo({ top: targetY, behavior: 'smooth' });
+                        }
                     }
                 }
                 function endScrub() {
@@ -4714,11 +4815,13 @@
                 scrubber.addEventListener('touchstart', e => {
                     if (e.touches.length !== 1) return;
                     scrubbing = true;
+                    e.stopPropagation();
                     if (e.cancelable) e.preventDefault();
                     jumpToClientY(e.touches[0].clientY);
                 }, { passive: false });
                 scrubber.addEventListener('touchmove', e => {
                     if (!scrubbing || !e.touches.length) return;
+                    e.stopPropagation();
                     if (e.cancelable) e.preventDefault();
                     jumpToClientY(e.touches[0].clientY);
                 }, { passive: false });
@@ -4768,6 +4871,41 @@
                 return `<div data-flip-cat="${esc(c.cat)}" class="rounded-lg flex items-stretch overflow-hidden ${active ? 'text-white' : 'theme-input'}" style="${active ? `background:${safeColor};` : ''}"><button data-action="select-folder" data-cat="${esc(c.cat)}" class="key-press flex-1 px-3 py-2 text-left flex items-center justify-between min-w-0"><div class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${active ? '#fff' : safeColor}"></span><span class="text-xs sm:text-sm font-bold truncate">${esc(c.cat)}</span></div><span class="text-xs font-mono-code font-bold opacity-75 ml-1">${c.count}</span></button><button data-action="toggle-folder-pin" data-cat="${esc(c.cat)}" data-stop="1" title="${folderPinned ? 'Відкріпити папку' : 'Закріпити вгорі меню'}" class="key-press px-2.5 border-l flex items-center justify-center transition ${folderPinned ? (active ? 'bg-black/25 text-white' : 'bg-accent/15 text-accent') : 'opacity-45 hover:opacity-100'}" style="border-color: var(--border-main)">${folderPinned ? LINE_ICONS.pinFilled : LINE_ICONS.pin}</button><button data-action="toggle-folder-lock" data-cat="${esc(c.cat)}" data-stop="1" class="key-press px-2.5 border-l flex items-center justify-center transition ${folderLocked ? (active ? 'bg-black/25 text-white' : 'bg-accent/15 text-accent') : 'opacity-45 hover:opacity-100'}" style="border-color: var(--border-main)">${folderLocked ? LINE_ICONS.lock : LINE_ICONS.unlock}</button></div>`;
             }).join('');
             grid.innerHTML = html;
+            updateDemoButtonUI();
+        }
+
+        function hasDemoItemsInBase() {
+            return ITEMS.some(it => it.id >= 1 && it.id <= 10 && DEMO_ITEM_URLS.has(String(it.url || '').toLowerCase()));
+        }
+
+        function updateDemoButtonUI() {
+            const wrap = document.getElementById('demo-cleanup-wrap');
+            if (!wrap) return;
+            const show = !demoDismissed && hasDemoItemsInBase();
+            wrap.classList.toggle('hidden', !show);
+        }
+
+        function requestDeleteDemoItems() {
+            pendingDeleteAction = () => {
+                const demoIds = new Set(ITEMS.filter(it => it.id >= 1 && it.id <= 10 && DEMO_ITEM_URLS.has(String(it.url || '').toLowerCase())).map(it => it.id));
+                ITEMS = ITEMS.filter(it => !demoIds.has(it.id));
+                pinOrder = pinOrder.filter(id => !demoIds.has(id));
+                const remainingCats = new Set();
+                ITEMS.forEach(it => getItemCats(it).forEach(c => remainingCats.add(c)));
+                LOCKED_FOLDERS = new Set(Array.from(LOCKED_FOLDERS).filter(c => remainingCats.has(c)));
+                PINNED_FOLDERS = new Set(Array.from(PINNED_FOLDERS).filter(c => remainingCats.has(c)));
+                const remainingTags = new Set();
+                ITEMS.forEach(it => (it.tags || []).forEach(tg => remainingTags.add(String(tg).toLowerCase())));
+                pinnedTags = pinnedTags.filter(pt => remainingTags.has(pt.toLowerCase()));
+                demoDismissed = true;
+                selectedFolder = 'ALL';
+                selectedTag = null;
+                _lastPinnedBarSig = null;
+                saveStateToStorage(true);
+                renderApp();
+                showToast('Демо-посилання, папки та #теги видалено ✓');
+            };
+            showConfirmModal('Видалити демо?', 'Усі 10 стартових демо-посилань, їхні категорії та #теги буде видалено. Кнопка більше не з’явиться.');
         }
 
         function selectFolderAndClose(cat) { selectedFolder = cat; selectedTag = null; renderApp(); closeMobileSidebar(); }
@@ -4961,22 +5099,26 @@
             }
         }
 
-        function renderPinnedBar() {
+        let _lastPinnedBarSig = null;
+        function renderPinnedBar(force = false) {
             const bar = document.getElementById('pinned-bar-wrapper'); if (!bar) return;
             const pinnedItems = getOrderedPinnedItems();
+            const mode = pinBarMode || 'both';
+            const sig = mode + '|' + pinnedItems.map(p => `${p.id}:${p.name}:${p.domain}`).join(',');
+            if (!force && sig === _lastPinnedBarSig) return;
+            _lastPinnedBarSig = sig;
             if (pinnedItems.length === 0) { bar.classList.add('hidden'); bar.classList.remove('flex'); bar.innerHTML = ''; return; }
             bar.classList.remove('hidden'); bar.classList.add('flex');
-            const mode = pinBarMode || 'both';
             bar.innerHTML = pinnedItems.map(p => {
                 const titleAttr = `${esc(p.title)} (${esc(p.domain)})`;
                 if (mode === 'icon') {
-                    const faviconBadge = getSiteFaviconHtml(p, 'w-7 h-7', 'w-5 h-5');
+                    const faviconBadge = getSiteFaviconHtml(p, 'w-7 h-7', 'w-5 h-5').replace('decoding="async"', 'decoding="sync"');
                     return `<div data-flip-pin="${p.id}" data-action="open-pin-item" data-id="${p.id}" title="${titleAttr}" class="key-press pin-chip pin-chip-icon">${faviconBadge}</div>`;
                 }
                 if (mode === 'title') {
                     return `<div data-flip-pin="${p.id}" data-action="open-pin-item" data-id="${p.id}" title="${titleAttr}" class="key-press pin-chip pin-chip-title"><span class="pin-chip-label">${esc(p.name)}</span></div>`;
                 }
-                const faviconBadge = getSiteFaviconHtml(p, 'w-6 h-6');
+                const faviconBadge = getSiteFaviconHtml(p, 'w-6 h-6').replace('decoding="async"', 'decoding="sync"');
                 return `<div data-flip-pin="${p.id}" data-action="open-pin-item" data-id="${p.id}" title="${titleAttr}" class="key-press pin-chip pin-chip-both">${faviconBadge}<span class="pin-chip-label">${esc(p.name)}</span></div>`;
             }).join('');
         }
@@ -5256,8 +5398,38 @@
         }
 
         let _lastScopeSig = null;
+        function updateHeaderScopePill(shownCount) {
+            const pill = document.getElementById('header-scope-pill');
+            const lbl = document.getElementById('header-scope-label');
+            const num = document.getElementById('total-count-pill');
+            if (!pill || !lbl || !num) return;
+            num.textContent = `${shownCount}`;
+            if (selectedTag) {
+                lbl.textContent = formatTagDisplay(selectedTag);
+                lbl.style.color = 'rgb(var(--accent-rgb))';
+                pill.style.borderColor = 'rgb(var(--accent-rgb) / 0.4)';
+            } else if (selectedFolder === UNREAD_FOLDER_KEY) {
+                lbl.textContent = 'Непрочитані';
+                lbl.style.color = 'rgb(var(--accent-rgb))';
+                pill.style.borderColor = 'rgb(var(--accent-rgb) / 0.4)';
+            } else if (selectedFolder === OFFLINE_FOLDER_KEY) {
+                lbl.textContent = 'Очікують мережі';
+                lbl.style.color = '#d97706';
+                pill.style.borderColor = 'rgba(245, 158, 11, 0.45)';
+            } else if (selectedFolder && selectedFolder !== 'ALL') {
+                const look = _lookupFolderLook(selectedFolder);
+                const col = sanitizeColor(look.color);
+                lbl.textContent = selectedFolder;
+                lbl.style.color = col;
+                pill.style.borderColor = col + '66';
+            } else {
+                lbl.textContent = 'Усі посилання';
+                lbl.style.color = '';
+                pill.style.borderColor = 'transparent';
+            }
+        }
+
         function renderApp(keepLimit = false) {
-            const totPill = document.getElementById('total-count-pill'); if (totPill) totPill.textContent = `${ITEMS.length}`;
                         const offlineCount = ITEMS.filter(i => i.pendingOffline).length;
             const offlinePill = document.getElementById('offline-queue-pill'); const offlineCountEl = document.getElementById('offline-queue-count');
             if (offlinePill && offlineCountEl) {
@@ -5279,7 +5451,7 @@
                 _lastFilterSignature = filterSig;
             }
 
-            const allFiltered = getFilteredItems(); const cardsEl = document.getElementById('cards-container');
+            const allFiltered = getFilteredItems(); updateHeaderScopePill(allFiltered.length); const cardsEl = document.getElementById('cards-container');
             if (allFiltered.length === 0) { cardsEl.className = ''; const _emptyFolder = selectedFolder !== 'ALL' && selectedFolder !== OFFLINE_FOLDER_KEY && selectedFolder !== UNREAD_FOLDER_KEY && !selectedTag && !qSig && ITEMS.length > 0; cardsEl.innerHTML = `<div class="py-12 text-center text-sm theme-muted font-mono-code">${_emptyFolder ? 'Тут було щось важливе.<br>Тепер тут відлуння 🕳️' : 'Порожньо'}</div>`; return; }
             if (highlightedDuplicateId) {
                 const dupIdx = allFiltered.findIndex(x => x.id === highlightedDuplicateId);
@@ -7121,7 +7293,7 @@
             const panel = document.getElementById(panelId); 
             if (!handle || !panel) return;
             
-            let startY = 0, currentY = 0, dragging = false, isPullDown = null;
+            let startX = 0, startY = 0, currentY = 0, dragging = false, isPullDown = null;
             
             function isScrolledInside(target) {
                 if (panel.scrollTop > 0) return true;
@@ -7134,11 +7306,18 @@
             function onMove(e) {
                 if (!dragging) return;
                 const y = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
+                const x = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
                 const diff = y - startY;
+                const diffX = x - startX;
 
                 if (isPullDown === null && e.type.includes('touch')) {
-                    if (Math.abs(diff) < 6) return;
+                    if (Math.abs(diff) < 6 && Math.abs(diffX) < 6) return;
                     const onHandle = (e.target === handle || handle.contains(e.target));
+                    if (!onHandle && Math.abs(diffX) >= Math.abs(diff)) {
+                        isPullDown = false;
+                        dragging = false;
+                        return;
+                    }
                     if (diff > 0 && (onHandle || !isScrolledInside(e.target))) {
                         isPullDown = true;
                         panel.style.transition = 'none';
@@ -7173,11 +7352,13 @@
             }
             
             function onStart(e) {
+                if (e.target && e.target.closest && e.target.closest('#tags-scrubber, #tags-scrub-bubble')) return;
                 const onHandle = (e.target === handle || handle.contains(e.target));
                 if (!onHandle && isScrolledInside(e.target)) return;
 
                 dragging = true;
                 isPullDown = e.type.includes('mouse') ? true : null;
+                startX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
                 startY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
                 currentY = startY;
                 if (isPullDown) panel.style.transition = 'none';
@@ -7949,6 +8130,19 @@
                     case 'diagnose-database': diagnoseDatabase(); break;
                     case 'restore-pre-import': restorePreImportSnapshot(); break;
                     case 'toggle-export-bar': toggleExportChoiceBar(); break;
+                    case 'delete-demo-items': {
+                        requestDeleteDemoItems();
+                        break;
+                    }
+                    case 'header-scope-tap': {
+                        const hasFilter = selectedFolder !== 'ALL' || selectedTag !== null || (document.getElementById('url-input')?.value || '').trim() !== '';
+                        if (hasFilter) resetToAllLinks();
+                        else {
+                            const y = window.scrollY || document.documentElement.scrollTop || 0;
+                            if (y > 8) window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }
+                        break;
+                    }
                     case 'scroll-top': {
                         const y = window.scrollY || document.documentElement.scrollTop || 0;
                         if (y > 8) window.scrollTo({ top: 0, behavior: 'smooth' });
