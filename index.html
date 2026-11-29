@@ -1199,6 +1199,80 @@
         }
 
 
+
+        /* --- ЕФЕКТНИЙ 3D-ФЛІП ЛОГОТИП НА ПОРОЖНЬОМУ ЕКРАНІ --- */
+        .lb-empty-hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 1.35rem;
+        }
+        .lb-logo-flip-card {
+            width: 112px;
+            height: 112px;
+            perspective: 1000px;
+            -webkit-perspective: 1000px;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            outline: none;
+        }
+        .lb-logo-flip-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            -webkit-transform-style: preserve-3d;
+            transition: transform 0.72s cubic-bezier(0.22, 1.28, 0.36, 1);
+            will-change: transform;
+        }
+        .lb-logo-flip-card.is-flipped .lb-logo-flip-inner {
+            transform: rotateY(180deg);
+        }
+        .lb-logo-face {
+            position: absolute;
+            inset: 0;
+            border-radius: 1.75rem;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1.5px solid var(--border-main);
+            background: linear-gradient(145deg, var(--bg-card), var(--bg-input));
+            box-shadow: 0 14px 32px -10px rgb(var(--accent-rgb) / 0.25), 0 6px 16px -6px rgba(0, 0, 0, 0.12);
+        }
+        .lb-logo-face-front {
+            transform: rotateY(0deg);
+            padding: 1.15rem;
+        }
+        .lb-logo-face-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(145deg, rgb(var(--accent-rgb)), #c45619);
+            border-color: rgb(var(--accent-rgb));
+            color: #ffffff;
+            padding: 0.75rem;
+            text-align: center;
+        }
+        @keyframes lb-logo-flip-intro {
+            0% {
+                opacity: 0;
+                transform: rotateY(-180deg) scale(0.75);
+            }
+            65% {
+                opacity: 1;
+                transform: rotateY(14deg) scale(1.04);
+            }
+            100% {
+                opacity: 1;
+                transform: rotateY(0deg) scale(1);
+            }
+        }
+        .lb-logo-flip-intro {
+            animation: lb-logo-flip-intro 0.9s cubic-bezier(0.22, 1.22, 0.36, 1) both;
+        }
+
         /* --- 05 3D-ФЛІП КАРТ (100% ОФЛАЙН ДЛЯ ПОРОЖНЬОГО ЕКРАНА) --- */
         .lb-empty-stage {
             perspective: 1100px;
@@ -1588,22 +1662,22 @@
 
     <!-- МОДАЛЬНЕ ВІКНО ПІДТВЕРДЖЕННЯ ВИДАЛЕННЯ -->
     <div id="confirm-modal" class="sheet-backdrop fixed inset-0 bg-black/60 z-[70] hidden items-center justify-center p-4">
-        <div class="theme-surface w-full max-w-sm rounded-xl p-5 border space-y-4 shadow-2xl">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
+        <div class="theme-surface w-full max-w-sm rounded-2xl p-5 border space-y-4 shadow-2xl">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0 mt-0.5">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                 </div>
-                <div>
-                    <h3 class="font-black text-base" id="confirm-title">Підтвердження видалення</h3>
-                    <p class="text-xs theme-muted mt-0.5" id="confirm-desc">Ви дійсно хочете видалити цей елемент?</p>
+                <div class="min-w-0 flex-1">
+                    <h3 class="font-black text-base leading-snug" id="confirm-title">Підтвердження видалення</h3>
+                    <p class="text-xs theme-muted leading-relaxed mt-1" id="confirm-desc">Ви дійсно хочете видалити цей елемент?</p>
                 </div>
             </div>
-            <div class="flex flex-col gap-2 pt-2">
-                <div class="flex items-center justify-end gap-2">
-                    <button data-action="close-confirm" class="key-press px-4 py-2 rounded-lg theme-input text-xs font-bold" id="confirm-cancel-btn">Скасувати</button>
-                    <button id="confirm-ok-btn" class="key-press px-5 py-2 rounded-lg bg-rose-500 text-white text-xs font-extrabold">Видалити</button>
+            <div class="flex flex-col gap-2 pt-1">
+                <div class="grid grid-cols-2 gap-2">
+                    <button data-action="close-confirm" class="key-press py-2.5 px-3 rounded-xl theme-input text-xs font-bold text-center" id="confirm-cancel-btn">Скасувати</button>
+                    <button id="confirm-ok-btn" class="key-press py-2.5 px-3 rounded-xl bg-rose-500 text-white text-xs font-extrabold text-center">Видалити</button>
                 </div>
-                <button id="confirm-alt-btn" type="button" class="hidden key-press w-full py-2.5 px-4 rounded-lg theme-input border text-xs font-extrabold hover:border-accent hover:text-accent transition">Залишити та приховати</button>
+                <button id="confirm-alt-btn" type="button" class="hidden key-press w-full py-2.5 px-3.5 rounded-xl theme-card border text-xs font-extrabold text-center hover:border-accent hover:text-accent transition">Залишити демо, приховати кнопку</button>
             </div>
         </div>
     </div>
@@ -2142,6 +2216,14 @@
                         </div>
                     </div>
                     <div class="space-y-2 pt-3 border-t" style="border-color: var(--border-main);">
+                        <div class="text-xs font-extrabold">Ліміт посилань під спойлером (▾)</div>
+                        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl theme-input">
+                            <button type="button" data-action="set-ts" data-key="spoilerLimit" data-val="5" id="ts-spoilerLimit-5" class="key-press py-2 rounded-lg text-xs font-bold transition">До 5</button>
+                            <button type="button" data-action="set-ts" data-key="spoilerLimit" data-val="10" id="ts-spoilerLimit-10" class="key-press py-2 rounded-lg text-xs font-bold transition">До 10</button>
+                            <button type="button" data-action="set-ts" data-key="spoilerLimit" data-val="15" id="ts-spoilerLimit-15" class="key-press py-2 rounded-lg text-xs font-bold transition">До 15</button>
+                        </div>
+                    </div>
+                    <div class="space-y-2 pt-3 border-t" style="border-color: var(--border-main);">
                         <div class="text-xs font-extrabold">Пошук усередині шторки</div>
                         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl theme-input">
                             <button type="button" data-action="set-ts" data-key="searchScope" data-val="tags" id="ts-searchScope-tags" class="key-press py-2 rounded-lg text-xs font-bold transition">Тільки #теги</button>
@@ -2626,7 +2708,8 @@
             hideSingletons: false,
             autoTagCount: 4,
             tagCase: 'lower',
-            cardTagLimit: 0
+            cardTagLimit: 0,
+            spoilerLimit: 15
         };
         let tagSettings = { ...DEFAULT_TAG_SETTINGS };
         let _tagsLastScrollTop = 0;
@@ -2987,6 +3070,9 @@
                 if (![5, 10, 15].includes(Number(tagSettings.pinLimit))) {
                     const oldLim = Number(tagSettings.pinLimit) || 10;
                     tagSettings.pinLimit = oldLim <= 6 ? 5 : (oldLim <= 12 ? 10 : 15);
+                }
+                if (![5, 10, 15].includes(Number(tagSettings.spoilerLimit))) {
+                    tagSettings.spoilerLimit = 15;
                 }
             }
             if (typeof parsed.demoDismissed === 'boolean') demoDismissed = parsed.demoDismissed;
@@ -4206,7 +4292,8 @@
                 searchScope: ['tags', 'all'],
                 autoTagCount: [0, 2, 4, 6],
                 tagCase: ['lower', 'keep'],
-                cardTagLimit: [0, 2, 3]
+                cardTagLimit: [0, 2, 3],
+                spoilerLimit: [5, 10, 15]
             };
             Object.keys(segs).forEach(k => {
                 segs[k].forEach(v => {
@@ -4238,7 +4325,7 @@
         }
 
         function setTagSettingValue(key, rawVal) {
-            const numKeys = ['railsRows', 'railsMinCount', 'pinLimit', 'autoTagCount', 'cardTagLimit'];
+            const numKeys = ['railsRows', 'railsMinCount', 'pinLimit', 'autoTagCount', 'cardTagLimit', 'spoilerLimit'];
             tagSettings[key] = numKeys.includes(key) ? Number(rawVal) : rawVal;
             syncTagSettingsUI();
             saveStateToStorage();
@@ -4450,7 +4537,7 @@
                     tag: 'ПАПКИ · ТЕГИ · НЕЙРОМЕРЕЖА',
                     title: 'Порядок',
                     items: [
-                        ['Категорії й шторка #тегів', 'У боковому меню лежать найпопулярніші папки й теги, а повні списки відкриваються окремими шторками. У шторці «Усі хештеги» є пошук (по тегах або разом із сайтами), 4 режими сортування (Популярні, А–Я, Я–А, Останні), Pin-бар закріплених #тегів зверху та незалежні горизонтальні рейки «Популярні» (1–3 ряди). Тап по лічильнику справа (▾) розкриває прив’язані посилання прямо під тегом, а утримання тегу відкриває плаваючу панель дій: Закріпити, Змінити, Об’єднати або Видалити. В алфавітних режимах збоку працює скраббер А–Я, а в «Налаштуваннях → Вигляд та робота #тегів» регулюються сітка, розмір, ліміт Pin-бару (5/10/15), авто-теги, ревізія одинаків і пошук схожих дублів.'],
+                        ['Категорії й шторка #тегів', 'У боковому меню лежать найпопулярніші папки й теги, а повні списки відкриваються окремими шторками. У шторці «Усі хештеги» є пошук (по тегах або разом із сайтами), 4 режими сортування (Популярні, А–Я, Я–А, Останні), Pin-бар закріплених #тегів зверху та незалежні горизонтальні рейки «Популярні» (1–3 ряди). Тап по лічильнику справа (▾) розкриває прив’язані посилання прямо під тегом, а утримання тегу відкриває плаваючу панель дій: Закріпити, Змінити, Об’єднати або Видалити. В алфавітних режимах збоку працює скраббер А–Я, а в «Налаштуваннях → Вигляд та робота #тегів» регулюються сітка, розмір, ліміт Pin-бару (5/10/15), ліміт посилань під спойлером (5/10/15), авто-теги, ревізія одинаків і пошук схожих дублів.'],
                         ['Мульти-папки', 'Один сайт може легально жити на кілька сімей: папки просто вписуються через кому. Плашки папок і #теги на картках натискаються й миттєво фільтрують стрічку.'],
                         ['Автопілот', 'Без жодних ключів працюють вбудовані правила: тема визначається за доменом і змістом, а на твоїх ручних правках система тихо вчиться. Налаштувань — нуль, користі — вагон.'],
                         ['Нейромережа', 'Підключається через Gemini, Groq, Mistral, Cerebras, OpenRouter, GitHub Models (є безкоштовні варіанти), DeepSeek, Claude, OpenAI або власний Base URL. До ШІ летять тільки заголовок, опис і домен — ніяких зайвих одкровень. Якщо ШІ втомився чи ліміт вичерпано, запасні правила підхоплюють роботу самі.'],
@@ -4649,7 +4736,8 @@
 
             let accBodyHtml = '';
             if (isExpanded && Array.isArray(tObj.items) && tObj.items.length > 0) {
-                accBodyHtml = `<div class="tag-acc-body">` + tObj.items.slice(0, 15).map(it => {
+                const spoilerLim = [5, 10, 15].includes(Number(tagSettings.spoilerLimit)) ? Number(tagSettings.spoilerLimit) : 15;
+                accBodyHtml = `<div class="tag-acc-body">` + tObj.items.slice(0, spoilerLim).map(it => {
                     const locked = isItemLocked(it);
                     return `<div class="tag-acc-item">
                         ${getSiteFaviconHtml(it, 'w-7 h-7', 'w-4 h-4')}
@@ -4659,7 +4747,7 @@
                         </button>
                         <button type="button" data-action="tag-acc-open-url" data-id="${it.id}" ${locked ? 'disabled' : ''} class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition ${locked ? 'theme-input opacity-40 cursor-not-allowed' : 'key-press bg-accent/15 text-accent'}">${locked ? LINE_ICONS.lock : LINE_ICONS.extArrow}</button>
                     </div>`;
-                }).join('') + (tObj.items.length > 15 ? `<button type="button" data-action="select-tag" data-tag="${esc(tObj.label)}" class="key-press text-xs font-bold text-accent py-1 text-center">Показати всі ${tObj.items.length} посилань →</button>` : '') + `</div>`;
+                }).join('') + (tObj.items.length > spoilerLim ? `<button type="button" data-action="select-tag" data-tag="${esc(tObj.label)}" class="key-press text-xs font-bold text-accent py-1 text-center">Показати всі ${tObj.items.length} посилань →</button>` : '') + `</div>`;
             }
 
             return `<div class="tag-row-wrap ${isAct ? 'is-active' : ''} ${isExpanded ? 'is-expanded' : ''} ${isMergeSrc ? 'opacity-45' : ''}" data-hold-tag="${esc(tObj.label)}">
@@ -5018,10 +5106,10 @@
             };
             showConfirmModal(
                 'Демо-посилання',
-                'Видалити всі 10 стартових посилань разом із категоріями та #тегами, чи залишити їх у базі й просто приховати кнопку?',
+                'Видалити 10 стартових посилань із папками та #тегами, або залишити демо в базі й прибрати цю кнопку з меню?',
                 {
                     okLabel: 'Видалити демо',
-                    altLabel: 'Залишити та приховати',
+                    altLabel: 'Залишити демо, приховати кнопку',
                     onAlt: () => {
                         demoDismissed = true;
                         saveStateToStorage(true);
@@ -5554,6 +5642,12 @@
         }
 
         function renderEmptyFlipShowcase() {
+            const heroLogoSvg = `<svg viewBox="0 0 2048 2048" class="w-full h-full drop-shadow-xs text-ink" xmlns="http://www.w3.org/2000/svg">
+                <path fill="currentColor" d="M 820.745 774.484 C 843.943 773.99 873.918 775.257 896.837 776.679 C 976.15 781.6 1061.49 792.356 1128.78 838.041 C 1194.53 882.69 1242.68 950.654 1257.85 1029.03 C 1208.06 1030.81 1114.09 1032.21 1070.34 1012.39 C 1057.54 1006.59 1048.04 997.356 1037.19 988.759 C 1026.23 980.074 1014.43 972.7 1001.26 967.858 C 926.976 940.551 772.06 945.932 690.612 955.345 C 544.138 972.273 403.224 1022 309.048 1140.88 C 237.059 1230.09 204.079 1344.56 217.568 1458.39 C 231.435 1569.88 289.137 1671.25 377.917 1740.09 C 465.695 1809.18 578.939 1849.08 690.998 1834.81 C 903.421 1807.77 1039.63 1638.79 1082.95 1438.5 C 1088.66 1412.8 1092.59 1386.74 1094.72 1360.5 C 1095.11 1355.7 1095.66 1338.72 1097.53 1336.33 L 1102 1335.91 C 1122.33 1336.33 1146.1 1338.33 1167.22 1339.02 C 1201.81 1339.88 1236.42 1340.02 1271.01 1339.43 C 1266.42 1377.03 1265.41 1411.49 1258.02 1450.12 C 1230.46 1594.11 1175.15 1722.01 1073.17 1828.16 C 964.32 1939.53 816.106 2003.75 660.404 2006.98 C 493.262 2010.27 337.212 1952.99 216.275 1837.64 C -28.8002 1603.91 -23.8879 1230.94 211.223 991.613 C 372.412 827.536 598.052 777.654 820.745 774.484 z"/>
+                <path fill="#DF6D27" d="M 1396.31 39.4755 C 1512.61 37.6317 1629.32 66.1793 1727.77 129.345 C 1864.71 218.317 1960.59 358.153 1994.23 517.959 C 2028.26 673.494 1996.72 832.794 1909.46 968.647 C 1732.09 1244.52 1388.18 1291.96 1087.03 1264.59 C 1048.66 1261.11 1009.23 1251.21 973.5 1236.71 C 886.848 1201.56 809.795 1113.6 790.003 1021.45 C 832.844 1021.23 946.663 1019.89 981.612 1037.17 C 998.635 1045.58 1010.96 1060.85 1027.08 1070.83 C 1056.87 1089.28 1097.11 1093.28 1131.48 1096.35 C 1235.42 1105.62 1351.69 1098.17 1453.25 1074.63 C 1620.82 1041.23 1770.82 924.626 1816.58 756.08 C 1854.48 616.481 1821.61 459.393 1726.31 349.829 C 1654.8 266.642 1552.75 215.815 1443.27 208.849 C 1329.89 200.394 1217.92 238.271 1132.96 313.824 C 1017.91 415.124 972.93 564.552 963.56 712.937 C 951.318 713.323 939.91 712.409 927.711 712.049 L 856.285 710.134 C 833.991 709.611 807.256 711.231 786.079 709.852 L 786.001 708.387 C 784.917 684.003 793.699 644.934 797.397 620.219 C 844.945 302.493 1060.97 53.5881 1396.31 39.4755 z"/>
+                <path fill="#DF6D27" d="M 629.683 1234.44 C 728.899 1227.18 815.058 1302.08 821.686 1401.34 C 828.315 1500.6 752.879 1586.29 653.58 1592.29 C 555.159 1598.24 470.396 1523.62 463.826 1425.24 C 457.257 1326.85 531.345 1241.62 629.683 1234.44 z"/>
+                <path fill="currentColor" d="M 1389.32 459.332 C 1486.96 448.395 1574.96 518.749 1585.79 616.408 C 1596.61 714.067 1526.16 801.986 1428.49 812.698 C 1330.98 823.393 1243.23 753.077 1232.42 655.577 C 1221.62 558.078 1291.83 470.252 1389.32 459.332 z"/>
+            </svg>`;
             const cards = [
                 {
                     num: '01',
@@ -5575,17 +5669,42 @@
                     title: 'Pin-бар, замок і QR',
                     back: 'Закріпи важливе на головній, сховай приватне під замок або покажи QR-код без інтернету.',
                     icon: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>'
+                },
+                {
+                    num: '04',
+                    tag: 'ПОШУК І РАНДОМ',
+                    title: 'Всеїдний рядок',
+                    back: 'Один рядок шукає по всій базі й зберігає лінки. Кнопка Рандом відкриває випадкове посилання без замка.',
+                    icon: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>'
+                },
+                {
+                    num: '05',
+                    tag: 'БЕКАП І БЕЗПЕКА',
+                    title: 'Копії та історія',
+                    back: 'База живе локально на телефоні. Є автокопії, експорт у JSON/HTML, календар та історія змін картки.',
+                    icon: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>'
                 }
             ];
             return `
                 <div class="lb-empty-stage">
-                    <div class="text-center mb-4 space-y-1">
-                        <div class="text-xs font-mono-code font-black uppercase tracking-wider text-accent">Чистий старт</div>
-                        <div class="text-xs theme-muted">Тапни по картці, щоб перевернути</div>
+                    <div class="lb-empty-hero">
+                        <div class="lb-logo-flip-card lb-logo-flip-intro" data-action="flip-empty-card" role="button" tabindex="0" title="Тапни, щоб перевернути логотип">
+                            <div class="lb-logo-flip-inner">
+                                <div class="lb-logo-face lb-logo-face-front">${heroLogoSvg}</div>
+                                <div class="lb-logo-face lb-logo-face-back">
+                                    <div class="font-black text-sm tracking-tight uppercase">LinkBox</div>
+                                    <div class="text-[10px] font-mono-code opacity-90 mt-1">100% Офлайн</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center mt-3 space-y-0.5">
+                            <div class="text-xs font-mono-code font-black uppercase tracking-wider text-accent">LinkBox порожній</div>
+                            <div class="text-xs theme-muted">Тапни по логотипу чи картці, щоб перевернути</div>
+                        </div>
                     </div>
                     <div class="lb-flip-stack">
                         ${cards.map((c, i) => `
-                            <div class="lb-flip-card lb-flip-enter" style="animation-delay:${i * 95}ms" data-action="flip-empty-card" role="button" tabindex="0">
+                            <div class="lb-flip-card lb-flip-enter" style="animation-delay:${120 + i * 85}ms" data-action="flip-empty-card" role="button" tabindex="0">
                                 <div class="lb-flip-inner">
                                     <div class="lb-flip-face lb-flip-front">
                                         <span class="lb-flip-badge">${c.icon}</span>
