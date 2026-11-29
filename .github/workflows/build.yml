@@ -1,4 +1,4 @@
-Name: Build APK
+name: Build APK
 on:
   push:
     branches: [main]
@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      APK: CapCan-v1.${{ github.run_number }}.apk
+      APK: CapCan-v1.29.11.26.${{ github.run_number }}.apk
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -45,6 +45,12 @@ jobs:
           ls -l debug.keystore
       - name: Prepare
         run: |
+          VER_DATE="$(TZ=Europe/Kyiv date +%d.%m.%y)"
+          VER_FULL="1.${VER_DATE}.${{ github.run_number }}"
+          APK_NAME="CapCan-v${VER_FULL}.apk"
+          echo "VER_FULL=${VER_FULL}" >> "$GITHUB_ENV"
+          echo "APK=${APK_NAME}" >> "$GITHUB_ENV"
+
           mkdir -p www
           cp index.html www/index.html
           npm init -y
@@ -52,7 +58,7 @@ jobs:
           npx cap init CapCan com.shans.capcan --web-dir=www
           npx cap add android
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
-          sed -i 's/versionName "1.0"/versionName "1.${{ github.run_number }}"/' android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"${VER_FULL}\"/" android/app/build.gradle
           mkdir -p assets
           cp icon.jpg assets/icon-only.jpg
           cp icon.jpg assets/icon-foreground.jpg
@@ -60,27 +66,29 @@ jobs:
           npm i -D @capacitor/assets
           npx capacitor-assets generate --android
           python3 - <<'PY'
+          import os
           p = 'www/index.html'
           s = open(p, encoding='utf-8').read()
-          js = '''<script>
-          window.__CAPCAN_BUILD__ = "v1.${{ github.run_number }}";
-          window.addEventListener("load", function () { setTimeout(function () { window.__shareReady = true; }, 800); });
-          window.receiveShared = function (t) {
-            try {
+          ver_full = os.environ['VER_FULL']
+          js = f'''<script>
+          window.__CAPCAN_BUILD__ = "v{ver_full}";
+          window.addEventListener("load", function () {{ setTimeout(function () {{ window.__shareReady = true; }}, 800); }});
+          window.receiveShared = function (t) {{
+            try {{
               if (!window.__shareReady || typeof window.addLinkByAI !== "function") return false;
               var i = document.getElementById("url-input");
               if (!i) return false;
               i.value = t;
               window.addLinkByAI();
               return true;
-            } catch (e) { return false; }
-          };
+            }} catch (e) {{ return false; }}
+          }};
           </script>'''
           s = s.replace('</body>', js + '</body>', 1)
           open(p, 'w', encoding='utf-8').write(s)
           m = 'android/app/src/main/AndroidManifest.xml'
           x = open(m, encoding='utf-8').read()
-          f = '<intent-filter><action android:name="android.intent.action.SEND" /><category android:name="android:intent.category.DEFAULT" /><data android:mimeType="text/plain" /></intent-filter>'
+          f = '<intent-filter><action android:name="android.intent.action.SEND" /><category android:name="android.intent.category.DEFAULT" /><data android:mimeType="text/plain" /></intent-filter>'
           x = x.replace('</activity>', f + '</activity>', 1)
           open(m, 'w', encoding='utf-8').write(x)
           PY
@@ -389,18 +397,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.${{ github.run_number }}" "$APK" --title "CapCan v1.${{ github.run_number }}" --notes "Збірка #${{ github.run_number }}" --latest --target "${{ github.sha }}"
+          gh release create "v${VER_FULL}" "$APK" --title "CapCan v${VER_FULL}" --notes "Збірка #${{ github.run_number }}" --latest --target "${{ github.sha }}"
           gh release list --limit 200 --json tagName -q '.[10:][].tagName' | while read t; do gh release delete "$t" --cleanup-tag -y; done
       - name: Save zip to releases folder
         continue-on-error: true
         run: |
           mkdir -p releases
-          zip -j "releases/CapCan-v1.${{ github.run_number }}.zip" "$APK"
-          ls -1t releases/CapCan-v1.*.zip | tail -n +6 | xargs -r git rm -f --quiet
+          zip -j "releases/CapCan-v${VER_FULL}.zip" "$APK"
+          ls -1t releases/CapCan-v*.zip | tail -n +6 | xargs -r git rm -f --quiet
           git config user.name "build"
           git config user.email "build@example.com"
           git add releases
-          git commit -m "CapCan v1.${{ github.run_number }}"
+          git commit -m "CapCan v${VER_FULL}"
           git pull --rebase
           git push
       - name: Telegram
@@ -411,13 +419,13 @@ jobs:
           TG_CHANNEL: ${{ secrets.TG_CHANNEL_ID }}
           TG_THREAD: ${{ secrets.TG_THREAD_ID }}
         run: |
-          send() { curl -sS --form-string chat_id="$1" ${2:+--form-string message_thread_id="$2"} --form-string caption="CapCan v1.${{ github.run_number }}" -F document=@"$APK" "https://api.telegram.org/bot$TG_TOKEN/sendDocument"; echo; }
+          send() { curl -sS --form-string chat_id="$1" ${2:+--form-string message_thread_id="$2"} --form-string caption="CapCan v${VER_FULL}" -F document=@"$APK" "https://api.telegram.org/bot$TG_TOKEN/sendDocument"; echo; }
           if [ -z "$TG_TOKEN" ]; then echo "Telegram не налаштовано, пропуск"; exit 0; fi
           if [ -n "$TG_CHAT" ]; then send "$TG_CHAT"; fi
           if [ -n "$TG_CHANNEL" ]; then send "$TG_CHANNEL" "$TG_THREAD"; fi
       - uses: actions/upload-artifact@v4
         with:
-          name: CapCan-v1.${{ github.run_number }}
+          name: CapCan-v${{ env.VER_FULL }}
           path: ${{ env.APK }}
       - name: Telegram error
         if: failure()
