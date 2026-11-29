@@ -1200,77 +1200,40 @@
 
 
 
-        /* --- ЕФЕКТНИЙ 3D-ФЛІП ЛОГОТИП НА ПОРОЖНЬОМУ ЕКРАНІ --- */
+        /* --- 05 3D-ФЛІП ЛОГОТИПА НА ПОРОЖНЬОМУ ЕКРАНІ (БЕЗ РАМКИ ТА СВІТІННЯ, 100% ОФЛАЙН) --- */
         .lb-empty-hero {
             display: flex;
             flex-direction: column;
             align-items: center;
-            margin-bottom: 1.35rem;
+            margin-top: 0.25rem;
+            margin-bottom: 1.5rem;
+            perspective: 900px;
+            -webkit-perspective: 900px;
         }
-        .lb-logo-flip-card {
-            width: 112px;
-            height: 112px;
-            perspective: 1000px;
-            -webkit-perspective: 1000px;
+        .lb-logo-3d-stage {
+            width: 176px;
+            height: 176px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
             user-select: none;
             -webkit-user-select: none;
             outline: none;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            perspective: 900px;
+            -webkit-perspective: 900px;
         }
-        .lb-logo-flip-inner {
-            position: relative;
+        .lb-logo-3d-svg {
             width: 100%;
             height: 100%;
+            display: block;
             transform-style: preserve-3d;
             -webkit-transform-style: preserve-3d;
-            transition: transform 0.72s cubic-bezier(0.22, 1.28, 0.36, 1);
+            transform-origin: 50% 50%;
             will-change: transform;
-        }
-        .lb-logo-flip-card.is-flipped .lb-logo-flip-inner {
-            transform: rotateY(180deg);
-        }
-        .lb-logo-face {
-            position: absolute;
-            inset: 0;
-            border-radius: 1.75rem;
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            border: 1.5px solid var(--border-main);
-            background: linear-gradient(145deg, var(--bg-card), var(--bg-input));
-            box-shadow: 0 14px 32px -10px rgb(var(--accent-rgb) / 0.25), 0 6px 16px -6px rgba(0, 0, 0, 0.12);
-        }
-        .lb-logo-face-front {
-            transform: rotateY(0deg);
-            padding: 1.15rem;
-        }
-        .lb-logo-face-back {
-            transform: rotateY(180deg);
-            background: linear-gradient(145deg, rgb(var(--accent-rgb)), #c45619);
-            border-color: rgb(var(--accent-rgb));
-            color: #ffffff;
-            padding: 0.75rem;
-            text-align: center;
-        }
-        @keyframes lb-logo-flip-intro {
-            0% {
-                opacity: 0;
-                transform: rotateY(-180deg) scale(0.75);
-            }
-            65% {
-                opacity: 1;
-                transform: rotateY(14deg) scale(1.04);
-            }
-            100% {
-                opacity: 1;
-                transform: rotateY(0deg) scale(1);
-            }
-        }
-        .lb-logo-flip-intro {
-            animation: lb-logo-flip-intro 0.9s cubic-bezier(0.22, 1.22, 0.36, 1) both;
         }
 
         /* --- 05 3D-ФЛІП КАРТ (100% ОФЛАЙН ДЛЯ ПОРОЖНЬОГО ЕКРАНА) --- */
@@ -1361,7 +1324,7 @@
             }
         }
         .lb-flip-enter {
-            animation: lb-flip-enter 0.72s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+            animation: lb-flip-enter 0.72s cubic-bezier(0.22, 1.2, 0.36, 1) backwards;
         }
 
 </style>
@@ -5642,7 +5605,7 @@
         }
 
         function renderEmptyFlipShowcase() {
-            const heroLogoSvg = `<svg viewBox="0 0 2048 2048" class="w-full h-full drop-shadow-xs text-ink" xmlns="http://www.w3.org/2000/svg">
+            const heroLogoSvg = `<svg id="lb-empty-logo-svg" viewBox="0 0 2048 2048" class="lb-logo-3d-svg text-ink" xmlns="http://www.w3.org/2000/svg">
                 <path fill="currentColor" d="M 820.745 774.484 C 843.943 773.99 873.918 775.257 896.837 776.679 C 976.15 781.6 1061.49 792.356 1128.78 838.041 C 1194.53 882.69 1242.68 950.654 1257.85 1029.03 C 1208.06 1030.81 1114.09 1032.21 1070.34 1012.39 C 1057.54 1006.59 1048.04 997.356 1037.19 988.759 C 1026.23 980.074 1014.43 972.7 1001.26 967.858 C 926.976 940.551 772.06 945.932 690.612 955.345 C 544.138 972.273 403.224 1022 309.048 1140.88 C 237.059 1230.09 204.079 1344.56 217.568 1458.39 C 231.435 1569.88 289.137 1671.25 377.917 1740.09 C 465.695 1809.18 578.939 1849.08 690.998 1834.81 C 903.421 1807.77 1039.63 1638.79 1082.95 1438.5 C 1088.66 1412.8 1092.59 1386.74 1094.72 1360.5 C 1095.11 1355.7 1095.66 1338.72 1097.53 1336.33 L 1102 1335.91 C 1122.33 1336.33 1146.1 1338.33 1167.22 1339.02 C 1201.81 1339.88 1236.42 1340.02 1271.01 1339.43 C 1266.42 1377.03 1265.41 1411.49 1258.02 1450.12 C 1230.46 1594.11 1175.15 1722.01 1073.17 1828.16 C 964.32 1939.53 816.106 2003.75 660.404 2006.98 C 493.262 2010.27 337.212 1952.99 216.275 1837.64 C -28.8002 1603.91 -23.8879 1230.94 211.223 991.613 C 372.412 827.536 598.052 777.654 820.745 774.484 z"/>
                 <path fill="#DF6D27" d="M 1396.31 39.4755 C 1512.61 37.6317 1629.32 66.1793 1727.77 129.345 C 1864.71 218.317 1960.59 358.153 1994.23 517.959 C 2028.26 673.494 1996.72 832.794 1909.46 968.647 C 1732.09 1244.52 1388.18 1291.96 1087.03 1264.59 C 1048.66 1261.11 1009.23 1251.21 973.5 1236.71 C 886.848 1201.56 809.795 1113.6 790.003 1021.45 C 832.844 1021.23 946.663 1019.89 981.612 1037.17 C 998.635 1045.58 1010.96 1060.85 1027.08 1070.83 C 1056.87 1089.28 1097.11 1093.28 1131.48 1096.35 C 1235.42 1105.62 1351.69 1098.17 1453.25 1074.63 C 1620.82 1041.23 1770.82 924.626 1816.58 756.08 C 1854.48 616.481 1821.61 459.393 1726.31 349.829 C 1654.8 266.642 1552.75 215.815 1443.27 208.849 C 1329.89 200.394 1217.92 238.271 1132.96 313.824 C 1017.91 415.124 972.93 564.552 963.56 712.937 C 951.318 713.323 939.91 712.409 927.711 712.049 L 856.285 710.134 C 833.991 709.611 807.256 711.231 786.079 709.852 L 786.001 708.387 C 784.917 684.003 793.699 644.934 797.397 620.219 C 844.945 302.493 1060.97 53.5881 1396.31 39.4755 z"/>
                 <path fill="#DF6D27" d="M 629.683 1234.44 C 728.899 1227.18 815.058 1302.08 821.686 1401.34 C 828.315 1500.6 752.879 1586.29 653.58 1592.29 C 555.159 1598.24 470.396 1523.62 463.826 1425.24 C 457.257 1326.85 531.345 1241.62 629.683 1234.44 z"/>
@@ -5688,18 +5651,8 @@
             return `
                 <div class="lb-empty-stage">
                     <div class="lb-empty-hero">
-                        <div class="lb-logo-flip-card lb-logo-flip-intro" data-action="flip-empty-card" role="button" tabindex="0" title="Тапни, щоб перевернути логотип">
-                            <div class="lb-logo-flip-inner">
-                                <div class="lb-logo-face lb-logo-face-front">${heroLogoSvg}</div>
-                                <div class="lb-logo-face lb-logo-face-back">
-                                    <div class="font-black text-sm tracking-tight uppercase">LinkBox</div>
-                                    <div class="text-[10px] font-mono-code opacity-90 mt-1">100% Офлайн</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="text-center mt-3 space-y-0.5">
-                            <div class="text-xs font-mono-code font-black uppercase tracking-wider text-accent">LinkBox порожній</div>
-                            <div class="text-xs theme-muted">Тапни по логотипу чи картці, щоб перевернути</div>
+                        <div id="lb-empty-logo-stage" class="lb-logo-3d-stage" data-action="flip-empty-logo" role="button" tabindex="0" title="LinkBox">
+                            ${heroLogoSvg}
                         </div>
                     </div>
                     <div class="lb-flip-stack">
@@ -5742,6 +5695,62 @@
             });
         }
 
+        let _emptyLogoFlipTimer = null;
+        let _emptyLogoFlipAnim = null;
+
+        function stopEmptyLogoFlip() {
+            if (_emptyLogoFlipTimer) {
+                clearTimeout(_emptyLogoFlipTimer);
+                _emptyLogoFlipTimer = null;
+            }
+            if (_emptyLogoFlipAnim) {
+                try { _emptyLogoFlipAnim.cancel(); } catch (e) {}
+                _emptyLogoFlipAnim = null;
+            }
+        }
+
+        function playEmptyLogoFlipOnce(scheduleNext = true) {
+            const svg = document.getElementById('lb-empty-logo-svg');
+            if (!svg || !document.body.contains(svg)) {
+                stopEmptyLogoFlip();
+                return;
+            }
+            if (_emptyLogoFlipTimer) {
+                clearTimeout(_emptyLogoFlipTimer);
+                _emptyLogoFlipTimer = null;
+            }
+            if (_emptyLogoFlipAnim) {
+                try { _emptyLogoFlipAnim.cancel(); } catch (e) {}
+                _emptyLogoFlipAnim = null;
+            }
+            if (typeof svg.animate === 'function') {
+                // 05 3D-фліп карт: плавний 3D-переворот у перспективі (як у каруселі GSAP Lab, 100% офлайн)
+                _emptyLogoFlipAnim = svg.animate([
+                    { transform: 'perspective(900px) rotateY(0deg) rotateX(0deg) scale(1)', easing: 'cubic-bezier(0.45, 0.05, 0.55, 0.95)', offset: 0 },
+                    { transform: 'perspective(900px) rotateY(90deg) rotateX(8deg) scale(0.92)', easing: 'cubic-bezier(0.22, 1, 0.36, 1)', offset: 0.28 },
+                    { transform: 'perspective(900px) rotateY(192deg) rotateX(-5deg) scale(1.06)', easing: 'cubic-bezier(0.45, 0.05, 0.55, 0.95)', offset: 0.56 },
+                    { transform: 'perspective(900px) rotateY(270deg) rotateX(6deg) scale(0.94)', easing: 'cubic-bezier(0.22, 1.32, 0.36, 1)', offset: 0.78 },
+                    { transform: 'perspective(900px) rotateY(360deg) rotateX(0deg) scale(1)', offset: 1 }
+                ], {
+                    duration: 1450,
+                    fill: 'none'
+                });
+                _emptyLogoFlipAnim.onfinish = () => {
+                    _emptyLogoFlipAnim = null;
+                    if (scheduleNext && document.getElementById('lb-empty-logo-svg')) {
+                        _emptyLogoFlipTimer = setTimeout(() => playEmptyLogoFlipOnce(true), 2000);
+                    }
+                };
+            }
+        }
+
+        function initEmptyLogoFlip() {
+            stopEmptyLogoFlip();
+            requestAnimationFrame(() => playEmptyLogoFlipOnce(true));
+        }
+
+
+
         function renderApp(keepLimit = false) {
                         const offlineCount = ITEMS.filter(i => i.pendingOffline).length;
             const offlinePill = document.getElementById('offline-queue-pill'); const offlineCountEl = document.getElementById('offline-queue-count');
@@ -5769,12 +5778,15 @@
                 cardsEl.className = '';
                 if (ITEMS.length === 0 && !qSig) {
                     cardsEl.innerHTML = renderEmptyFlipShowcase();
+                    initEmptyLogoFlip();
                     return;
                 }
+                stopEmptyLogoFlip();
                 const _emptyFolder = selectedFolder !== 'ALL' && selectedFolder !== OFFLINE_FOLDER_KEY && selectedFolder !== UNREAD_FOLDER_KEY && !selectedTag && !qSig && ITEMS.length > 0;
                 cardsEl.innerHTML = `<div class="py-12 text-center text-sm theme-muted font-mono-code">${_emptyFolder ? 'Тут було щось важливе.<br>Тепер тут відлуння 🕳️' : 'Порожньо'}</div>`;
                 return;
             }
+            stopEmptyLogoFlip();
             if (highlightedDuplicateId) {
                 const dupIdx = allFiltered.findIndex(x => x.id === highlightedDuplicateId);
                 if (dupIdx >= _renderLimit) _renderLimit = dupIdx + 10;
@@ -8452,6 +8464,10 @@
                     case 'diagnose-database': diagnoseDatabase(); break;
                     case 'restore-pre-import': restorePreImportSnapshot(); break;
                     case 'toggle-export-bar': toggleExportChoiceBar(); break;
+                    case 'flip-empty-logo': {
+                        playEmptyLogoFlipOnce(true);
+                        break;
+                    }
                     case 'flip-empty-card': {
                         el.classList.toggle('is-flipped');
                         break;
