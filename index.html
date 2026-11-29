@@ -1198,6 +1198,98 @@
             white-space: nowrap;
         }
 
+
+        /* --- 05 3D-ФЛІП КАРТ (100% ОФЛАЙН ДЛЯ ПОРОЖНЬОГО ЕКРАНА) --- */
+        .lb-empty-stage {
+            perspective: 1100px;
+            -webkit-perspective: 1100px;
+            padding: 1.5rem 0 2rem;
+            max-width: 420px;
+            margin: 0 auto;
+        }
+        .lb-flip-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .lb-flip-card {
+            position: relative;
+            width: 100%;
+            min-height: 92px;
+            cursor: pointer;
+            perspective: 1100px;
+            -webkit-perspective: 1100px;
+            user-select: none;
+            -webkit-user-select: none;
+            outline: none;
+        }
+        .lb-flip-inner {
+            position: relative;
+            width: 100%;
+            min-height: 92px;
+            transform-style: preserve-3d;
+            -webkit-transform-style: preserve-3d;
+            transition: transform 0.62s cubic-bezier(0.22, 1.24, 0.36, 1);
+            will-change: transform;
+        }
+        .lb-flip-card.is-flipped .lb-flip-inner {
+            transform: rotateY(180deg);
+        }
+        .lb-flip-face {
+            position: absolute;
+            inset: 0;
+            border-radius: 1rem;
+            padding: 0.9rem 1.05rem;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            border: 1px solid var(--border-main);
+            background-color: var(--bg-card);
+            box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.08);
+        }
+        .lb-flip-front {
+            transform: rotateY(0deg);
+        }
+        .lb-flip-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, rgb(var(--accent-rgb) / 0.12), var(--bg-card));
+            border-color: rgb(var(--accent-rgb) / 0.45);
+        }
+        .lb-flip-badge {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background-color: rgb(var(--accent-rgb) / 0.14);
+            color: rgb(var(--accent-rgb));
+        }
+        .lb-flip-card.is-flipped .lb-flip-face.lb-flip-back .lb-flip-badge {
+            background-color: rgb(var(--accent-rgb));
+            color: var(--on-accent);
+        }
+        @keyframes lb-flip-enter {
+            0% {
+                opacity: 0;
+                transform: rotateY(-120deg) rotateX(10deg) translateY(14px) scale(0.92);
+            }
+            65% {
+                opacity: 1;
+                transform: rotateY(10deg) rotateX(-2deg) translateY(-2px) scale(1.01);
+            }
+            100% {
+                opacity: 1;
+                transform: rotateY(0deg) rotateX(0deg) translateY(0) scale(1);
+            }
+        }
+        .lb-flip-enter {
+            animation: lb-flip-enter 0.72s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+        }
+
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1506,9 +1598,12 @@
                     <p class="text-xs theme-muted mt-0.5" id="confirm-desc">Ви дійсно хочете видалити цей елемент?</p>
                 </div>
             </div>
-            <div class="flex items-center justify-end gap-2 pt-2">
-                <button data-action="close-confirm" class="key-press px-4 py-2 rounded-lg theme-input text-xs font-bold" id="confirm-cancel-btn">Скасувати</button>
-                <button id="confirm-ok-btn" class="key-press px-5 py-2 rounded-lg bg-rose-500 text-white text-xs font-extrabold">Видалити</button>
+            <div class="flex flex-col gap-2 pt-2">
+                <div class="flex items-center justify-end gap-2">
+                    <button data-action="close-confirm" class="key-press px-4 py-2 rounded-lg theme-input text-xs font-bold" id="confirm-cancel-btn">Скасувати</button>
+                    <button id="confirm-ok-btn" class="key-press px-5 py-2 rounded-lg bg-rose-500 text-white text-xs font-extrabold">Видалити</button>
+                </div>
+                <button id="confirm-alt-btn" type="button" class="hidden key-press w-full py-2.5 px-4 rounded-lg theme-input border text-xs font-extrabold hover:border-accent hover:text-accent transition">Залишити та приховати</button>
             </div>
         </div>
     </div>
@@ -2656,7 +2751,8 @@
             { id: 9, name: 'Укрпошта', domain: 'ukrposhta.ua', url: 'https://www.ukrposhta.ua', title: 'Національний поштовий оператор України', cat: 'Веб-ресурси', cats: ['Веб-ресурси', 'Покупки'], date: '08/11/26', color: '#7A8A6A', note: 'Відстеження міжнародних і внутрішніх відправлень, пошук поштових індексів та філателія.', tags: ['#пошта', '#доставка', '#трекінг'], svg: LINE_ICONS.globe, lockedOverride: null, pinned: false, folderPriority: false, pendingOffline: false, isRead: true },
             { id: 10, name: 'Укрзалізниця', domain: 'uz.gov.ua', url: 'https://www.uz.gov.ua', title: 'Розклад руху поїздів та залізничні квитки', cat: 'Поїздки', cats: ['Поїздки'], date: '07/11/26', color: '#D2546A', note: 'Офіційний портал Укрзалізниці: розклад пасажирських рейсів, купівля квитків та інформація для пасажирів.', tags: ['#поїздки', '#квитки', '#залізниця'], svg: LINE_ICONS.travel, lockedOverride: true, pinned: false, folderPriority: false, pendingOffline: false, isRead: true }
         ];
-        const DEMO_ITEM_URLS = new Set(DEFAULT_ITEMS.map(d => d.url.toLowerCase()));
+        function _normDemoUrl(u) { return String(u || '').trim().toLowerCase().replace(/\/+$/, ''); }
+        const DEMO_ITEM_URLS = new Set(DEFAULT_ITEMS.map(d => _normDemoUrl(d.url)));
         let ITEMS = structuredClone(DEFAULT_ITEMS);
         const STORAGE_KEY = 'linkbox_android_v3';
 
@@ -3248,10 +3344,25 @@
             showConfirmModal('Видалити вибрані?', `Ви дійсно хочете видалити обрані посилання (${selectedIds.size} шт.)?`);
         }
 
-        function showConfirmModal(title, desc) {
+        function showConfirmModal(title, desc, opts = null) {
             _pushModalState();
             document.getElementById('confirm-title').textContent = title; document.getElementById('confirm-desc').textContent = desc;
-            document.getElementById('confirm-ok-btn').onclick = () => { closeConfirmModal(); if (pendingDeleteAction) pendingDeleteAction(); pendingDeleteAction = null; };
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const altBtn = document.getElementById('confirm-alt-btn');
+            if (okBtn) {
+                okBtn.textContent = (opts && opts.okLabel) ? opts.okLabel : 'Видалити';
+                okBtn.onclick = () => { closeConfirmModal(); if (pendingDeleteAction) pendingDeleteAction(); pendingDeleteAction = null; };
+            }
+            if (altBtn) {
+                if (opts && opts.altLabel && typeof opts.onAlt === 'function') {
+                    altBtn.textContent = opts.altLabel;
+                    altBtn.classList.remove('hidden');
+                    altBtn.onclick = () => { closeConfirmModal(); pendingDeleteAction = null; opts.onAlt(); };
+                } else {
+                    altBtn.classList.add('hidden');
+                    altBtn.onclick = null;
+                }
+            }
             const modal = document.getElementById('confirm-modal'); modal.classList.remove('hidden'); modal.style.display = 'flex';
             setTimeout(() => modal.classList.add('open'), 10);
         }
@@ -4875,7 +4986,7 @@
         }
 
         function hasDemoItemsInBase() {
-            return ITEMS.some(it => it.id >= 1 && it.id <= 10 && DEMO_ITEM_URLS.has(String(it.url || '').toLowerCase()));
+            return ITEMS.some(it => it.id >= 1 && it.id <= 10 && DEMO_ITEM_URLS.has(_normDemoUrl(it.url)));
         }
 
         function updateDemoButtonUI() {
@@ -4887,7 +4998,7 @@
 
         function requestDeleteDemoItems() {
             pendingDeleteAction = () => {
-                const demoIds = new Set(ITEMS.filter(it => it.id >= 1 && it.id <= 10 && DEMO_ITEM_URLS.has(String(it.url || '').toLowerCase())).map(it => it.id));
+                const demoIds = new Set(ITEMS.filter(it => it.id >= 1 && it.id <= 10 && DEMO_ITEM_URLS.has(_normDemoUrl(it.url))).map(it => it.id));
                 ITEMS = ITEMS.filter(it => !demoIds.has(it.id));
                 pinOrder = pinOrder.filter(id => !demoIds.has(id));
                 const remainingCats = new Set();
@@ -4905,7 +5016,20 @@
                 renderApp();
                 showToast('Демо-посилання, папки та #теги видалено ✓');
             };
-            showConfirmModal('Видалити демо?', 'Усі 10 стартових демо-посилань, їхні категорії та #теги буде видалено. Кнопка більше не з’явиться.');
+            showConfirmModal(
+                'Демо-посилання',
+                'Видалити всі 10 стартових посилань разом із категоріями та #тегами, чи залишити їх у базі й просто приховати кнопку?',
+                {
+                    okLabel: 'Видалити демо',
+                    altLabel: 'Залишити та приховати',
+                    onAlt: () => {
+                        demoDismissed = true;
+                        saveStateToStorage(true);
+                        updateDemoButtonUI();
+                        showToast('Демо залишено, кнопку приховано ✓');
+                    }
+                }
+            );
         }
 
         function selectFolderAndClose(cat) { selectedFolder = cat; selectedTag = null; renderApp(); closeMobileSidebar(); }
@@ -5429,6 +5553,76 @@
             }
         }
 
+        function renderEmptyFlipShowcase() {
+            const cards = [
+                {
+                    num: '01',
+                    tag: 'ШВИДКИЙ СТАРТ',
+                    title: 'Кидай перший лінк',
+                    back: 'Встав URL у рядок зверху або надішли сюди через «Поділитися» з браузера чи месенджера.',
+                    icon: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'
+                },
+                {
+                    num: '02',
+                    tag: 'АВТОПОРЯДОК',
+                    title: 'Папки та #теги',
+                    back: 'LinkBox сам підбере категорію й #теги. У шторці тегів утримуй будь-який тег для швидких дій.',
+                    icon: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>'
+                },
+                {
+                    num: '03',
+                    tag: 'ОФЛАЙН І ЗАХИСТ',
+                    title: 'Pin-бар, замок і QR',
+                    back: 'Закріпи важливе на головній, сховай приватне під замок або покажи QR-код без інтернету.',
+                    icon: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>'
+                }
+            ];
+            return `
+                <div class="lb-empty-stage">
+                    <div class="text-center mb-4 space-y-1">
+                        <div class="text-xs font-mono-code font-black uppercase tracking-wider text-accent">Чистий старт</div>
+                        <div class="text-xs theme-muted">Тапни по картці, щоб перевернути</div>
+                    </div>
+                    <div class="lb-flip-stack">
+                        ${cards.map((c, i) => `
+                            <div class="lb-flip-card lb-flip-enter" style="animation-delay:${i * 95}ms" data-action="flip-empty-card" role="button" tabindex="0">
+                                <div class="lb-flip-inner">
+                                    <div class="lb-flip-face lb-flip-front">
+                                        <span class="lb-flip-badge">${c.icon}</span>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="text-[10px] font-mono-code font-black tracking-wider text-accent">${c.num} · ${c.tag}</div>
+                                            <div class="text-sm sm:text-base font-black truncate mt-0.5">${c.title}</div>
+                                        </div>
+                                        <span class="text-xs font-mono-code theme-muted opacity-70 shrink-0">↻</span>
+                                    </div>
+                                    <div class="lb-flip-face lb-flip-back">
+                                        <span class="lb-flip-badge">${c.icon}</span>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="text-xs sm:text-sm font-bold leading-snug">${c.back}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="flex items-center justify-center gap-2 mt-4">
+                        <button type="button" data-action="flip-all-empty-cards" class="key-press px-3.5 py-2 rounded-xl theme-input border text-xs font-extrabold hover:border-accent hover:text-accent transition">↻ Перевернути всі</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function flipAllEmptyCards() {
+            const cards = Array.from(document.querySelectorAll('#cards-container .lb-flip-card'));
+            if (!cards.length) return;
+            const anyUnflipped = cards.some(c => !c.classList.contains('is-flipped'));
+            cards.forEach((c, idx) => {
+                setTimeout(() => {
+                    c.classList.toggle('is-flipped', anyUnflipped);
+                }, idx * 85);
+            });
+        }
+
         function renderApp(keepLimit = false) {
                         const offlineCount = ITEMS.filter(i => i.pendingOffline).length;
             const offlinePill = document.getElementById('offline-queue-pill'); const offlineCountEl = document.getElementById('offline-queue-count');
@@ -5452,7 +5646,16 @@
             }
 
             const allFiltered = getFilteredItems(); updateHeaderScopePill(allFiltered.length); const cardsEl = document.getElementById('cards-container');
-            if (allFiltered.length === 0) { cardsEl.className = ''; const _emptyFolder = selectedFolder !== 'ALL' && selectedFolder !== OFFLINE_FOLDER_KEY && selectedFolder !== UNREAD_FOLDER_KEY && !selectedTag && !qSig && ITEMS.length > 0; cardsEl.innerHTML = `<div class="py-12 text-center text-sm theme-muted font-mono-code">${_emptyFolder ? 'Тут було щось важливе.<br>Тепер тут відлуння 🕳️' : 'Порожньо'}</div>`; return; }
+            if (allFiltered.length === 0) {
+                cardsEl.className = '';
+                if (ITEMS.length === 0 && !qSig) {
+                    cardsEl.innerHTML = renderEmptyFlipShowcase();
+                    return;
+                }
+                const _emptyFolder = selectedFolder !== 'ALL' && selectedFolder !== OFFLINE_FOLDER_KEY && selectedFolder !== UNREAD_FOLDER_KEY && !selectedTag && !qSig && ITEMS.length > 0;
+                cardsEl.innerHTML = `<div class="py-12 text-center text-sm theme-muted font-mono-code">${_emptyFolder ? 'Тут було щось важливе.<br>Тепер тут відлуння 🕳️' : 'Порожньо'}</div>`;
+                return;
+            }
             if (highlightedDuplicateId) {
                 const dupIdx = allFiltered.findIndex(x => x.id === highlightedDuplicateId);
                 if (dupIdx >= _renderLimit) _renderLimit = dupIdx + 10;
@@ -8130,6 +8333,14 @@
                     case 'diagnose-database': diagnoseDatabase(); break;
                     case 'restore-pre-import': restorePreImportSnapshot(); break;
                     case 'toggle-export-bar': toggleExportChoiceBar(); break;
+                    case 'flip-empty-card': {
+                        el.classList.toggle('is-flipped');
+                        break;
+                    }
+                    case 'flip-all-empty-cards': {
+                        flipAllEmptyCards();
+                        break;
+                    }
                     case 'delete-demo-items': {
                         requestDeleteDemoItems();
                         break;
