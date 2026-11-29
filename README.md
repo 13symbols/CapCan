@@ -38,8 +38,8 @@ https://t.me/linkbox_slo
 
 <table>
   <tr>
-    <td width="50%"><a href="images/LinkBoxPugPreview1.png"><img src="images/LinkBoxPugPreview1.png" width="100%" alt="LinkBox preview 1"></a></td>
-    <td width="50%"><a href="images/LinkBoxPugPreview2.png"><img src="images/LinkBoxPugPreview2.png" width="100%" alt="LinkBox preview 2"></a></td>
+    <td width="50%"><a href="images/LinkBoxPugPreview1.png"><img src="images/LinkBoxPugPreview1.png" width="100%" alt="CapCan preview 1"></a></td>
+    <td width="50%"><a href="images/LinkBoxPugPreview2.png"><img src="images/LinkBoxPugPreview2.png" width="100%" alt="CapCan preview 2"></a></td>
   </tr>
   <tr>
     <td><a href="images/LinkBoxPugPreview3.png"><img src="images/LinkBoxPugPreview3.png" width="100%" alt="CapCan preview 3"></a></td>
