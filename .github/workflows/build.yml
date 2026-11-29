@@ -12,8 +12,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    env:
-      APK: CapCan-v1.29.11.26.${{ github.run_number }}.apk
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,14 +41,18 @@ jobs:
             git push
           fi
           ls -l debug.keystore
-      - name: Prepare
+      - name: Set version
         run: |
           VER_DATE="$(TZ=Europe/Kyiv date +%d.%m.%y)"
           VER_FULL="1.${VER_DATE}.${{ github.run_number }}"
           APK_NAME="CapCan-v${VER_FULL}.apk"
           echo "VER_FULL=${VER_FULL}" >> "$GITHUB_ENV"
           echo "APK=${APK_NAME}" >> "$GITHUB_ENV"
-
+      - name: Prepare
+        env:
+          VER_FULL: ${{ env.VER_FULL }}
+          APK: ${{ env.APK }}
+        run: |
           mkdir -p www
           cp index.html www/index.html
           npm init -y
@@ -387,6 +389,8 @@ jobs:
           for i in 1 2 3; do ./gradlew assembleDebug && break || sleep 15; done
           ls app/build/outputs/apk/debug/app-debug.apk
       - name: Sign APK
+        env:
+          APK: ${{ env.APK }}
         run: |
           BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
           $BT/apksigner sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --v4-signing-enabled false --out "$APK" android/app/build/outputs/apk/debug/app-debug.apk
@@ -396,11 +400,16 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
+          VER_FULL: ${{ env.VER_FULL }}
+          APK: ${{ env.APK }}
         run: |
           gh release create "v${VER_FULL}" "$APK" --title "CapCan v${VER_FULL}" --notes "Збірка #${{ github.run_number }}" --latest --target "${{ github.sha }}"
           gh release list --limit 200 --json tagName -q '.[10:][].tagName' | while read t; do gh release delete "$t" --cleanup-tag -y; done
       - name: Save zip to releases folder
         continue-on-error: true
+        env:
+          VER_FULL: ${{ env.VER_FULL }}
+          APK: ${{ env.APK }}
         run: |
           mkdir -p releases
           zip -j "releases/CapCan-v${VER_FULL}.zip" "$APK"
@@ -418,6 +427,8 @@ jobs:
           TG_CHAT: ${{ secrets.TG_CHAT_ID }}
           TG_CHANNEL: ${{ secrets.TG_CHANNEL_ID }}
           TG_THREAD: ${{ secrets.TG_THREAD_ID }}
+          VER_FULL: ${{ env.VER_FULL }}
+          APK: ${{ env.APK }}
         run: |
           send() { curl -sS --form-string chat_id="$1" ${2:+--form-string message_thread_id="$2"} --form-string caption="CapCan v${VER_FULL}" -F document=@"$APK" "https://api.telegram.org/bot$TG_TOKEN/sendDocument"; echo; }
           if [ -z "$TG_TOKEN" ]; then echo "Telegram не налаштовано, пропуск"; exit 0; fi
