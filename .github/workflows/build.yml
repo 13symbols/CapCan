@@ -1,4 +1,4 @@
-name: Build APK
+Name: Build APK
 on:
   push:
     branches: [main]
@@ -49,7 +49,7 @@ jobs:
           cp index.html www/index.html
           npm init -y
           npm i @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init LinkBox com.shans.linkbox2 --web-dir=www
+          npx cap init CapCan com.shans.capcan --web-dir=www
           npx cap add android
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/" android/app/build.gradle
           sed -i 's/versionName "1.0"/versionName "1.${{ github.run_number }}"/' android/app/build.gradle
@@ -63,7 +63,7 @@ jobs:
           p = 'www/index.html'
           s = open(p, encoding='utf-8').read()
           js = '''<script>
-          window.__LINKBOX_BUILD__ = "v1.${{ github.run_number }}";
+          window.__CAPCAN_BUILD__ = "v1.${{ github.run_number }}";
           window.addEventListener("load", function () { setTimeout(function () { window.__shareReady = true; }, 800); });
           window.receiveShared = function (t) {
             try {
@@ -80,12 +80,12 @@ jobs:
           open(p, 'w', encoding='utf-8').write(s)
           m = 'android/app/src/main/AndroidManifest.xml'
           x = open(m, encoding='utf-8').read()
-          f = '<intent-filter><action android:name="android.intent.action.SEND" /><category android:name="android.intent.category.DEFAULT" /><data android:mimeType="text/plain" /></intent-filter>'
+          f = '<intent-filter><action android:name="android.intent.action.SEND" /><category android:name="android:intent.category.DEFAULT" /><data android:mimeType="text/plain" /></intent-filter>'
           x = x.replace('</activity>', f + '</activity>', 1)
           open(m, 'w', encoding='utf-8').write(x)
           PY
-          cat > android/app/src/main/java/com/shans/linkbox2/MainActivity.java <<'JAVA'
-          package com.shans.linkbox2;
+          cat > android/app/src/main/java/com/shans/capcan/MainActivity.java <<'JAVA'
+          package com.shans.capcan;
           import android.content.ContentValues;
           import android.content.Intent;
           import android.net.Uri;
@@ -121,7 +121,7 @@ jobs:
             protected void onCreate(Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
               if (getBridge() != null && getBridge().getWebView() != null) {
-                getBridge().getWebView().addJavascriptInterface(new LinkBoxBridge(), "LinkBoxNative");
+                getBridge().getWebView().addJavascriptInterface(new CapCanBridge(), "CapCanNative");
               }
               handleShare(getIntent());
               getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -146,7 +146,7 @@ jobs:
               });
             }
 
-            public class LinkBoxBridge {
+            public class CapCanBridge {
               @JavascriptInterface
               public String exportFile(String filename, String content, String mimeType) {
                 try {
@@ -389,18 +389,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.${{ github.run_number }}" "$APK" --title "LinkBox v1.${{ github.run_number }}" --notes "Збірка #${{ github.run_number }}" --latest --target "${{ github.sha }}"
+          gh release create "v1.${{ github.run_number }}" "$APK" --title "CapCan v1.${{ github.run_number }}" --notes "Збірка #${{ github.run_number }}" --latest --target "${{ github.sha }}"
           gh release list --limit 200 --json tagName -q '.[10:][].tagName' | while read t; do gh release delete "$t" --cleanup-tag -y; done
       - name: Save zip to releases folder
         continue-on-error: true
         run: |
           mkdir -p releases
-          zip -j "releases/LinkBox-v1.${{ github.run_number }}.zip" "$APK"
-          ls -1t releases/LinkBox-v1.*.zip | tail -n +6 | xargs -r git rm -f --quiet
+          zip -j "releases/CapCan-v1.${{ github.run_number }}.zip" "$APK"
+          ls -1t releases/CapCan-v1.*.zip | tail -n +6 | xargs -r git rm -f --quiet
           git config user.name "build"
           git config user.email "build@example.com"
           git add releases
-          git commit -m "LinkBox v1.${{ github.run_number }}"
+          git commit -m "CapCan v1.${{ github.run_number }}"
           git pull --rebase
           git push
       - name: Telegram
@@ -411,13 +411,13 @@ jobs:
           TG_CHANNEL: ${{ secrets.TG_CHANNEL_ID }}
           TG_THREAD: ${{ secrets.TG_THREAD_ID }}
         run: |
-          send() { curl -sS --form-string chat_id="$1" ${2:+--form-string message_thread_id="$2"} --form-string caption="LinkBox v1.${{ github.run_number }}" -F document=@"$APK" "https://api.telegram.org/bot$TG_TOKEN/sendDocument"; echo; }
+          send() { curl -sS --form-string chat_id="$1" ${2:+--form-string message_thread_id="$2"} --form-string caption="CapCan v1.${{ github.run_number }}" -F document=@"$APK" "https://api.telegram.org/bot$TG_TOKEN/sendDocument"; echo; }
           if [ -z "$TG_TOKEN" ]; then echo "Telegram не налаштовано, пропуск"; exit 0; fi
           if [ -n "$TG_CHAT" ]; then send "$TG_CHAT"; fi
           if [ -n "$TG_CHANNEL" ]; then send "$TG_CHANNEL" "$TG_THREAD"; fi
       - uses: actions/upload-artifact@v4
         with:
-          name: LinkBox-v1.${{ github.run_number }}
+          name: CapCan-v1.${{ github.run_number }}
           path: ${{ env.APK }}
       - name: Telegram error
         if: failure()
@@ -427,5 +427,5 @@ jobs:
           TG_CHAT: ${{ secrets.TG_CHAT_ID }}
         run: |
           if [ -n "$TG_TOKEN" ] && [ -n "$TG_CHAT" ]; then
-            curl -sS -d chat_id="$TG_CHAT" --data-urlencode text="LinkBox: збірка #${{ github.run_number }} впала. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" "https://api.telegram.org/bot$TG_TOKEN/sendMessage"
+            curl -sS -d chat_id="$TG_CHAT" --data-urlencode text="CapCan: збірка #${{ github.run_number }} впала. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" "https://api.telegram.org/bot$TG_TOKEN/sendMessage"
           fi
