@@ -37,25 +37,29 @@ https://t.me/capcan_slo
 
 <table>
   <tr>
-    <td width="20%"><a href="images/image_98a20409_2K.jpg"><img src="images/image_98a20409_2K.jpg" width="100%" alt="CapCan preview 1"></a></td>
-    <td width="20%"><a href="images/image_e5b8eadb_2K.jpg"><img src="images/image_e5b8eadb_2K.jpg" width="100%" alt="CapCan preview 2"></a></td>
-    <td width="20%"><a href="images/image_3382ec8d_2K.jpg"><img src="images/image_3382ec8d_2K.jpg" width="100%" alt="CapCan preview 3"></a></td>
-    <td width="20%"><a href="images/image_24c9eb64_2K.jpg"><img src="images/image_24c9eb64_2K.jpg" width="100%" alt="CapCan preview 4"></a></td>
-    <td width="20%"><a href="images/image_d87f1e9f_2K.jpg"><img src="images/image_d87f1e9f_2K.jpg" width="100%" alt="CapCan preview 5"></a></td>
+    <td width="33%"><a href="images/image_98a20409_2K.jpg"><img src="images/image_98a20409_2K.jpg" width="100%" alt="CapCan preview 1"></a></td>
+    <td width="33%"><a href="images/image_e5b8eadb_2K.jpg"><img src="images/image_e5b8eadb_2K.jpg" width="100%" alt="CapCan preview 2"></a></td>
+    <td width="33%"><a href="images/image_3382ec8d_2K.jpg"><img src="images/image_3382ec8d_2K.jpg" width="100%" alt="CapCan preview 3"></a></td>
   </tr>
   <tr>
-    <td width="20%"><a href="images/image_64018523_2K.jpg"><img src="images/image_64018523_2K.jpg" width="100%" alt="CapCan preview 6"></a></td>
-    <td width="20%"><a href="images/image_1edd844c_2K.jpg"><img src="images/image_1edd844c_2K.jpg" width="100%" alt="CapCan preview 7"></a></td>
-    <td width="20%"><a href="images/image_e2b0cbb8_2K.jpg"><img src="images/image_e2b0cbb8_2K.jpg" width="100%" alt="CapCan preview 8"></a></td>
-    <td width="20%"><a href="images/image_2fb1b816_2K.jpg"><img src="images/image_2fb1b816_2K.jpg" width="100%" alt="CapCan preview 9"></a></td>
-    <td width="20%"><a href="images/image_5ed96d26_2K.jpg"><img src="images/image_5ed96d26_2K.jpg" width="100%" alt="CapCan preview 10"></a></td>
+    <td width="33%"><a href="images/image_24c9eb64_2K.jpg"><img src="images/image_24c9eb64_2K.jpg" width="100%" alt="CapCan preview 4"></a></td>
+    <td width="33%"><a href="images/image_d87f1e9f_2K.jpg"><img src="images/image_d87f1e9f_2K.jpg" width="100%" alt="CapCan preview 5"></a></td>
+    <td width="33%"><a href="images/image_64018523_2K.jpg"><img src="images/image_64018523_2K.jpg" width="100%" alt="CapCan preview 6"></a></td>
   </tr>
   <tr>
-    <td width="20%"><a href="images/image_d6dc8d39_2K.jpg"><img src="images/image_d6dc8d39_2K.jpg" width="100%" alt="CapCan preview 11"></a></td>
-    <td width="20%"><a href="images/image_e63ffabe_2K.jpg"><img src="images/image_e63ffabe_2K.jpg" width="100%" alt="CapCan preview 12"></a></td>
-    <td width="20%"><a href="images/image_6e51f7bf_2K.jpg"><img src="images/image_6e51f7bf_2K.jpg" width="100%" alt="CapCan preview 13"></a></td>
-    <td width="20%"><a href="images/image_ca366366_2K.jpg"><img src="images/image_ca366366_2K.jpg" width="100%" alt="CapCan preview 14"></a></td>
-    <td width="20%"><a href="images/image_8609e97e_2K.jpg"><img src="images/image_8609e97e_2K.jpg" width="100%" alt="CapCan preview 15"></a></td>
+    <td width="33%"><a href="images/image_1edd844c_2K.jpg"><img src="images/image_1edd844c_2K.jpg" width="100%" alt="CapCan preview 7"></a></td>
+    <td width="33%"><a href="images/image_e2b0cbb8_2K.jpg"><img src="images/image_e2b0cbb8_2K.jpg" width="100%" alt="CapCan preview 8"></a></td>
+    <td width="33%"><a href="images/image_2fb1b816_2K.jpg"><img src="images/image_2fb1b816_2K.jpg" width="100%" alt="CapCan preview 9"></a></td>
+  </tr>
+  <tr>
+    <td width="33%"><a href="images/image_5ed96d26_2K.jpg"><img src="images/image_5ed96d26_2K.jpg" width="100%" alt="CapCan preview 10"></a></td>
+    <td width="33%"><a href="images/image_d6dc8d39_2K.jpg"><img src="images/image_d6dc8d39_2K.jpg" width="100%" alt="CapCan preview 11"></a></td>
+    <td width="33%"><a href="images/image_e63ffabe_2K.jpg"><img src="images/image_e63ffabe_2K.jpg" width="100%" alt="CapCan preview 12"></a></td>
+  </tr>
+  <tr>
+    <td width="33%"><a href="images/image_6e51f7bf_2K.jpg"><img src="images/image_6e51f7bf_2K.jpg" width="100%" alt="CapCan preview 13"></a></td>
+    <td width="33%"><a href="images/image_ca366366_2K.jpg"><img src="images/image_ca366366_2K.jpg" width="100%" alt="CapCan preview 14"></a></td>
+    <td width="33%"><a href="images/image_8609e97e_2K.jpg"><img src="images/image_8609e97e_2K.jpg" width="100%" alt="CapCan preview 15"></a></td>
   </tr>
 </table>
 
