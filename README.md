@@ -33,40 +33,31 @@ CapCan має світлу, темну та OLED-теми, налаштуван�
 CapCan — маленький органайзер для великого інтернету.
 
 Telegram
-https://t.me/linkbox_slo
-
+https://t.me/capcan_slo
 
 <table>
   <tr>
-    <td width="50%"><a href="images/LinkBoxPugPreview1.png"><img src="images/LinkBoxPugPreview1.png" width="100%" alt="CapCan preview 1"></a></td>
-    <td width="50%"><a href="images/LinkBoxPugPreview2.png"><img src="images/LinkBoxPugPreview2.png" width="100%" alt="CapCan preview 2"></a></td>
+    <td width="20%"><a href="images/image_98a20409_2K.jpg"><img src="images/image_98a20409_2K.jpg" width="100%" alt="CapCan preview 1"></a></td>
+    <td width="20%"><a href="images/image_e5b8eadb_2K.jpg"><img src="images/image_e5b8eadb_2K.jpg" width="100%" alt="CapCan preview 2"></a></td>
+    <td width="20%"><a href="images/image_3382ec8d_2K.jpg"><img src="images/image_3382ec8d_2K.jpg" width="100%" alt="CapCan preview 3"></a></td>
+    <td width="20%"><a href="images/image_24c9eb64_2K.jpg"><img src="images/image_24c9eb64_2K.jpg" width="100%" alt="CapCan preview 4"></a></td>
+    <td width="20%"><a href="images/image_d87f1e9f_2K.jpg"><img src="images/image_d87f1e9f_2K.jpg" width="100%" alt="CapCan preview 5"></a></td>
   </tr>
   <tr>
-    <td><a href="images/LinkBoxPugPreview3.png"><img src="images/LinkBoxPugPreview3.png" width="100%" alt="CapCan preview 3"></a></td>
-    <td><a href="images/LinkBoxPugPreview4.png"><img src="images/LinkBoxPugPreview4.png" width="100%" alt="CapCan preview 4"></a></td>
+    <td width="20%"><a href="images/image_64018523_2K.jpg"><img src="images/image_64018523_2K.jpg" width="100%" alt="CapCan preview 6"></a></td>
+    <td width="20%"><a href="images/image_1edd844c_2K.jpg"><img src="images/image_1edd844c_2K.jpg" width="100%" alt="CapCan preview 7"></a></td>
+    <td width="20%"><a href="images/image_e2b0cbb8_2K.jpg"><img src="images/image_e2b0cbb8_2K.jpg" width="100%" alt="CapCan preview 8"></a></td>
+    <td width="20%"><a href="images/image_2fb1b816_2K.jpg"><img src="images/image_2fb1b816_2K.jpg" width="100%" alt="CapCan preview 9"></a></td>
+    <td width="20%"><a href="images/image_5ed96d26_2K.jpg"><img src="images/image_5ed96d26_2K.jpg" width="100%" alt="CapCan preview 10"></a></td>
   </tr>
   <tr>
-    <td><a href="images/LinkBoxPugPreview5.png"><img src="images/LinkBoxPugPreview5.png" width="100%" alt="CapCan preview 5"></a></td>
-    <td><a href="images/LinkBoxPugPreview6.png"><img src="images/LinkBoxPugPreview6.png" width="100%" alt="CapCan preview 6"></a></td>
-  </tr>
-  <tr>
-    <td><a href="images/LinkBoxPugPreview7.png"><img src="images/LinkBoxPugPreview7.png" width="100%" alt="CapCan preview 7"></a></td>
-    <td><a href="images/LinkBoxPugPreview8.png"><img src="images/LinkBoxPugPreview8.png" width="100%" alt="CapCan preview 8"></a></td>
-  </tr>
-  <tr>
-    <td><a href="images/LinkBoxPugPreview9.png"><img src="images/LinkBoxPugPreview9.png" width="100%" alt="CapCan preview 9"></a></td>
-    <td><a href="images/LinkBoxPugPreview10.png"><img src="images/LinkBoxPugPreview10.png" width="100%" alt="CapCan preview 10"></a></td>
-  </tr>
-  <tr>
-    <td><a href="images/LinkBoxPugPreview11.png"><img src="images/LinkBoxPugPreview11.png" width="100%" alt="CapCan preview 11"></a></td>
-    <td><a href="images/LinkBoxPugPreview12.png"><img src="images/LinkBoxPugPreview12.png" width="100%" alt="CapCan preview 12"></a></td>
-  </tr>
-  <tr>
-    <td><a href="images/LinkBoxPugPreview13.png"><img src="images/LinkBoxPugPreview13.png" width="100%" alt="CapCan preview 13"></a></td>
-    <td><a href="images/LinkBoxPugPreview14.png"><img src="images/LinkBoxPugPreview14.png" width="100%" alt="CapCan preview 14"></a></td>
+    <td width="20%"><a href="images/image_d6dc8d39_2K.jpg"><img src="images/image_d6dc8d39_2K.jpg" width="100%" alt="CapCan preview 11"></a></td>
+    <td width="20%"><a href="images/image_e63ffabe_2K.jpg"><img src="images/image_e63ffabe_2K.jpg" width="100%" alt="CapCan preview 12"></a></td>
+    <td width="20%"><a href="images/image_6e51f7bf_2K.jpg"><img src="images/image_6e51f7bf_2K.jpg" width="100%" alt="CapCan preview 13"></a></td>
+    <td width="20%"><a href="images/image_ca366366_2K.jpg"><img src="images/image_ca366366_2K.jpg" width="100%" alt="CapCan preview 14"></a></td>
+    <td width="20%"><a href="images/image_8609e97e_2K.jpg"><img src="images/image_8609e97e_2K.jpg" width="100%" alt="CapCan preview 15"></a></td>
   </tr>
 </table>
-
 
 🇬🇧 CapCan
 
@@ -102,6 +93,5 @@ CapCan supports importing browser bookmarks in HTML format, exporting HTML and J
 
 CapCan — a little organizer for a very big internet.
 
-
 Telegram
-https://t.me/linkbox_slo
+https://t.me/capcan_slo
