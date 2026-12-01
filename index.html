@@ -1200,7 +1200,7 @@
 
 
 
-        /* --- 05 · 3D-ФЛІП ЛОГОТИПА (БЕЗ РАМКИ ТА СВІТІННЯ, БЕЗ ЗАЦИКЛЮВАННЯ) --- */
+        /* --- ПОРОЖНІЙ ЕКРАН: МОПС + 5 КАРТОК --- */
         .lb-empty-stage {
             padding: 1.75rem 0 2rem;
             max-width: 420px;
@@ -1212,39 +1212,15 @@
             align-items: center;
             margin-bottom: 1.5rem;
         }
-        .lb-logo-flip-stage {
-            width: 192px;
-            height: 192px;
-            perspective: 1100px;
-            -webkit-perspective: 1100px;
-            cursor: pointer;
+        .lb-empty-pug {
+            width: 100%;
+            max-width: 260px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
             user-select: none;
             -webkit-user-select: none;
-            outline: none;
-        }
-        .lb-logo-flip-card {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            transform-style: preserve-3d;
-            -webkit-transform-style: preserve-3d;
-            will-change: transform;
-        }
-        .lb-logo-flip-face {
-            position: absolute;
-            inset: 0;
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
-            display: grid;
-            place-items: center;
-        }
-        .lb-logo-flip-back {
-            transform: rotateY(180deg);
-        }
-        .lb-logo-flip-svg {
-            width: 164px;
-            height: 164px;
-            display: block;
+            pointer-events: none;
         }
         .lb-tip-stack {
             display: flex;
@@ -5550,108 +5526,7 @@
             }
         }
 
-        // Вбудований мікро-рушій GSAP 3-сумісного 3D-фліпу (100% офлайн, без циклу)
-        function _lbEase(type) {
-            if (type === 'backOut') {
-                const s = 1.45;
-                return (t) => {
-                    const u = t - 1;
-                    return u * u * ((s + 1) * u + s) + 1;
-                };
-            }
-            return (t) => 1 - Math.pow(1 - t, 2);
-        }
-
-        function _lbAnim(el, vars) {
-            if (!el) return null;
-            if (window.gsap && typeof window.gsap.to === 'function') {
-                return window.gsap.to(el, vars);
-            }
-            if (typeof el.animate !== 'function') return null;
-            const dur = (vars.duration || 0.3) * 1000;
-            const del = (vars.delay || 0) * 1000;
-            const rotY = vars.rotateY != null ? `rotateY(${vars.rotateY}deg)` : '';
-            const rotX = vars.rotateX != null ? `rotateX(${vars.rotateX}deg)` : '';
-            const sc = vars.scale != null ? `scale(${vars.scale})` : '';
-            const tf = `${rotY} ${rotX} ${sc}`.trim() || 'none';
-            const anim = el.animate([{ transform: tf }], {
-                duration: dur,
-                delay: del,
-                fill: 'forwards',
-                easing: vars.ease === 'back.out(1.45)' ? 'cubic-bezier(0.22, 1.38, 0.36, 1)' : 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
-            });
-            return {
-                kill: () => { try { anim.cancel(); } catch (e) {} }
-            };
-        }
-
-        let _emptyLogoFlipped = false;
-        let _emptyLogoTweens = [];
-
-        function stopEmptyLogoFlip() {
-            _emptyLogoFlipped = false;
-            if (_emptyLogoTweens.length) {
-                _emptyLogoTweens.forEach(tw => { try { tw.kill(); } catch (e) {} });
-                _emptyLogoTweens = [];
-            }
-        }
-
-        function runEmptyLogoFlip(extraSpin = 0) {
-            const card = document.getElementById('lb-empty-flip-card');
-            if (!card || !document.body.contains(card)) {
-                stopEmptyLogoFlip();
-                return;
-            }
-            if (_emptyLogoTweens.length) {
-                _emptyLogoTweens.forEach(tw => { try { tw.kill(); } catch (e) {} });
-                _emptyLogoTweens = [];
-            }
-            _emptyLogoFlipped = !_emptyLogoFlipped;
-            const targetY = (_emptyLogoFlipped ? 180 : 0) + extraSpin;
-
-            const t1 = _lbAnim(card, {
-                scale: 0.9,
-                duration: 0.14,
-                ease: 'power2.out'
-            });
-            const t2 = _lbAnim(card, {
-                rotateY: targetY,
-                rotateX: _emptyLogoFlipped ? 8 : -8,
-                scale: 1.04,
-                duration: 0.65,
-                delay: 0.04,
-                ease: 'back.out(1.45)'
-            });
-            const t3 = _lbAnim(card, {
-                rotateX: 0,
-                scale: 1,
-                duration: 0.28,
-                delay: 0.69,
-                ease: 'power2.out'
-            });
-            _emptyLogoTweens = [t1, t2, t3].filter(Boolean);
-        }
-
-        function initEmptyLogoFlip() {
-            stopEmptyLogoFlip();
-            requestAnimationFrame(() => {
-                runEmptyLogoFlip(0);
-            });
-        }
-
         function renderEmptyFlipShowcase() {
-            const frontLogoSvg = `<svg viewBox="0 0 2048 2048" class="lb-logo-flip-svg" xmlns="http://www.w3.org/2000/svg">
-                <path fill="#1A1A1A" d="M 820.745 774.484 C 843.943 773.99 873.918 775.257 896.837 776.679 C 976.15 781.6 1061.49 792.356 1128.78 838.041 C 1194.53 882.69 1242.68 950.654 1257.85 1029.03 C 1208.06 1030.81 1114.09 1032.21 1070.34 1012.39 C 1057.54 1006.59 1048.04 997.356 1037.19 988.759 C 1026.23 980.074 1014.43 972.7 1001.26 967.858 C 926.976 940.551 772.06 945.932 690.612 955.345 C 544.138 972.273 403.224 1022 309.048 1140.88 C 237.059 1230.09 204.079 1344.56 217.568 1458.39 C 231.435 1569.88 289.137 1671.25 377.917 1740.09 C 465.695 1809.18 578.939 1849.08 690.998 1834.81 C 903.421 1807.77 1039.63 1638.79 1082.95 1438.5 C 1088.66 1412.8 1092.59 1386.74 1094.72 1360.5 C 1095.11 1355.7 1095.66 1338.72 1097.53 1336.33 L 1102 1335.91 C 1122.33 1336.33 1146.1 1338.33 1167.22 1339.02 C 1201.81 1339.88 1236.42 1340.02 1271.01 1339.43 C 1266.42 1377.03 1265.41 1411.49 1258.02 1450.12 C 1230.46 1594.11 1175.15 1722.01 1073.17 1828.16 C 964.32 1939.53 816.106 2003.75 660.404 2006.98 C 493.262 2010.27 337.212 1952.99 216.275 1837.64 C -28.8002 1603.91 -23.8879 1230.94 211.223 991.613 C 372.412 827.536 598.052 777.654 820.745 774.484 z" />
-                <path fill="#DB5314" d="M 1396.31 39.4755 C 1512.61 37.6317 1629.32 66.1793 1727.77 129.345 C 1864.71 218.317 1960.59 358.153 1994.23 517.959 C 2028.26 673.494 1996.72 832.794 1909.46 968.647 C 1732.09 1244.52 1388.18 1291.96 1087.03 1264.59 C 1048.66 1261.11 1009.23 1251.21 973.5 1236.71 C 886.848 1201.56 809.795 1113.6 790.003 1021.45 C 832.844 1021.23 946.663 1019.89 981.612 1037.17 C 998.635 1045.58 1010.96 1060.85 1027.08 1070.83 C 1056.87 1089.28 1097.11 1093.28 1131.48 1096.35 C 1235.42 1105.62 1351.69 1098.17 1453.25 1074.63 C 1620.82 1041.23 1770.82 924.626 1816.58 756.08 C 1854.48 616.481 1821.61 459.393 1726.31 349.829 C 1654.8 266.642 1552.75 215.815 1443.27 208.849 C 1329.89 200.394 1217.92 238.271 1132.96 313.824 C 1017.91 415.124 972.93 564.552 963.56 712.937 C 951.318 713.323 939.91 712.409 927.711 712.049 L 856.285 710.134 C 833.991 709.611 807.256 711.231 786.079 709.852 L 786.001 708.387 C 784.917 684.003 793.699 644.934 797.397 620.219 C 844.945 302.493 1060.97 53.5881 1396.31 39.4755 z" />
-                <path fill="#DB5314" d="M 629.683 1234.44 C 728.899 1227.18 815.058 1302.08 821.686 1401.34 C 828.315 1500.6 752.879 1586.29 653.58 1592.29 C 555.159 1598.24 470.396 1523.62 463.826 1425.24 C 457.257 1326.85 531.345 1241.62 629.683 1234.44 z" />
-                <path fill="#1A1A1A" d="M 1389.32 459.332 C 1486.96 448.395 1574.96 518.749 1585.79 616.408 C 1596.61 714.067 1526.16 801.986 1428.49 812.698 C 1330.98 823.393 1243.23 753.077 1232.42 655.577 C 1221.62 558.078 1291.83 470.252 1389.32 459.332 z" />
-            </svg>`;
-            const backLogoSvg = `<svg viewBox="0 0 2048 2048" class="lb-logo-flip-svg" xmlns="http://www.w3.org/2000/svg">
-                <path fill="#DB5314" d="M 820.745 774.484 C 843.943 773.99 873.918 775.257 896.837 776.679 C 976.15 781.6 1061.49 792.356 1128.78 838.041 C 1194.53 882.69 1242.68 950.654 1257.85 1029.03 C 1208.06 1030.81 1114.09 1032.21 1070.34 1012.39 C 1057.54 1006.59 1048.04 997.356 1037.19 988.759 C 1026.23 980.074 1014.43 972.7 1001.26 967.858 C 926.976 940.551 772.06 945.932 690.612 955.345 C 544.138 972.273 403.224 1022 309.048 1140.88 C 237.059 1230.09 204.079 1344.56 217.568 1458.39 C 231.435 1569.88 289.137 1671.25 377.917 1740.09 C 465.695 1809.18 578.939 1849.08 690.998 1834.81 C 903.421 1807.77 1039.63 1638.79 1082.95 1438.5 C 1088.66 1412.8 1092.59 1386.74 1094.72 1360.5 C 1095.11 1355.7 1095.66 1338.72 1097.53 1336.33 L 1102 1335.91 C 1122.33 1336.33 1146.1 1338.33 1167.22 1339.02 C 1201.81 1339.88 1236.42 1340.02 1271.01 1339.43 C 1266.42 1377.03 1265.41 1411.49 1258.02 1450.12 C 1230.46 1594.11 1175.15 1722.01 1073.17 1828.16 C 964.32 1939.53 816.106 2003.75 660.404 2006.98 C 493.262 2010.27 337.212 1952.99 216.275 1837.64 C -28.8002 1603.91 -23.8879 1230.94 211.223 991.613 C 372.412 827.536 598.052 777.654 820.745 774.484 z" />
-                <path fill="#1A1A1A" stroke="#DB5314" stroke-width="36" d="M 1396.31 39.4755 C 1512.61 37.6317 1629.32 66.1793 1727.77 129.345 C 1864.71 218.317 1960.59 358.153 1994.23 517.959 C 2028.26 673.494 1996.72 832.794 1909.46 968.647 C 1732.09 1244.52 1388.18 1291.96 1087.03 1264.59 C 1048.66 1261.11 1009.23 1251.21 973.5 1236.71 C 886.848 1201.56 809.795 1113.6 790.003 1021.45 C 832.844 1021.23 946.663 1019.89 981.612 1037.17 C 998.635 1045.58 1010.96 1060.85 1027.08 1070.83 C 1056.87 1089.28 1097.11 1093.28 1131.48 1096.35 C 1235.42 1105.62 1351.69 1098.17 1453.25 1074.63 C 1620.82 1041.23 1770.82 924.626 1816.58 756.08 C 1854.48 616.481 1821.61 459.393 1726.31 349.829 C 1654.8 266.642 1552.75 215.815 1443.27 208.849 C 1329.89 200.394 1217.92 238.271 1132.96 313.824 C 1017.91 415.124 972.93 564.552 963.56 712.937 C 951.318 713.323 939.91 712.409 927.711 712.049 L 856.285 710.134 C 833.991 709.611 807.256 711.231 786.079 709.852 L 786.001 708.387 C 784.917 684.003 793.699 644.934 797.397 620.219 C 844.945 302.493 1060.97 53.5881 1396.31 39.4755 z" />
-                <path fill="#1A1A1A" stroke="#DB5314" stroke-width="36" d="M 629.683 1234.44 C 728.899 1227.18 815.058 1302.08 821.686 1401.34 C 828.315 1500.6 752.879 1586.29 653.58 1592.29 C 555.159 1598.24 470.396 1523.62 463.826 1425.24 C 457.257 1326.85 531.345 1241.62 629.683 1234.44 z" />
-                <path fill="#DB5314" d="M 1389.32 459.332 C 1486.96 448.395 1574.96 518.749 1585.79 616.408 C 1596.61 714.067 1526.16 801.986 1428.49 812.698 C 1330.98 823.393 1243.23 753.077 1232.42 655.577 C 1221.62 558.078 1291.83 470.252 1389.32 459.332 z" />
-            </svg>`;
             const tips = [
                 {
                     num: '01',
@@ -5687,12 +5562,7 @@
             return `
                 <div class="lb-empty-stage">
                     <div class="lb-empty-hero">
-                        <div class="lb-logo-flip-stage" data-action="flip-empty-logo" role="button" tabindex="0" title="Тапни для 3D-флипа">
-                            <div id="lb-empty-flip-card" class="lb-logo-flip-card">
-                                <div class="lb-logo-flip-face">${frontLogoSvg}</div>
-                                <div class="lb-logo-flip-face lb-logo-flip-back">${backLogoSvg}</div>
-                            </div>
-                        </div>
+                        <img src="images/slipping_pug.png" alt="CapCan" class="lb-empty-pug" decoding="async">
                     </div>
                     <div class="lb-tip-stack">
                         ${tips.map(tip => `
@@ -5736,15 +5606,12 @@
                 cardsEl.className = '';
                 if (ITEMS.length === 0 && !qSig) {
                     cardsEl.innerHTML = renderEmptyFlipShowcase();
-                    initEmptyLogoFlip();
                     return;
                 }
-                stopEmptyLogoFlip();
                 const _emptyFolder = selectedFolder !== 'ALL' && selectedFolder !== OFFLINE_FOLDER_KEY && selectedFolder !== UNREAD_FOLDER_KEY && !selectedTag && !qSig && ITEMS.length > 0;
                 cardsEl.innerHTML = `<div class="py-12 text-center text-sm theme-muted font-mono-code">${_emptyFolder ? 'Тут було щось важливе.<br>Тепер тут відлуння 🕳️' : 'Порожньо'}</div>`;
                 return;
             }
-            stopEmptyLogoFlip();
             if (highlightedDuplicateId) {
                 const dupIdx = allFiltered.findIndex(x => x.id === highlightedDuplicateId);
                 if (dupIdx >= _renderLimit) _renderLimit = dupIdx + 10;
@@ -8422,18 +8289,6 @@
                     case 'diagnose-database': diagnoseDatabase(); break;
                     case 'restore-pre-import': restorePreImportSnapshot(); break;
                     case 'toggle-export-bar': toggleExportChoiceBar(); break;
-                    case 'flip-empty-logo': {
-                        runEmptyLogoFlip(0);
-                        break;
-                    }
-                    case 'flip-empty-card': {
-                        el.classList.toggle('is-flipped');
-                        break;
-                    }
-                    case 'flip-all-empty-cards': {
-                        flipAllEmptyCards();
-                        break;
-                    }
                     case 'delete-demo-items': {
                         requestDeleteDemoItems();
                         break;
