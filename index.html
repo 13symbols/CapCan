@@ -2160,7 +2160,14 @@
             <div class="space-y-2 pb-3">
                 <div class="text-[11px] font-mono-code font-bold uppercase theme-muted px-1">Обслуговування бази #тегів</div>
                 <div class="theme-card border rounded-2xl overflow-hidden shadow-xs">
-                    <button type="button" data-action="tags-review-singletons" class="key-press w-full p-4 flex items-center justify-between gap-3 text-left hover:opacity-90 transition">
+                    <button type="button" data-action="tags-filter-untagged" class="key-press w-full p-4 flex items-center justify-between gap-3 text-left hover:opacity-90 transition">
+                        <div class="min-w-0 space-y-0.5">
+                            <div class="text-sm font-extrabold">Без #тегів</div>
+                            <div class="text-xs theme-muted leading-snug">Показати в головній стрічці картки, у яких немає жодного тегу</div>
+                        </div>
+                        <span id="tags-untagged-count" class="text-accent font-mono-code text-lg font-black shrink-0">0</span>
+                    </button>
+                    <button type="button" data-action="tags-review-singletons" class="key-press w-full p-4 border-t flex items-center justify-between gap-3 text-left hover:opacity-90 transition" style="border-color: var(--border-main);">
                         <div class="min-w-0 space-y-0.5">
                             <div class="text-sm font-extrabold">Ревізія «одинаків» (1 посилання)</div>
                             <div class="text-xs theme-muted leading-snug">Показати одноразові теги для швидкої чистки</div>
@@ -2936,7 +2943,7 @@
             if (Array.isArray(parsed.items)) {
                 ITEMS = parsed.items.map(it => {
                     const normCats = getItemCats(it).map(c => /^полуничка/i.test(c) ? 'NSFW 18+' : c);
-                    const normTags = Array.isArray(it.tags) ? it.tags.map(tg => String(tg).replace(/^#карєра$/i, '#кар’єра').replace(/^#здоровя$/i, '#здоров’я')) : [];
+                    const normTags = Array.isArray(it.tags) ? it.tags.map(tg => String(tg).replace(/^#карєра$/i, '#кар’єра').replace(/^#здоровя$/i, '#здоров’я')).filter(tg => !/^#?(?:веб|web)$/i.test(String(tg).trim())) : [];
                     return { ...it, url: cleanRawUrl(it.url), color: sanitizeColor(it.color), cat: normCats[0], cats: normCats, tags: normTags, pinned: Boolean(it.pinned), folderPriority: Boolean(it.folderPriority), pendingOffline: Boolean(it.pendingOffline), lockedOverride: typeof it.lockedOverride === 'boolean' ? it.lockedOverride : null, isRead: it.isRead !== false, autoCat: it.autoCat !== false, userEdited: Boolean(it.userEdited) };
                 });
             } else { ITEMS = structuredClone(DEFAULT_ITEMS); }
@@ -3532,7 +3539,8 @@
             else if (selectedFolder === UNREAD_FOLDER_KEY) filtered = ITEMS.filter(i => i.isRead === false);
             else filtered = ITEMS.filter(i => getItemCats(i).includes(selectedFolder));
 
-            if (selectedTag) filtered = filtered.filter(i => Array.isArray(i.tags) && i.tags.some(tg => tg.toLowerCase() === selectedTag.toLowerCase()));
+            if (selectedTag === '__NO_TAGS__') filtered = filtered.filter(i => !Array.isArray(i.tags) || i.tags.every(tg => !String(tg || '').trim()));
+            else if (selectedTag) filtered = filtered.filter(i => Array.isArray(i.tags) && i.tags.some(tg => tg.toLowerCase() === selectedTag.toLowerCase()));
             if (q) filtered = filtered.filter(i => [i.name, i.domain, i.title, ...getItemCats(i), i.note, ...(i.tags || [])].join(' ').toLowerCase().includes(q));
 
             if (sortMode === 'oldest') filtered.reverse();
@@ -4201,6 +4209,8 @@
             if (rOpts) rOpts.style.display = tagSettings.showRails ? 'block' : 'none';
             const pOpts = document.getElementById('ts-pinbar-opts');
             if (pOpts) pOpts.style.display = tagSettings.showPinBar ? 'block' : 'none';
+            const untaggedCount = document.getElementById('tags-untagged-count');
+            if (untaggedCount) untaggedCount.textContent = ITEMS.filter(i => !Array.isArray(i.tags) || i.tags.every(tg => !String(tg || '').trim())).length;
             const sub = document.getElementById('settings-tags-sub');
             if (sub) {
                 const lName = tagSettings.layout === 'tile' ? 'Плитка' : 'Список';
@@ -4674,6 +4684,9 @@
                 } else if (_tagsSpecialFilter === 'duplicates') {
                     spTxt.textContent = 'Схожі дублі (затисни тег → Об’єднати)';
                     spBar.classList.remove('hidden'); spBar.classList.add('flex');
+                } else if (_tagsSpecialFilter === 'untagged') {
+                    spTxt.textContent = `Без #тегів: ${ITEMS.filter(i => !Array.isArray(i.tags) || i.tags.every(tg => !String(tg || '').trim())).length} карток`;
+                    spBar.classList.remove('hidden'); spBar.classList.add('flex');
                 } else {
                     spBar.classList.add('hidden'); spBar.classList.remove('flex');
                 }
@@ -4731,6 +4744,8 @@
                 const dupKeys = findDuplicateCandidateKeys(allUnfiltered);
                 list = list.filter(o => dupKeys.has(o.key));
                 list.sort((a, b) => a.label.replace(/^#+/, '').localeCompare(b.label.replace(/^#+/, ''), 'uk'));
+            } else if (_tagsSpecialFilter === 'untagged') {
+                list = [];
             }
 
             let hiddenSingletonsCount = 0;
@@ -4758,7 +4773,7 @@
 
             const lettersPresent = [];
             if (list.length === 0) {
-                html += `<div class="py-10 text-center text-xs font-mono-code theme-muted">${_tagsSpecialFilter === 'duplicates' ? 'Схожих дублів не знайдено ✓' : 'Нічого не знайдено'}</div>`;
+                html += `<div class="py-10 text-center text-xs font-mono-code theme-muted">${_tagsSpecialFilter === 'duplicates' ? 'Схожих дублів не знайдено ✓' : (_tagsSpecialFilter === 'untagged' ? 'Фільтр без тегів застосовується до головної стрічки' : 'Нічого не знайдено')}</div>`;
             } else if (isAlphaSort) {
                 const groups = new Map();
                 list.forEach(tObj => {
@@ -5501,7 +5516,11 @@
             const num = document.getElementById('total-count-pill');
             if (!pill || !lbl || !num) return;
             num.textContent = `${shownCount}`;
-            if (selectedTag) {
+            if (selectedTag === '__NO_TAGS__') {
+                lbl.textContent = 'Без #тегів';
+                lbl.style.color = 'rgb(var(--accent-rgb))';
+                pill.style.borderColor = 'rgb(var(--accent-rgb) / 0.4)';
+            } else if (selectedTag) {
                 lbl.textContent = formatTagDisplay(selectedTag);
                 lbl.style.color = 'rgb(var(--accent-rgb))';
                 pill.style.borderColor = 'rgb(var(--accent-rgb) / 0.4)';
@@ -5588,6 +5607,8 @@
             }
 
             renderFoldersInMenu(); renderSidebarTagsPreview(); renderPinnedBar();
+            const noTagCountEl = document.getElementById('tags-untagged-count');
+            if (noTagCountEl) noTagCountEl.textContent = ITEMS.filter(i => !Array.isArray(i.tags) || i.tags.every(tg => !String(tg || '').trim())).length;
             const qSig = (document.getElementById('url-input')?.value || '').trim().toLowerCase();
             const filterSig = `${selectedFolder}|${selectedTag || ''}|${sortMode}|${viewMode}|${qSig}`;
             const scopeSig = `${selectedFolder}|${selectedTag || ''}`;
@@ -5787,15 +5808,10 @@
                 'bank': '#фінанси', 'social': '#соцмережі', 'games': '#ігри', 'game': '#ігри', 'gaming': '#ігри',
                 'sport': '#спорт', 'health': '#здоров’я', 'food': '#їжа', 'auto': '#авто', 'car': '#авто',
                 'cars': '#авто', 'photo': '#фото', 'art': '#мистецтво', 'work': '#робота', 'job': '#вакансії',
-                'jobs': '#вакансії', 'tools': '#інструменти', 'tool': '#інструменти', 'web': '#веб',
+                'jobs': '#вакансії', 'tools': '#інструменти', 'tool': '#інструменти',
                 'internet': '#інтернет', 'search': '#пошук', 'blog': '#блог', 'article': '#стаття'
             };
-            const firstCat = getItemCats(item)[0] || 'Веб-ресурси';
-            const def = CAT_DEFS.find(d => d.name === firstCat);
-            const catKey = def ? def.key : 'web';
             const cleanName = item.name || extractCleanBrandName(item.domain || '');
-            const baseBrandTag = `#${cleanName.toLowerCase().replace(/[^a-z0-9а-яіїєґ]/gi, '') || 'веб'}`;
-            const defaultUkTags = generateLocalizedMeta('uk', catKey, cleanName, item.domain || '', '', baseBrandTag).tags;
 
             const result = [];
             (Array.isArray(rawTags) ? rawTags : []).forEach(tg => {
@@ -5807,10 +5823,7 @@
                     result.push(EN_TO_UK_TAGS[clean]);
                 }
             });
-            defaultUkTags.forEach(tUk => {
-                if (!result.includes(tUk)) result.push(tUk);
-            });
-            return Array.from(new Set(result)).slice(0, 4);
+            return Array.from(new Set(result.filter(t => !/^#?(?:веб|web)$/i.test(String(t).trim())))).slice(0, 6);
         }
 
         function generateLocalizedMeta(siteLang, catKey, cleanName, domain, humanTitle, baseBrandTag) {
@@ -5826,7 +5839,7 @@
                 finance: { defaultTitle: `${cleanName} — Фінанси та бізнес`, tags: ['#фінанси', '#бізнес', baseBrandTag], noteWithTitle: `Економічний матеріал на ${cleanName}: «${humanTitle}» (${domain}).`, noteGeneric: `Діловий портал ${cleanName} (${domain}): фінанси, ринки та бізнес-аналітика.` },
                 news: { defaultTitle: `${cleanName} — Публікація`, tags: ['#новини', '#стаття', baseBrandTag], noteWithTitle: `Стаття на ${cleanName} (${domain}): «${humanTitle}».`, noteGeneric: `Публікація на медіапорталі ${cleanName} (${domain}) для швидкого перегляду.` },
                 nsfw: { defaultTitle: `${cleanName} — 18+ Контент`, tags: ['#nsfw', baseBrandTag], noteWithTitle: `Матеріал для дорослих на ${cleanName}: «${humanTitle}».`, noteGeneric: `Контент для дорослих на ресурсі ${cleanName} (${domain}).` },
-                web: { defaultTitle: `${cleanName} — Веб-сторінка`, tags: ['#веб', baseBrandTag], noteWithTitle: `Сторінка «${humanTitle}» на ресурсі ${cleanName} (${domain}).`, noteGeneric: `Веб-сторінка на домені ${domain} (${cleanName}) у колекції посилань.` }
+                web: { defaultTitle: `${cleanName} — ${humanTitle || 'Сторінка'}`, tags: [], noteWithTitle: `Сторінка «${humanTitle}» на ресурсі ${cleanName} (${domain}).`, noteGeneric: `Сторінка на домені ${domain} (${cleanName}) у колекції посилань.` }
             };
             const langPack = L[catKey] || L.web;
             return { defaultTitle: langPack.defaultTitle, tags: langPack.tags, note: humanTitle ? langPack.noteWithTitle : langPack.noteGeneric };
@@ -6160,7 +6173,8 @@
         function _applyCats(item, names, tags, aiNote) {
             item.cats = names.slice(); item.cat = names[0];
             const look = _lookupFolderLook(names[0]); item.color = look.color; item.svg = look.svg;
-            item.tags = sanitizeUkrainianTags(tags || item.tags, item);
+            const tagLimit = Number(tagSettings.autoTagCount);
+            item.tags = tagLimit === 0 ? [] : Array.from(new Set([...sanitizeUkrainianTags(tags || item.tags, item), ...extractSemanticTags(item)])).filter(t => !/^#?(?:веб|web)$/i.test(String(t).trim())).slice(0, tagLimit || 4);
             if (aiNote && isUkrainianText(aiNote)) item.note = aiNote;
         }
         async function reclassifyItem(item, meta) {
@@ -6418,6 +6432,82 @@
             _aiEl('resort-status').textContent = `Скасовано: повернуто ${n}.`; renderResortCard();
         }
 
+        const SEMANTIC_TAG_STOPWORDS = new Set((
+            'а але або аби без був була були бути буде будуть вже вам вас він вона вони воно все всі вся ви від для до за з із й і та це цей ця ці що щоб як коли де там тут тоді також лише саме дуже ще над під при про після перед між через тому томущо якщо або бо не ні так то у в на по до від мені мені мій моя моє наш ваш їх його її себе собі який яка яке які котрий котра котре котрі цей ця це those these the a an and or but if then than for from with without into onto about over under to of in on at by as is are was were be been being it its this that these those your you yours we our they their he she his her them not no yes can could would should may might will just than too very more most less some any all each other another such page post article read watch view open link site website online official home homepage index html htm php asp aspx www http https com org net ua ru io app www'.split(/\s+/)
+        ));
+        const SEMANTIC_TAG_TRANSLATIONS = {
+            technology:'технології', tech:'технології', gadget:'гаджети', gadgets:'гаджети', smartphone:'смартфон', laptop:'ноутбук', computer:'комп’ютер', software:'софт', programming:'програмування', developer:'розробка', development:'розробка', code:'код', coding:'програмування', tutorial:'інструкція', guide:'посібник', review:'огляд', reviews:'огляди', news:'новини', article:'стаття', politics:'політика', economy:'економіка', business:'бізнес', finance:'фінанси', bank:'банк', crypto:'крипта', bitcoin:'біткоїн', travel:'подорожі', trip:'подорожі', hotel:'готелі', flight:'авіаперельоти', music:'музика', song:'пісня', album:'альбом', playlist:'плейлист', podcast:'подкаст', video:'відео', movie:'кіно', film:'кіно', series:'серіали', game:'ігри', gaming:'ігри', sport:'спорт', football:'футбол', health:'здоров’я', food:'їжа', recipe:'рецепти', recipes:'рецепти', design:'дизайн', photo:'фото', photography:'фотографія', art:'мистецтво', education:'освіта', learning:'навчання', science:'наука', book:'книги', books:'книги', shopping:'покупки', store:'магазин', price:'ціни', sale:'розпродаж', car:'авто', cars:'авто', android:'андроїд', iphone:'айфон', windows:'windows', linux:'linux', github:'github', telegram:'telegram', youtube:'youtube', instagram:'instagram'
+        };
+        function _semanticDecode(value) {
+            try { return decodeURIComponent(String(value || '').replace(/\+/g, ' ')); } catch (e) { return String(value || ''); }
+        }
+        function _semanticTokens(value) {
+            return _semanticDecode(value).toLocaleLowerCase('uk').match(/[\p{L}][\p{L}\p{M}'’ʼ-]{2,}/gu) || [];
+        }
+        function _semanticTagFromToken(token) {
+            const clean = String(token || '').toLocaleLowerCase('uk').replace(/^[-'’ʼ]+|[-'’ʼ]+$/g, '').replace(/['’ʼ-]/g, '');
+            if (!clean || clean.length < 3 || /^\d+$/.test(clean) || SEMANTIC_TAG_STOPWORDS.has(clean)) return '';
+            if (/^[a-z]+$/.test(clean)) {
+                const mapped = SEMANTIC_TAG_TRANSLATIONS[clean];
+                if (!mapped) return '';
+                return normalizeTagForSave('#' + mapped);
+            }
+            if (!/[а-яіїєґ]/i.test(clean) || /[ыъэё]/i.test(clean)) return '';
+            return normalizeTagForSave('#' + clean);
+        }
+        function extractSemanticTags(item) {
+            const url = String(item?.url || '');
+            let pathAndQuery = '';
+            try {
+                const u = new URL(url);
+                pathAndQuery = `${u.pathname || ''} ${u.search || ''}`;
+            } catch (e) {
+                pathAndQuery = url.replace(/^https?:\/\/[^/]+/i, '');
+            }
+            const source = [item?.title, item?.description, item?.metaDescription, pathAndQuery].filter(Boolean).join(' ');
+            const counts = new Map();
+            _semanticTokens(source).forEach(token => {
+                const tag = _semanticTagFromToken(token);
+                if (tag) counts.set(tag, (counts.get(tag) || 0) + 1);
+            });
+            return Array.from(counts.entries()).sort((a,b) => b[1]-a[1]).map(([tag]) => tag);
+        }
+        function _domainKeyForTags(item) {
+            return String(item?.domain || '').toLowerCase().replace(/^www\./, '').split(':')[0];
+        }
+        function buildSemanticTagsForItem(item, sourceItems = ITEMS, commonTags = []) {
+            const limit = Number(tagSettings.autoTagCount);
+            if (limit === 0) return [];
+            const own = extractSemanticTags(item);
+            const merged = [];
+            const ownLimit = Math.max(1, (limit || 4) - (commonTags.length ? 1 : 0));
+            own.slice(0, ownLimit).forEach(t => { if (!merged.includes(t)) merged.push(t); });
+            commonTags.forEach(t => { if (!merged.includes(t)) merged.push(t); });
+            own.slice(ownLimit).forEach(t => { if (!merged.includes(t)) merged.push(t); });
+            const domain = _domainKeyForTags(item);
+            if (domain) {
+                const siteCount = sourceItems.filter(x => _domainKeyForTags(x) === domain).length + (sourceItems.includes(item) ? 0 : 1);
+                if (siteCount >= 4) {
+                    const siteName = String(item.name || extractCleanBrandName(domain) || '').toLowerCase().replace(/[^a-z0-9а-яіїєґ]/gi, '');
+                    if (siteName && siteName.length >= 3) {
+                        const siteTag = normalizeTagForSave('#' + siteName);
+                        if (siteTag && !merged.includes(siteTag)) merged.push(siteTag);
+                    }
+                }
+            }
+            return merged.filter(t => !/^#?(?:веб|web)$/i.test(String(t).trim())).slice(0, Math.max(0, limit || 4));
+        }
+        function applySemanticTagsToItems(batchItems, existingItems = ITEMS) {
+            if (!Array.isArray(batchItems) || !batchItems.length) return;
+            const corpus = [...existingItems, ...batchItems];
+            const freq = new Map();
+            corpus.forEach(item => {
+                extractSemanticTags(item).forEach(tag => freq.set(tag, (freq.get(tag) || 0) + 1));
+            });
+            const common = Array.from(freq.entries()).filter(([, count]) => count >= 2).sort((a,b) => b[1]-a[1]).map(([tag]) => tag);
+            batchItems.forEach(item => { item.tags = buildSemanticTagsForItem(item, corpus, common); });
+        }
+
         function buildSmartAIItem(rawUrl, customTitle = '', customDesc = '') {
             const finalUrl = cleanRawUrl(rawUrl); const domain = finalUrl.replace(/^https?:\/\//i, '').replace(/^www\./i, '').split('/')[0].toLowerCase();
             const cleanName = extractCleanBrandName(domain); const { topic: slugTopic, sectionHint } = decodeUrlPathToHumanTopic(finalUrl);
@@ -6437,7 +6527,7 @@
             return {
                 id: Date.now() + Math.floor(Math.random() * 100000), name: cleanName, domain, url: finalUrl, title: finalTitle,
                 cat, cats: scored.cats.slice(), aiSuggestedCats: Array.from(new Set([...scored.cats, ...suggestedCats])), date: dateStr, color, autoCat: true,
-                note: localized.note, tags: (Number(tagSettings.autoTagCount) === 0 ? [] : localized.tags.slice(0, Number(tagSettings.autoTagCount) || 4).map(normalizeTagForSave).filter(Boolean)), svg, siteLang: 'UK',
+                note: localized.note, tags: buildSemanticTagsForItem({ title: finalTitle, note: localized.note, description: customDesc, url: finalUrl, domain, name: cleanName }), svg, siteLang: 'UK',
                 lockedOverride: catKey === 'nsfw' ? true : null, pinned: false, folderPriority: false, pendingOffline: false, isRead: false
             };
         }
@@ -6615,6 +6705,7 @@
                     const item = pending[idx++];
                     const meta = await fetchRealTitleAndDesc(item.url);
                     if (meta && !item.userEdited && item.autoCat !== false) {
+                        item.metaDescription = meta.desc || item.metaDescription || '';
                         if (meta.title && meta.title.length > 2) item.title = meta.title.slice(0, 120);
                         if (item.autoCat === true) {
                             try { await reclassifyItem(item, meta); } catch (e) {}
@@ -6627,7 +6718,8 @@
                         } else if (meta.desc && meta.desc.length > 5 && isUkrainianText(meta.desc)) {
                             item.note = meta.desc.slice(0, 260);
                         }
-                        item.tags = sanitizeUkrainianTags(item.tags, item);
+                        const tagLimit = Number(tagSettings.autoTagCount);
+                        item.tags = tagLimit === 0 ? [] : Array.from(new Set([...sanitizeUkrainianTags(item.tags, item), ...extractSemanticTags({ ...item, description: meta.desc || '' })])).filter(t => !/^#?(?:веб|web)$/i.test(String(t).trim())).slice(0, tagLimit || 4);
                     }
                     item.pendingOffline = false;
                     processedCount++;
@@ -7053,7 +7145,7 @@
                                             cat: normCats[0],
                                             cats: normCats,
                                             color: sanitizeColor(it.color || existing.color),
-                                            tags: Array.isArray(it.tags) && it.tags.length ? it.tags : existing.tags,
+                                            tags: Array.isArray(it.tags) && it.tags.length ? it.tags.filter(tg => !/^#?(?:веб|web)$/i.test(String(tg).trim())) : existing.tags,
                                             pinned: Boolean(it.pinned ?? existing.pinned),
                                             folderPriority: Boolean(it.folderPriority ?? existing.folderPriority)
                                         });
@@ -7065,7 +7157,7 @@
                                     if (importedId == null || usedIds.has(String(importedId))) importedId = Date.now() + Math.floor(Math.random() * 1000000);
                                     while (usedIds.has(String(importedId))) importedId = Date.now() + Math.floor(Math.random() * 1000000);
                                     usedIds.add(String(importedId));
-                                    const newItem = { ...it, id: importedId, url: cleanRawUrl(it.url), color: sanitizeColor(it.color), cat: normCats[0], cats: normCats, pinned: Boolean(it.pinned), folderPriority: Boolean(it.folderPriority), pendingOffline: Boolean(it.pendingOffline), lockedOverride: typeof it.lockedOverride === 'boolean' ? it.lockedOverride : null, isRead: it.isRead !== false };
+                                    const newItem = { ...it, tags: (Array.isArray(it.tags) ? it.tags : []).filter(tg => !/^#?(?:веб|web)$/i.test(String(tg).trim())), id: importedId, url: cleanRawUrl(it.url), color: sanitizeColor(it.color), cat: normCats[0], cats: normCats, pinned: Boolean(it.pinned), folderPriority: Boolean(it.folderPriority), pendingOffline: Boolean(it.pendingOffline), lockedOverride: typeof it.lockedOverride === 'boolean' ? it.lockedOverride : null, isRead: it.isRead !== false };
                                     ITEMS.push(newItem);
                                     existingMap.set(key, newItem);
                                     added++;
@@ -7171,6 +7263,7 @@
                     }
 
                     if (newItemsBuffer.length > 0) {
+                        applySemanticTagsToItems(newItemsBuffer, ITEMS);
                         ITEMS.unshift(...newItemsBuffer.reverse());
                     }
 
@@ -8209,6 +8302,12 @@
                     case 'close-tagsettings-sheet': closeTagSettingsSheet(); break;
                     case 'set-ts': setTagSettingValue(actionEl.dataset.key, actionEl.dataset.val); break;
                     case 'toggle-ts': toggleTagSettingBool(actionEl.dataset.key); break;
+                    case 'tags-filter-untagged': {
+                        selectedTag = '__NO_TAGS__'; selectedFolder = 'ALL';
+                        closeTagSettingsSheet(); closeSettingsSheet(); closeTagsSheet();
+                        renderApp();
+                        break;
+                    }
                     case 'tags-review-singletons': closeTagSettingsSheet(); closeSettingsSheet(); setTimeout(() => openTagsSheet('singletons'), 140); break;
                     case 'tags-review-duplicates': closeTagSettingsSheet(); closeSettingsSheet(); setTimeout(() => openTagsSheet('duplicates'), 140); break;
                     case 'clear-tags-special': _tagsSpecialFilter = null; renderTagsCloud(); break;
