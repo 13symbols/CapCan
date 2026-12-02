@@ -2921,6 +2921,7 @@
                         try {
                             const oldParsed = JSON.parse(rawOld);
                             _applyState(oldParsed);
+                            try { if (localStorage.getItem(TAG_MIGRATION_KEY) !== '1') { migrateLegacyTagAssignments(); localStorage.setItem(TAG_MIGRATION_KEY, '1'); } } catch (e) {}
                             _historyBaseline = new Map(ITEMS.map(it => [String(it.id), JSON.stringify(it)]));
                             await saveStateToStorage(true);
                             try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem('CapCan_android_v2'); } catch (e) {}
@@ -2931,6 +2932,9 @@
                     return false;
                 }
                 _applyState(parsed);
+                let migrationChanged = false;
+                try { if (localStorage.getItem(TAG_MIGRATION_KEY) !== '1') { migrationChanged = migrateLegacyTagAssignments(); localStorage.setItem(TAG_MIGRATION_KEY, '1'); } } catch (e) {}
+                if (migrationChanged) await saveStateToStorage(true);
                 _historyBaseline = new Map(ITEMS.map(it => [String(it.id), JSON.stringify(it)]));
                 return true;
             } catch (e) {
@@ -2939,11 +2943,46 @@
             }
         }
 
+        const TAG_MIGRATION_KEY = 'CapCan_semantic_tags_migration_v4';
+        function migrateLegacyTagAssignments() {
+            let changed = false;
+            const domainCounts = new Map();
+            ITEMS.forEach(item => {
+                const d = _domainKeyForTags(item);
+                if (d) domainCounts.set(d, (domainCounts.get(d) || 0) + 1);
+            });
+            ITEMS.forEach(item => {
+                const before = Array.isArray(item.tags) ? item.tags.slice() : [];
+                const text = [item.title, item.description, item.metaDescription, _semanticUrlText(item.url)].join(' ').toLowerCase();
+                const domain = _domainKeyForTags(item);
+                const telegramHost = /(^|\.)t\.me$|telegram\.(?:org|me)$/i.test(domain);
+                const cleaned = before.filter(raw => {
+                    const tag = String(raw || '').trim().replace(/^#+/, '').toLowerCase();
+                    if (!tag || /^(?:web|веб)$/.test(tag)) return false;
+                    if (/^(?:telegram|телеграм)$/.test(tag) && !telegramHost && !/telegram|телеграм/.test(text)) return false;
+                    if (tag === 'канали' && !telegramHost && !/канал|channel|channels/.test(text)) return false;
+                    if (tag === 'медіа' && !/медіа|media|новин|news|преса/.test(text)) return false;
+                    return true;
+                });
+                const semantic = extractSemanticTags(item);
+                const siteName = String(item.name || extractCleanBrandName(domain) || '').toLowerCase().replace(/[^a-z0-9а-яіїєґ]/gi, '');
+                const siteCount = domainCounts.get(domain) || 0;
+                const merged = Array.from(new Set([...cleaned.filter(tag => !(siteName && String(tag).replace(/^#+/, '').toLowerCase() === siteName && siteCount < 4)), ...semantic]));
+                if (siteCount >= 4) {
+                    const siteTag = siteName.length >= 3 ? normalizeTagForSave('#' + siteName) : '';
+                    if (siteTag && !merged.includes(siteTag)) merged.push(siteTag);
+                }
+                item.tags = _filterPlatformNoise(merged, item);
+                if (JSON.stringify(before) !== JSON.stringify(item.tags)) changed = true;
+            });
+            return changed;
+        }
+
         function _applyState(parsed) {
             if (Array.isArray(parsed.items)) {
                 ITEMS = parsed.items.map(it => {
                     const normCats = getItemCats(it).map(c => /^полуничка/i.test(c) ? 'NSFW 18+' : c);
-                    const normTags = Array.isArray(it.tags) ? it.tags.map(tg => String(tg).replace(/^#карєра$/i, '#кар’єра').replace(/^#здоровя$/i, '#здоров’я')).filter(tg => !/^#?(?:веб|web)$/i.test(String(tg).trim())) : [];
+                    const normTags = Array.isArray(it.tags) ? it.tags.map(tg => String(tg).replace(/^#карєра$/i, '#кар’єра').replace(/^#здоровя$/i, '#здоров’я')) : [];
                     return { ...it, url: cleanRawUrl(it.url), color: sanitizeColor(it.color), cat: normCats[0], cats: normCats, tags: normTags, pinned: Boolean(it.pinned), folderPriority: Boolean(it.folderPriority), pendingOffline: Boolean(it.pendingOffline), lockedOverride: typeof it.lockedOverride === 'boolean' ? it.lockedOverride : null, isRead: it.isRead !== false, autoCat: it.autoCat !== false, userEdited: Boolean(it.userEdited) };
                 });
             } else { ITEMS = structuredClone(DEFAULT_ITEMS); }
@@ -5802,7 +5841,7 @@
                 'ai': '#ші', 'ml': '#ші', 'design': '#дизайн', 'ui': '#інтерфейс', 'ux': '#дизайн',
                 'shop': '#покупки', 'shopping': '#покупки', 'store': '#магазин', 'buy': '#покупки',
                 'music': '#музика', 'audio': '#аудіо', 'video': '#відео', 'movie': '#кіно', 'movies': '#кіно',
-                'film': '#кіно', 'series': '#серіали', 'book': '#книги', 'books': '#книги', 'education': '#освіта',
+                'film': '#кіно', 'series': '#серіали', 'telegram': '#телеграм', 'book': '#книги', 'books': '#книги', 'education': '#освіта',
                 'learn': '#навчання', 'science': '#наука', 'travel': '#поїздки', 'trip': '#подорожі',
                 'hotel': '#готелі', 'finance': '#фінанси', 'business': '#бізнес', 'crypto': '#крипта',
                 'bank': '#фінанси', 'social': '#соцмережі', 'games': '#ігри', 'game': '#ігри', 'gaming': '#ігри',
@@ -5823,22 +5862,22 @@
                     result.push(EN_TO_UK_TAGS[clean]);
                 }
             });
-            return Array.from(new Set(result.filter(t => !/^#?(?:веб|web)$/i.test(String(t).trim())))).slice(0, 6);
+            return Array.from(new Set(_filterPlatformNoise(result.filter(t => !/^#?(?:веб|web)$/i.test(String(t).trim())), item))).slice(0, 6);
         }
 
         function generateLocalizedMeta(siteLang, catKey, cleanName, domain, humanTitle, baseBrandTag) {
             const L = {
-                book: { defaultTitle: `${cleanName} — Книги та наука`, tags: ['#книги', '#література', '#наука', baseBrandTag], noteWithTitle: `Літературна або наукова добірка на ${cleanName}: «${humanTitle}». Збережено для читання.`, noteGeneric: `Матеріал про книги, науку та освіту на ресурсі ${cleanName} (${domain}).` },
-                music: { defaultTitle: `${cleanName} — Музика та аудіо`, tags: ['#музика', '#аудіо', baseBrandTag], noteWithTitle: `Музична добірка або реліз «${humanTitle}» на ${cleanName} (${domain}).`, noteGeneric: `Аудіострімінг та музичний каталог на платформі ${cleanName} (${domain}).` },
-                video: { defaultTitle: `${cleanName} — Кіно та серіали`, tags: ['#кіно', '#серіали', baseBrandTag], noteWithTitle: `Відео або матеріал про кіно: «${humanTitle}» (${domain}) — збережено на перегляд.`, noteGeneric: `Відеоплатформа ${cleanName}: кіно, серіали та ефіри для перегляду.` },
-                social: { defaultTitle: `${cleanName} — Канали та спільноти`, tags: ['#telegram', '#канали', '#медіа', baseBrandTag], noteWithTitle: `Добірка або публікація у спільноті: «${humanTitle}» (${domain}).`, noteGeneric: `Сторінка або авторський канал на платформі ${cleanName} (${domain}).` },
-                code: { defaultTitle: `${cleanName} — Технології та ІТ`, tags: ['#технології', '#гаджети', baseBrandTag], noteWithTitle: `Технологічний матеріал на ${cleanName}: «${humanTitle}» (${domain}).`, noteGeneric: `Технологічний ресурс ${cleanName} (${domain}): гаджети, код та ІТ-огляди.` },
-                shop: { defaultTitle: `${cleanName} — Товар у каталозі`, tags: ['#покупки', '#каталог', baseBrandTag], noteWithTitle: `Товарна пропозиція або добірка на ${cleanName}: «${humanTitle}».`, noteGeneric: `Онлайн-каталог ${cleanName} (${domain}): порівняння цін та характеристик.` },
-                design: { defaultTitle: `${cleanName} — Дизайн-референс`, tags: ['#дизайн', '#референс', baseBrandTag], noteWithTitle: `Дизайн-проєкт «${humanTitle}» на ${cleanName}: збережено як візуальний референс.`, noteGeneric: `Колекція інтерфейсів, графіки та дизайн-рішень на платформі ${cleanName}.` },
-                travel: { defaultTitle: `${cleanName} — Подорожі та маршрути`, tags: ['#поїздки', '#маршрут', baseBrandTag], noteWithTitle: `Локація або маршрут «${humanTitle}» на ${cleanName} для планування поїздки.`, noteGeneric: `Сервіс подорожей ${cleanName} (${domain}): маршрути, квитки та бронювання житла.` },
-                finance: { defaultTitle: `${cleanName} — Фінанси та бізнес`, tags: ['#фінанси', '#бізнес', baseBrandTag], noteWithTitle: `Економічний матеріал на ${cleanName}: «${humanTitle}» (${domain}).`, noteGeneric: `Діловий портал ${cleanName} (${domain}): фінанси, ринки та бізнес-аналітика.` },
-                news: { defaultTitle: `${cleanName} — Публікація`, tags: ['#новини', '#стаття', baseBrandTag], noteWithTitle: `Стаття на ${cleanName} (${domain}): «${humanTitle}».`, noteGeneric: `Публікація на медіапорталі ${cleanName} (${domain}) для швидкого перегляду.` },
-                nsfw: { defaultTitle: `${cleanName} — 18+ Контент`, tags: ['#nsfw', baseBrandTag], noteWithTitle: `Матеріал для дорослих на ${cleanName}: «${humanTitle}».`, noteGeneric: `Контент для дорослих на ресурсі ${cleanName} (${domain}).` },
+                book: { defaultTitle: `${cleanName} — Книги та наука`, tags: [], noteWithTitle: `Літературна або наукова добірка на ${cleanName}: «${humanTitle}». Збережено для читання.`, noteGeneric: `Матеріал про книги, науку та освіту на ресурсі ${cleanName} (${domain}).` },
+                music: { defaultTitle: `${cleanName} — Музика та аудіо`, tags: [], noteWithTitle: `Музична добірка або реліз «${humanTitle}» на ${cleanName} (${domain}).`, noteGeneric: `Аудіострімінг та музичний каталог на платформі ${cleanName} (${domain}).` },
+                video: { defaultTitle: `${cleanName} — Кіно та серіали`, tags: [], noteWithTitle: `Відео або матеріал про кіно: «${humanTitle}» (${domain}) — збережено на перегляд.`, noteGeneric: `Відеоплатформа ${cleanName}: кіно, серіали та ефіри для перегляду.` },
+                social: { defaultTitle: `${cleanName} — Канали та спільноти`, tags: [], noteWithTitle: `Добірка або публікація у спільноті: «${humanTitle}» (${domain}).`, noteGeneric: `Сторінка або авторський канал на платформі ${cleanName} (${domain}).` },
+                code: { defaultTitle: `${cleanName} — Технології та ІТ`, tags: [], noteWithTitle: `Технологічний матеріал на ${cleanName}: «${humanTitle}» (${domain}).`, noteGeneric: `Технологічний ресурс ${cleanName} (${domain}): гаджети, код та ІТ-огляди.` },
+                shop: { defaultTitle: `${cleanName} — Товар у каталозі`, tags: [], noteWithTitle: `Товарна пропозиція або добірка на ${cleanName}: «${humanTitle}».`, noteGeneric: `Онлайн-каталог ${cleanName} (${domain}): порівняння цін та характеристик.` },
+                design: { defaultTitle: `${cleanName} — Дизайн-референс`, tags: [], noteWithTitle: `Дизайн-проєкт «${humanTitle}» на ${cleanName}: збережено як візуальний референс.`, noteGeneric: `Колекція інтерфейсів, графіки та дизайн-рішень на платформі ${cleanName}.` },
+                travel: { defaultTitle: `${cleanName} — Подорожі та маршрути`, tags: [], noteWithTitle: `Локація або маршрут «${humanTitle}» на ${cleanName} для планування поїздки.`, noteGeneric: `Сервіс подорожей ${cleanName} (${domain}): маршрути, квитки та бронювання житла.` },
+                finance: { defaultTitle: `${cleanName} — Фінанси та бізнес`, tags: [], noteWithTitle: `Економічний матеріал на ${cleanName}: «${humanTitle}» (${domain}).`, noteGeneric: `Діловий портал ${cleanName} (${domain}): фінанси, ринки та бізнес-аналітика.` },
+                news: { defaultTitle: `${cleanName} — Публікація`, tags: [], noteWithTitle: `Стаття на ${cleanName} (${domain}): «${humanTitle}».`, noteGeneric: `Публікація на медіапорталі ${cleanName} (${domain}) для швидкого перегляду.` },
+                nsfw: { defaultTitle: `${cleanName} — 18+ Контент`, tags: [], noteWithTitle: `Матеріал для дорослих на ${cleanName}: «${humanTitle}».`, noteGeneric: `Контент для дорослих на ресурсі ${cleanName} (${domain}).` },
                 web: { defaultTitle: `${cleanName} — ${humanTitle || 'Сторінка'}`, tags: [], noteWithTitle: `Сторінка «${humanTitle}» на ресурсі ${cleanName} (${domain}).`, noteGeneric: `Сторінка на домені ${domain} (${cleanName}) у колекції посилань.` }
             };
             const langPack = L[catKey] || L.web;
@@ -6095,11 +6134,11 @@
             } else if (cfg.kind === 'anthropic') {
                 url = 'https://api.anthropic.com/v1/messages';
                 headers = { 'Content-Type': 'application/json', 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' };
-                body = { model: modelName, max_tokens: 300, system: system, messages: [{ role: 'user', content: user }] };
+                body = { model: modelName, max_tokens: 650, system: system, messages: [{ role: 'user', content: user }] };
             } else {
                 url = cfg.base + '/chat/completions';
                 headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key };
-                body = { model: modelName, messages: [{ role: 'system', content: system }, { role: 'user', content: user }], temperature: 0.2, max_tokens: 300 };
+                body = { model: modelName, messages: [{ role: 'system', content: system }, { role: 'user', content: user }], temperature: 0.15, max_tokens: 650 };
             }
             const res = await httpRequest(url, { method: 'POST', headers, body: JSON.stringify(body) });
             if (res.status < 200 || res.status >= 300) {
@@ -6148,40 +6187,82 @@
             return Array.from(set.values()).slice(0, 60);
         }
         function parseAiJson(text) {
-            const s = String(text || '').replace(/```json|```/gi, ''); const a = s.indexOf('{'), b = s.lastIndexOf('}');
+            const s = String(text || '').replace(/```json|```/gi, '');
+            const a = s.indexOf('{'), b = s.lastIndexOf('}');
             if (a < 0 || b <= a) return null;
             let j; try { j = JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
-            const names = _allFolderNames(); const byLower = new Map(names.map(n => [n.toLowerCase(), n]));
-            const folders = []; (Array.isArray(j.folders) ? j.folders : []).forEach(f => {
-                let n = String(f || '').trim().replace(/\s+/g, ' ').slice(0, 40); if (!n) return;
-                n = byLower.get(n.toLowerCase()) || n; if (!folders.includes(n)) folders.push(n);
+            const names = _allFolderNames();
+            const byLower = new Map(names.map(n => [n.toLowerCase(), n]));
+            const folders = [];
+            (Array.isArray(j.folders) ? j.folders : []).forEach(f => {
+                const raw = String(f || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+                if (!raw) return;
+                const canonical = byLower.get(raw.toLowerCase());
+                if (canonical && !folders.includes(canonical)) folders.push(canonical);
             });
-            const tags = []; (Array.isArray(j.tags) ? j.tags : []).forEach(tg => {
-                let x = String(tg || '').trim().replace(/^#+/, '').replace(/\s+/g, '').slice(0, 24); if (x) { x = '#' + x.toLowerCase(); if (!tags.includes(x)) tags.push(x); }
+            const tags = [];
+            (Array.isArray(j.tags) ? j.tags : []).forEach(tg => {
+                let x = String(tg || '').trim().replace(/^#+/, '').replace(/\s+/g, '').slice(0, 28);
+                if (!x || /^\d+$/.test(x) || /^(?:web|веб)$/i.test(x)) return;
+                x = '#' + x.toLowerCase();
+                if (!tags.includes(x)) tags.push(x);
             });
             const note = typeof j.note === 'string' && isUkrainianText(j.note) ? j.note.trim().slice(0, 240) : '';
-            const clean = folders.filter(f => f !== WEB_DEF.name); const out = (clean.length ? clean : folders).slice(0, 3);
-            return out.length ? { folders: out, tags: tags.slice(0, 4), note } : null;
+            return folders.length ? { folders: folders.slice(0, 2), tags: tags.slice(0, 4), note } : null;
         }
-        const AI_SYSTEM = 'Ти україномовний класифікатор закладок. Навіть якщо сайт іноземний (англійською, російською тощо), ЗАВЖДИ пиши папки, хештеги та коротку нотатку ВИКЛЮЧНО УКРАЇНСЬКОЮ мовою. Обери 1-3 папки за ЗМІСТОМ сторінки зі списку (або нову коротку українською, 1-3 слова). Додай 2-4 короткі українські хештеги та 1 речення опису українською. Відповідай ТІЛЬКИ JSON: {"folders":["..."],"tags":["#..."],"note":"..."}';
-        async function aiClassifyRaw(cfg, domain, title, desc) {
-            const user = 'Домен: ' + domain + '\nЗаголовок: ' + (title || '—') + '\nОпис: ' + (desc || '—').slice(0, 500) + '\nІснуючі папки: ' + _allFolderNames().join('; ');
-            const out = await callLLM(cfg, AI_SYSTEM, user); const parsed = parseAiJson(out);
+        const AI_SYSTEM = `Ти — точний редактор закладок CapCan. Твоє завдання — класифікувати КОНКРЕТНУ СТОРІНКУ, а не рекламувати сайт і не вгадувати його тематику за брендом.
+
+МОВА: усі назви папок, хештеги й нотатка — природною українською. Не використовуй російську або англійську у відповіді, крім усталених назв брендів, які справді є темою сторінки.
+
+ДЖЕРЕЛА: аналізуй заголовок, опис і шлях URL. Домен — лише слабка підказка для розуміння джерела, а НЕ тема сторінки. Не роби висновок про зміст лише з того, що сторінка розміщена на LinkedIn, Reddit, Facebook, Telegram, YouTube чи іншій платформі.
+
+ПАПКИ:
+- Обери одну найточнішу наявну папку зі списку. Другу додавай лише за наявності чіткої другої теми.
+- Використовуй тільки назви папок зі списку. Не вигадуй нові папки.
+- Не класифікуй сторінку як «Соцмережі та Канали» лише через те, що вона відкривається на соціальній платформі. Папка має описувати зміст сторінки.
+- Якщо змісту недостатньо, обери найближчу наявну папку лише за реальними ознаками, не фантазуй.
+
+ХЕШТЕГИ:
+- Поверни від 0 до 4 коротких українських тегів, які описують саме тему цієї сторінки.
+- Тег має бути підтверджений заголовком, описом або змістовною частиною URL. Дозволено узагальнювати синоніми, але не вигадувати тему.
+- Заборонено додавати назву сайту/платформи як тег лише через домен або бренд у заголовку-заглушці.
+- Заборонені універсальні теги на кшталт #інтернет, #веб, #сайт, #посилання, #соцмережі, #медіа, #канали, якщо це не є безпосередньою темою сторінки.
+- НІКОЛИ не додавай #telegram до LinkedIn, Reddit, Facebook чи інших платформ. #telegram дозволений лише коли сама сторінка присвячена Telegram або конкретному Telegram-каналу.
+- Не дублюй одну тему різними формами. Не додавай числа, дати, імена сайтів або теги з одного загального слова.
+- Якщо заголовок/опис не дають надійної теми — поверни порожній масив tags. Порожні теги кращі за вигадані.
+
+НОТАТКА: одне коротке речення українською про реальний зміст сторінки. Не описуй її як «добірку», «публікацію» чи «канал», якщо це не випливає з даних. Якщо зміст невідомий, поверни порожній рядок.
+
+ФОРМАТ: поверни ТІЛЬКИ валідний JSON без Markdown і пояснень:
+{"folders":["точна назва папки"],"tags":["#тег"],"note":"коротка нотатка"}`;
+        async function aiClassifyRaw(cfg, domain, title, desc, url = '') {
+            const user = [
+                'Домен (лише контекст, не тема): ' + (domain || '—'),
+                'URL сторінки: ' + (url || '—'),
+                'Заголовок сторінки: ' + (title || '—'),
+                'Опис сторінки: ' + (desc || '—').slice(0, 1200),
+                'Дозволені папки: ' + _allFolderNames().join('; '),
+                'Перевірка: визнач тему саме сторінки; не додавай теги назви платформи без прямого тематичного підтвердження.'
+            ].join('\n');
+            const out = await callLLM(cfg, AI_SYSTEM, user);
+            const parsed = parseAiJson(out);
             if (!parsed) throw new Error('ШІ повернув неочікувану відповідь');
             return parsed;
         }
         function _applyCats(item, names, tags, aiNote) {
-            item.cats = names.slice(); item.cat = names[0];
-            const look = _lookupFolderLook(names[0]); item.color = look.color; item.svg = look.svg;
+            const safeNames = (Array.isArray(names) ? names : []).filter(Boolean).slice(0, 2);
+            if (!safeNames.length) safeNames.push(WEB_DEF.name);
+            item.cats = safeNames.slice(); item.cat = safeNames[0];
+            const look = _lookupFolderLook(safeNames[0]); item.color = look.color; item.svg = look.svg;
             const tagLimit = Number(tagSettings.autoTagCount);
-            item.tags = tagLimit === 0 ? [] : Array.from(new Set([...sanitizeUkrainianTags(tags || item.tags, item), ...extractSemanticTags(item)])).filter(t => !/^#?(?:веб|web)$/i.test(String(t).trim())).slice(0, tagLimit || 4);
+            item.tags = tagLimit === 0 ? [] : buildSemanticTagsForItem(item, ITEMS, sanitizeUkrainianTags(tags || [], item));
             if (aiNote && isUkrainianText(aiNote)) item.note = aiNote;
         }
         async function reclassifyItem(item, meta) {
             const cfg = getAiConfig();
             if (cfg && ((meta && (meta.title || meta.desc)) || item.title)) {
                 try {
-                    const r = await aiClassifyRaw(cfg, item.domain, (meta && meta.title) || item.title, meta && meta.desc);
+                    const r = await aiClassifyRaw(cfg, item.domain, (meta && meta.title) || item.title, meta && meta.desc, item.url);
                     _applyCats(item, r.folders, r.tags, r.note); item.classifiedBy = 'ai'; return;
                 } catch (e) { _aiBatchError = (e && e.message) || String(e); }
             }
@@ -6396,7 +6477,7 @@
                     const title = _usableTitle(it), desc = _usableDesc(it);
                     if (cfg && !aiDead && (title || desc)) {
                         try {
-                            res = await aiClassifyRaw(cfg, it.domain, title, desc);
+                            res = await aiClassifyRaw(cfg, it.domain, title, desc, it.url);
                             aiConsecutiveErrors = 0;
                             if (queue.length && !_resortAbort) await new Promise(r => setTimeout(r, 1200));
                         } catch (e) {
@@ -6433,79 +6514,118 @@
         }
 
         const SEMANTIC_TAG_STOPWORDS = new Set((
-            'а але або аби без був була були бути буде будуть вже вам вас він вона вони воно все всі вся ви від для до за з із й і та це цей ця ці що щоб як коли де там тут тоді також лише саме дуже ще над під при про після перед між через тому томущо якщо або бо не ні так то у в на по до від мені мені мій моя моє наш ваш їх його її себе собі який яка яке які котрий котра котре котрі цей ця це those these the a an and or but if then than for from with without into onto about over under to of in on at by as is are was were be been being it its this that these those your you yours we our they their he she his her them not no yes can could would should may might will just than too very more most less some any all each other another such page post article read watch view open link site website online official home homepage index html htm php asp aspx www http https com org net ua ru io app www'.split(/\s+/)
+            'а але або аби без був була були бути буде будуть вже вам вас він вона вони воно все всі вся ви від для до за з із й і та це цей ця ці що щоб як коли де там тут тоді також лише саме дуже ще над під при про після перед між через тому томущо якщо бо не ні так то у в на по від мені мій моя моє наш ваш їх його її себе собі який яка яке які котрий котра котре котрі це все другой друга другие другий добірка добірки публікація публікації спільнота спільноті сторінка сторінки матеріал матеріали ресурс ресурсі платформа платформі авторський збережено перегляд публикация публикации сообществе страница материал ресурсе платформе регионе регион регіон регионы those these the a an and or but if then than for from with without into onto about over under to of in on at by as is are was were be been being it its this that your you yours we our they their he she his her them not no yes can could would should may might will just too very more most less some any all each other another such page post article read watch view open link site website online official home homepage index html htm php asp aspx www http https com org net ua ru io app www mobile m m2 amp ref source share'.split(/\s+/)
         ));
         const SEMANTIC_TAG_TRANSLATIONS = {
-            technology:'технології', tech:'технології', gadget:'гаджети', gadgets:'гаджети', smartphone:'смартфон', laptop:'ноутбук', computer:'комп’ютер', software:'софт', programming:'програмування', developer:'розробка', development:'розробка', code:'код', coding:'програмування', tutorial:'інструкція', guide:'посібник', review:'огляд', reviews:'огляди', news:'новини', article:'стаття', politics:'політика', economy:'економіка', business:'бізнес', finance:'фінанси', bank:'банк', crypto:'крипта', bitcoin:'біткоїн', travel:'подорожі', trip:'подорожі', hotel:'готелі', flight:'авіаперельоти', music:'музика', song:'пісня', album:'альбом', playlist:'плейлист', podcast:'подкаст', video:'відео', movie:'кіно', film:'кіно', series:'серіали', game:'ігри', gaming:'ігри', sport:'спорт', football:'футбол', health:'здоров’я', food:'їжа', recipe:'рецепти', recipes:'рецепти', design:'дизайн', photo:'фото', photography:'фотографія', art:'мистецтво', education:'освіта', learning:'навчання', science:'наука', book:'книги', books:'книги', shopping:'покупки', store:'магазин', price:'ціни', sale:'розпродаж', car:'авто', cars:'авто', android:'андроїд', iphone:'айфон', windows:'windows', linux:'linux', github:'github', telegram:'telegram', youtube:'youtube', instagram:'instagram'
+            technology:'технології', tech:'технології', gadget:'гаджети', gadgets:'гаджети', smartphone:'смартфон', laptop:'ноутбук', computer:'комп’ютер', software:'софт', programming:'програмування', developer:'розробка', development:'розробка', code:'код', coding:'програмування', tutorial:'інструкція', guide:'посібник', review:'огляд', reviews:'огляди', news:'новини', article:'стаття', politics:'політика', economy:'економіка', business:'бізнес', finance:'фінанси', bank:'банк', crypto:'крипта', bitcoin:'біткоїн', travel:'подорожі', trip:'подорожі', hotel:'готелі', flight:'авіаперельоти', music:'музика', song:'пісня', album:'альбом', playlist:'плейлист', podcast:'подкаст', video:'відео', movie:'кіно', film:'кіно', series:'серіали', game:'ігри', gaming:'ігри', sport:'спорт', football:'футбол', health:'здоров’я', food:'їжа', recipe:'рецепти', recipes:'рецепти', design:'дизайн', photo:'фото', photography:'фотографія', art:'мистецтво', education:'освіта', learning:'навчання', science:'наука', book:'книги', books:'книги', shopping:'покупки', store:'магазин', price:'ціни', sale:'розпродаж', car:'авто', cars:'авто', android:'андроїд', iphone:'айфон', windows:'windows', linux:'linux', github:'github', telegram:'телеграм', youtube:'ютуб', instagram:'інстаграм', вакансии:'вакансії', регионе:'регіон', регион:'регіон', работа:'робота', удаленная:'віддалена_робота', удаленно:'віддалена_робота', италия:'італія', компьютерный:'комп’ютер', компьютер:'комп’ютер', форумы:'форуми', job:'вакансії', jobs:'вакансії', vacancy:'вакансії', vacancies:'вакансії', remote:'віддалена_робота', italy:'італія', italian:'італійський', forum:'форум', forums:'форуми', community:'спільнота', discussion:'обговорення', discussions:'обговорення', phpbb:'форум'
         };
         function _semanticDecode(value) {
             try { return decodeURIComponent(String(value || '').replace(/\+/g, ' ')); } catch (e) { return String(value || ''); }
         }
+        function _semanticUrlText(rawUrl) {
+            try {
+                const u = new URL(String(rawUrl || ''));
+                const parts = [u.pathname || ''];
+                u.searchParams.forEach((value, key) => {
+                    if (/^(?:utm_|fbclid$|gclid$|yclid$|ref$|source$|campaign$|share$|feature$|si$)/i.test(key)) return;
+                    parts.push(key, value);
+                });
+                return _semanticDecode(parts.join(' '));
+            } catch (e) {
+                return _semanticDecode(String(rawUrl || '').replace(/^https?:\/\/[^/]+/i, '').replace(/[?#].*$/, ''));
+            }
+        }
         function _semanticTokens(value) {
             return _semanticDecode(value).toLocaleLowerCase('uk').match(/[\p{L}][\p{L}\p{M}'’ʼ-]{2,}/gu) || [];
+        }
+        function _semanticSourceText(item) {
+            return [item?.title, item?.description, item?.metaDescription, _semanticUrlText(item?.url)].filter(Boolean).join(' ');
+        }
+        function _semanticTokenSet(item) {
+            return new Set(_semanticTokens(_semanticSourceText(item)).map(t => t.replace(/^[-'’ʼ]+|[-'’ʼ]+$/g, '').replace(/['’ʼ-]/g, '')).filter(t => t.length >= 3 && !SEMANTIC_TAG_STOPWORDS.has(t) && !/^\d+$/.test(t)));
         }
         function _semanticTagFromToken(token) {
             const clean = String(token || '').toLocaleLowerCase('uk').replace(/^[-'’ʼ]+|[-'’ʼ]+$/g, '').replace(/['’ʼ-]/g, '');
             if (!clean || clean.length < 3 || /^\d+$/.test(clean) || SEMANTIC_TAG_STOPWORDS.has(clean)) return '';
-            if (/^[a-z]+$/.test(clean)) {
-                const mapped = SEMANTIC_TAG_TRANSLATIONS[clean];
-                if (!mapped) return '';
-                return normalizeTagForSave('#' + mapped);
-            }
+            const mapped = SEMANTIC_TAG_TRANSLATIONS[clean];
+            if (mapped) return normalizeTagForSave('#' + mapped);
+            if (/^[a-z]+$/.test(clean)) return '';
             if (!/[а-яіїєґ]/i.test(clean) || /[ыъэё]/i.test(clean)) return '';
             return normalizeTagForSave('#' + clean);
         }
         function extractSemanticTags(item) {
-            const url = String(item?.url || '');
-            let pathAndQuery = '';
-            try {
-                const u = new URL(url);
-                pathAndQuery = `${u.pathname || ''} ${u.search || ''}`;
-            } catch (e) {
-                pathAndQuery = url.replace(/^https?:\/\/[^/]+/i, '');
-            }
-            const source = [item?.title, item?.description, item?.metaDescription, pathAndQuery].filter(Boolean).join(' ');
             const counts = new Map();
-            _semanticTokens(source).forEach(token => {
+            _semanticTokens(_semanticSourceText(item)).forEach(token => {
                 const tag = _semanticTagFromToken(token);
                 if (tag) counts.set(tag, (counts.get(tag) || 0) + 1);
             });
-            return Array.from(counts.entries()).sort((a,b) => b[1]-a[1]).map(([tag]) => tag);
+            return Array.from(counts.entries()).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0], 'uk')).map(([tag]) => tag);
         }
         function _domainKeyForTags(item) {
-            return String(item?.domain || '').toLowerCase().replace(/^www\./, '').split(':')[0];
+            return String(item?.domain || '').toLowerCase().replace(/^www\./, '').replace(/^(?:m|mobile)\./, '').split(':')[0];
         }
-        function buildSemanticTagsForItem(item, sourceItems = ITEMS, commonTags = []) {
+        function _semanticItemsRelated(a, b) {
+            const A = _semanticTokenSet(a), B = _semanticTokenSet(b);
+            if (A.size < 2 || B.size < 2) return false;
+            let shared = 0;
+            A.forEach(t => { if (B.has(t)) shared++; });
+            const ratio = shared / Math.max(1, Math.min(A.size, B.size));
+            return shared >= 2 && ratio >= 0.22;
+        }
+        function _isTelegramPage(item) {
+            const domain = _domainKeyForTags(item);
+            const pageText = [item?.title, item?.description, item?.metaDescription, _semanticUrlText(item?.url)].join(' ').toLowerCase();
+            return /(^|\.)t\.me$|telegram\.(?:org|me)$/i.test(domain) || /телеграм|telegram/i.test(pageText);
+        }
+        function _filterPlatformNoise(tags, item) {
+            const telegramAllowed = _isTelegramPage(item);
+            const text = [item?.title, item?.description, item?.metaDescription, _semanticUrlText(item?.url)].join(' ').toLowerCase();
+            return (Array.isArray(tags) ? tags : []).filter(tag => {
+                const clean = String(tag || '').replace(/^#+/, '').toLowerCase();
+                if (/^(?:веб|web|сайт|посилання)$/.test(clean)) return false;
+                if (/^(?:telegram|телеграм)$/.test(clean) && !telegramAllowed) return false;
+                if (clean === 'канали' && !/канал|channel/.test(text) && !telegramAllowed) return false;
+                if (clean === 'медіа' && !/медіа|media|новин|news|преса/.test(text)) return false;
+                if (clean === 'соцмережі' && !/соцмереж|social network|social media|соціальн/.test(text)) return false;
+                if (clean === 'інтернет' && !/інтернет|internet/.test(text)) return false;
+                return true;
+            });
+        }
+        function buildSemanticTagsForItem(item, sourceItems = ITEMS, extraTags = []) {
             const limit = Number(tagSettings.autoTagCount);
             if (limit === 0) return [];
             const own = extractSemanticTags(item);
-            const merged = [];
-            const ownLimit = Math.max(1, (limit || 4) - (commonTags.length ? 1 : 0));
-            own.slice(0, ownLimit).forEach(t => { if (!merged.includes(t)) merged.push(t); });
-            commonTags.forEach(t => { if (!merged.includes(t)) merged.push(t); });
-            own.slice(ownLimit).forEach(t => { if (!merged.includes(t)) merged.push(t); });
             const domain = _domainKeyForTags(item);
-            if (domain) {
-                const siteCount = sourceItems.filter(x => _domainKeyForTags(x) === domain).length + (sourceItems.includes(item) ? 0 : 1);
-                if (siteCount >= 4) {
-                    const siteName = String(item.name || extractCleanBrandName(domain) || '').toLowerCase().replace(/[^a-z0-9а-яіїєґ]/gi, '');
-                    if (siteName && siteName.length >= 3) {
-                        const siteTag = normalizeTagForSave('#' + siteName);
-                        if (siteTag && !merged.includes(siteTag)) merged.push(siteTag);
-                    }
-                }
+            const uniqueItems = Array.from(new Set(Array.isArray(sourceItems) ? sourceItems : []));
+            const hasSameItem = uniqueItems.some(x => x === item || (item?.id != null && String(x?.id) === String(item.id)));
+            const siteCount = domain ? uniqueItems.filter(x => _domainKeyForTags(x) === domain).length + (hasSameItem ? 0 : 1) : 0;
+            const siteName = String(item.name || extractCleanBrandName(domain) || '').toLowerCase().replace(/[^a-z0-9а-яіїєґ]/gi, '');
+            const related = (Array.isArray(sourceItems) ? sourceItems : []).filter(other => other !== item && !(item?.id != null && String(other?.id) === String(item.id)) && _semanticItemsRelated(item, other));
+            const relatedFreq = new Map();
+            related.forEach(other => extractSemanticTags(other).forEach(tag => relatedFreq.set(tag, (relatedFreq.get(tag) || 0) + 1)));
+            // Спільні теги додаються лише з тематично близьких карток, а не з усієї бази.
+            const shared = Array.from(relatedFreq.entries()).filter(([, count]) => count >= 2).sort((a,b) => b[1]-a[1]).map(([tag]) => tag);
+            const ai = _filterPlatformNoise(sanitizeUkrainianTags(extraTags, item), item).filter(tag => !(siteName && String(tag).replace(/^#+/, '').toLowerCase() === siteName && siteCount < 4));
+            const ownSet = new Set(own);
+            const pageText = _semanticSourceText(item).toLowerCase();
+            const evidencedAi = ai.filter(tag => ownSet.has(normalizeTagForSave(tag)) || pageText.includes(String(tag).replace(/^#+/, '').replace(/_/g, ' ')));
+            const merged = [];
+            [...evidencedAi, ...own, ...shared].forEach(tag => {
+                const normalized = normalizeTagForSave(tag);
+                if (normalized && !merged.includes(normalized)) merged.push(normalized);
+            });
+            if (domain && siteCount >= 4 && siteName && siteName.length >= 3) {
+                const siteTag = normalizeTagForSave('#' + siteName);
+                if (siteTag && !merged.includes(siteTag)) merged.push(siteTag);
             }
-            return merged.filter(t => !/^#?(?:веб|web)$/i.test(String(t).trim())).slice(0, Math.max(0, limit || 4));
+            return _filterPlatformNoise(merged, item).slice(0, Math.max(0, limit || 4));
         }
         function applySemanticTagsToItems(batchItems, existingItems = ITEMS) {
             if (!Array.isArray(batchItems) || !batchItems.length) return;
-            const corpus = [...existingItems, ...batchItems];
-            const freq = new Map();
-            corpus.forEach(item => {
-                extractSemanticTags(item).forEach(tag => freq.set(tag, (freq.get(tag) || 0) + 1));
+            const corpus = Array.from(new Set([...(Array.isArray(existingItems) ? existingItems : []), ...batchItems]));
+            batchItems.forEach(item => {
+                item.tags = buildSemanticTagsForItem(item, corpus, item.tags || []);
             });
-            const common = Array.from(freq.entries()).filter(([, count]) => count >= 2).sort((a,b) => b[1]-a[1]).map(([tag]) => tag);
-            batchItems.forEach(item => { item.tags = buildSemanticTagsForItem(item, corpus, common); });
         }
 
         function buildSmartAIItem(rawUrl, customTitle = '', customDesc = '') {
@@ -6527,7 +6647,7 @@
             return {
                 id: Date.now() + Math.floor(Math.random() * 100000), name: cleanName, domain, url: finalUrl, title: finalTitle,
                 cat, cats: scored.cats.slice(), aiSuggestedCats: Array.from(new Set([...scored.cats, ...suggestedCats])), date: dateStr, color, autoCat: true,
-                note: localized.note, tags: buildSemanticTagsForItem({ title: finalTitle, note: localized.note, description: customDesc, url: finalUrl, domain, name: cleanName }), svg, siteLang: 'UK',
+                note: localized.note, tags: buildSemanticTagsForItem({ title: finalTitle, description: customDesc, metaDescription: customDesc, url: finalUrl, domain, name: cleanName }, ITEMS), svg, siteLang: 'UK',
                 lockedOverride: catKey === 'nsfw' ? true : null, pinned: false, folderPriority: false, pendingOffline: false, isRead: false
             };
         }
@@ -6719,7 +6839,7 @@
                             item.note = meta.desc.slice(0, 260);
                         }
                         const tagLimit = Number(tagSettings.autoTagCount);
-                        item.tags = tagLimit === 0 ? [] : Array.from(new Set([...sanitizeUkrainianTags(item.tags, item), ...extractSemanticTags({ ...item, description: meta.desc || '' })])).filter(t => !/^#?(?:веб|web)$/i.test(String(t).trim())).slice(0, tagLimit || 4);
+                        item.tags = tagLimit === 0 ? [] : buildSemanticTagsForItem({ ...item, description: meta.desc || '', metaDescription: meta.desc || '' }, ITEMS, item.tags || []);
                     }
                     item.pendingOffline = false;
                     processedCount++;
@@ -6918,7 +7038,7 @@
                 if (existing) { showToast(`${t('duplicateFound')}${existing.name} (${getItemCats(existing).join(', ')})`); highlightExistingCard(existing); return; }
                 const newItem = buildSmartAIItem(singleUrl);
                 newItem.pendingOffline = true;
-                ITEMS.unshift(newItem); clearSearchInput(); saveStateToStorage(); renderApp();
+                ITEMS.unshift(newItem); newItem.tags = buildSemanticTagsForItem(newItem, ITEMS, newItem.tags || []); clearSearchInput(); saveStateToStorage(); renderApp();
                 if (isOfflineNow) showToast(t('aiAddedOffline')); else { showToast(t('aiAddedSingle').replace('{cat}', newItem.cat).replace('{lang}', newItem.siteLang || 'AUTO')); processOfflineQueue(false); }
             } else if (candidates.length > 1) {
                 let added = 0, dups = 0;
@@ -6926,7 +7046,7 @@
                     if (findDuplicateItem(u)) dups++;
                     else {
                         const created = buildSmartAIItem(u); created.pendingOffline = true;
-                        ITEMS.unshift(created); added++;
+                        ITEMS.unshift(created); created.tags = buildSemanticTagsForItem(created, ITEMS, created.tags || []); added++;
                     }
                 });
                 clearSearchInput(); saveStateToStorage(); renderApp();
@@ -7175,6 +7295,7 @@
                         if (Array.isArray(maybeJson.pinOrder)) pinOrder = maybeJson.pinOrder.map(x => Number(x)).filter(x => !Number.isNaN(x));
                         if (Array.isArray(maybeJson.pinnedTags)) pinnedTags = maybeJson.pinnedTags.map(x => String(x).trim()).filter(Boolean);
                         if (maybeJson.tagSettings && typeof maybeJson.tagSettings === 'object') tagSettings = { ...DEFAULT_TAG_SETTINGS, ...maybeJson.tagSettings };
+                        migrateLegacyTagAssignments();
                         await saveStateToStorage(true);
                         checkAndSaveWeeklyAutoSnapshot(true);
                         _setImportOverlay(false);
@@ -7266,6 +7387,7 @@
                         applySemanticTagsToItems(newItemsBuffer, ITEMS);
                         ITEMS.unshift(...newItemsBuffer.reverse());
                     }
+                    migrateLegacyTagAssignments();
 
                     await saveStateToStorage(true);
                     checkAndSaveWeeklyAutoSnapshot(true);
