@@ -2943,7 +2943,7 @@
             }
         }
 
-        const TAG_MIGRATION_KEY = 'CapCan_semantic_tags_migration_v5';
+        const TAG_MIGRATION_KEY = 'CapCan_semantic_tags_migration_v6'; // v6: remove platform/engine tags such as #форум
         function migrateLegacyTagAssignments() {
             let changed = false;
             const domainCounts = new Map();
@@ -2962,7 +2962,10 @@
                 const siteCount = domainCounts.get(domain) || 0;
                 const cleaned = before.filter(raw => {
                     const tag = String(raw || '').trim().replace(/^#+/, '').toLowerCase();
-                    if (!tag || /^(?:web|веб|сайт|посилання)$/.test(tag)) return false;
+                    if (!tag || /^(?:web|веб|сайт|посилання|інтернет|ресурс|платформа)$/.test(tag)) return false;
+                    // Тип майданчика або його рушій не описує зміст конкретної сторінки.
+                    // Старі #форум / #phpbb видаляємо з усіх карток під час міграції.
+                    if (/^(?:forum|forums|форум|форуми|форумний|форумні|phpbb|bbpress)$/.test(tag)) return false;
                     if (/^(?:telegram|телеграм)$/.test(tag) && !_isTelegramPage(item)) return false;
                     if (/^(?:канали|медіа|соцмережі)$/.test(tag)) return false;
                     if (siteName && tag === siteName && siteCount < 4) return false;
@@ -5901,7 +5904,7 @@
               words: ['фільм', 'серіал', 'кіно', 'мульт', 'аніме', 'трейлер', 'кінотеатр', 'режисер', 'movie', 'movies', 'film', 'cinema', 'trailer', 'episode', 'serietv'] },
             { key: 'social', name: 'Соцмережі та Канали', color: '#B5527A', icon: 'social',
               domains: [],
-              words: ['соцмереж', 'соціальн мереж', 'social network', 'social media', 'форум', 'форумі', 'спільнот', 'community', 'обговоренн', 'discussion', 'канал', 'канали', 'channel', 'channels', 'профіль', 'profile', 'група', 'group', 'блогер', 'блог'] },
+              words: ['соцмереж', 'соціальн мереж', 'social network', 'social media', 'канал', 'канали', 'channel', 'channels', 'профіль', 'profile', 'група', 'group', 'блогер', 'блог'] },
             { key: 'code', name: 'Код та Технології', color: '#6E6A63', icon: 'code',
               domains: ['github.com', 'gitlab.com', 'stackoverflow.com', 'habr', 'dou.ua', 'dev.to', 'itc.ua', 'ain.ua', 'gagadget', 'internetua', '4pda', 'xda-developers.com', 'aranzulla.it', 'openai.com', 'anthropic.com', 'claude.ai', 'chatgpt.com', 'vercel.com', 'docker.com', 'kyivstar', 'vodafone', 'lifecell'],
               words: ['процесор', 'ноутбук', 'комп’ютер', 'смартфон', 'планшет', 'гаджет', 'програм', 'код', 'коду', 'кодом', 'api', 'sdk', 'linux', 'windows', 'android', 'ios', 'python', 'javascript', 'java', 'html', 'css', 'github', 'git', 'docker', 'сервер', 'server', 'нейромереж', 'нейросет', 'ai', 'gpt', 'llm', 'технолог', 'technology', 'tech', 'software', 'hardware', 'laptop', 'processor', 'cpu', 'gpu', 'ssd', 'ram', 'wifi', 'роутер', 'відеокарт', 'прошивк', 'firmware', 'apk', 'vpn', 'bluetooth', 'usb', 'ubuntu', 'чіп', 'tecnologia'] },
@@ -6211,39 +6214,54 @@
             const note = typeof j.note === 'string' && isUkrainianText(j.note) ? j.note.trim().slice(0, 240) : '';
             return { folders: folders.slice(0, 1), tags: tags.slice(0, 3), note };
         }
-        const AI_SYSTEM = `Ти — модуль точної класифікації закладок CapCan. Ти аналізуєш одну конкретну сторінку, а не сайт загалом.
+        const AI_SYSTEM = `Ти — суворий класифікатор конкретних закладок CapCan. Ти аналізуєш ЗМІСТ ОДНІЄЇ ЗБЕРЕЖЕНОЇ СТОРІНКИ, а не сайт, домен, платформу чи програмний рушій.
 
-ГОЛОВНЕ ПРАВИЛО: краще не призначити нічого, ніж вигадати тему, тег або папку.
+ПРИНЦИП:
+Краще повернути порожні folders і tags, ніж додати непідтверджену категорію або тег. Не намагайся заповнити кожне поле.
 
-ВХІДНІ ДАНІ:
-- Домен — лише технічний контекст. Він НЕ є доказом теми.
-- Заголовок, опис і змістовний шлях URL — основні докази.
-- Якщо заголовок є лише назвою платформи/бренду (наприклад Reddit, LinkedIn, Facebook, Telegram), це не розкриває тему сторінки.
-- Не домислюй вміст сторінки, якого немає у вхідних даних.
+ДЖЕРЕЛА ДОКАЗІВ:
+- Заголовок сторінки — головне джерело.
+- Опис — допоміжне джерело, але ігноруй шаблонні фрази про сайт, форум, спільноту, каталог чи платформу.
+- URL — використовуй лише змістовні частини шляху та параметрів, не технічні назви файлів, CMS, ID, номери й трекінг.
+- Домен — лише контекст. Сам по собі домен НІКОЛИ не доводить тему сторінки.
+- Не вигадуй вміст, якого немає у вхідних даних.
+
+РОЗРІЗНЯЙ ТРИ РІВНІ:
+1. Сайт/домен: наприклад 4PDA, Google, OLX, Rozetka.
+2. Тип майданчика або технологія: форум, магазин, пошуковик, CMS, phpBB, WordPress.
+3. Зміст конкретної сторінки: смартфон, прошивка, вакансія, товар, інструкція, новина, конкретне обговорення.
+Теги й папка мають описувати рівень 3. Рівні 1 і 2 не перетворюй на тематичні теги.
+
+КРИТИЧНО ДЛЯ ФОРУМІВ І ПОРТАЛІВ:
+- Якщо сайт побудований на форумному рушії або має форум, це НЕ означає, що збережена сторінка має тег #форум.
+- НІКОЛИ не створюй теги #форум, #форуми, #phpbb, #bbpress, #сайт, #магазин, #платформа, #соцмережі, #медіа або #канали лише через тип сайту.
+- Для сторінки 4PDA «Обсуждение камеры Xiaomi Mi A1» визначай предмети сторінки (наприклад камера/смартфон/Xiaomi, якщо вони підтверджені), але не тип сайту «форум».
+- Для сторінки 4PDA про прошивку використовуй тему прошивки/Android, а не «форум».
+- Та сама логіка для Google, OLX, Rozetka та інших сайтів: не присвоюй #пошук, #оголошення чи #магазин тільки через домен. Потрібні докази в самій сторінці.
 
 ПАПКА:
-- Обери РІВНО ОДНУ папку зі списку лише тоді, коли тема сторінки чітко відповідає її призначенню.
-- Дозволені тільки точні назви зі списку. Не створюй нових папок, груп, підгруп або категорій.
-- Не класифікуй за платформою: LinkedIn не означає «Соцмережі та Канали»; Reddit не означає «Соцмережі та Канали»; Telegram не означає «Соцмережі та Канали».
-- «Соцмережі та Канали» дозволена лише коли сама сторінка присвячена спільноті, каналу, профілю або соціальній взаємодії, а не просто розміщена на такому сайті.
-- Якщо доказів недостатньо, поверни порожній масив folders.
+- Обери максимум ОДНУ папку лише зі списку дозволених назв.
+- Обирай її за темою конкретної сторінки, а не за доменом або рушієм.
+- Не обирай «Соцмережі та Канали» лише тому, що сторінка розміщена на Reddit, LinkedIn, Facebook, Telegram або форумі.
+- Для технологічного сайту не обирай соціальну категорію лише через наявність обговорення.
+- Якщо тема неясна або не відповідає жодній папці, поверни folders: [].
+- Не створюй нових папок, груп, підгруп або категорій.
 
 ТЕГИ:
-- Поверни від 0 до 3 тегів. Нуль тегів — нормальний і бажаний результат, якщо сторінка не має чіткої теми.
-- Тег має описувати конкретну тему/предмет сторінки, а не тип посилання, платформу чи загальну властивість вебсайту.
-- Кожен тег повинен мати пряме підтвердження у заголовку, описі або змістовному URL. Не використовуй вільні асоціації та широкі синонімічні здогадки.
-- Не перетворюй кожне слово заголовка на тег. Вибирай лише 1–3 самостійні предметні поняття, якщо вони справді важливі.
-- Заборонені заглушки: #web, #веб, #сайт, #посилання, #інтернет, #ресурс, #платформа, #соцмережі, #медіа, #канали.
-- Назва платформи/домену не є тегом. Не додавай #telegram до LinkedIn, Reddit, Facebook або будь-якого іншого стороннього сайту. Не додавай #reddit, #linkedin, #facebook лише через домен.
-- Не створюй теги з імен сайтів, випадкових слів, номерів, дат, URL-технічних параметрів або окремих загальних слів.
-- Використовуй короткі українські теги у нижньому регістрі, без пробілів, з підкресленням між словами.
-- Не дублюй одну тему різними формами. Якщо є сумнів — поверни менше тегів або порожній масив.
+- Поверни від 0 до 3 тегів.
+- Тег — коротка українська назва конкретного предмета/теми сторінки, а не платформи, типу сайту, формату сторінки чи загального слова.
+- Кожен тег повинен мати чітку опору в заголовку, змістовному описі або змістовному URL.
+- Не перетворюй кожне слово заголовка на тег. Вибирай тільки найважливіші предметні поняття.
+- Не створюй тегів із назв CMS/рушіїв, технічних слів URL, номерів, дат, ID, доменів або назви сайту.
+- Не додавай синоніми заради кількості. Якщо є сумнів — поверни менше тегів.
+- Використовуй українську мову, нижній регістр, без пробілів; для двох слів — підкреслення.
+- Назва бренду/моделі може бути тегом лише тоді, коли вона є предметом конкретної сторінки, а не просто назвою сайту.
 
 НОТАТКА:
-- Одне коротке речення українською лише про підтверджений зміст сторінки.
-- Не вигадуй опису за брендом. Якщо зміст невідомий, поверни порожній рядок.
+- Одне коротке речення українською лише про підтверджений зміст.
+- Якщо зміст сторінки невідомий, поверни порожній рядок.
 
-ФОРМАТ: поверни ТІЛЬКИ валідний JSON, без Markdown і пояснень:
+ФОРМАТ: поверни ТІЛЬКИ валідний JSON без Markdown:
 {"folders":[],"tags":[],"note":""}`
         async function aiClassifyRaw(cfg, domain, title, desc, url = '') {
             const user = [
@@ -6536,10 +6554,10 @@
         }
 
         const SEMANTIC_TAG_STOPWORDS = new Set((
-            'а але або аби без був була були бути буде будуть вже вам вас він вона вони воно все всі вся ви від для до за з із й і та це цей ця ці що щоб як коли де там тут тоді також лише саме дуже ще над під при про після перед між через тому томущо якщо бо не ні так то у в на по від мені мій моя моє наш ваш їх його її себе собі який яка яке які котрий котра котре котрі це все другой друга другие другий добірка добірки публікація публікації спільнота спільноті сторінка сторінки матеріал матеріали ресурс ресурсі платформа платформі авторський збережено перегляд публикация публикации сообществе страница материал ресурсе платформе регионе регион регіон регионы those these the a an and or but if then than for from with without into onto about over under to of in on at by as is are was were be been being it its this that your you yours we our they their he she his her them not no yes can could would should may might will just too very more most less some any all each other another such page post article read watch view open link site website online official home homepage index html htm php asp aspx www http https com org net ua ru io app www mobile m m2 amp ref source share'.split(/\s+/)
+            'а але або аби без був була були бути буде будуть вже вам вас він вона вони воно все всі вся ви від для до за з із й і та це цей ця ці що щоб як коли де там тут тоді також лише саме дуже ще над під при про після перед між через тому томущо якщо бо не ні так то у в на по від мені мій моя моє наш ваш їх його її себе собі який яка яке які котрий котра котре котрі це все другой друга другие другий добірка добірки публікація публікації спільнота спільноті сторінка сторінки матеріал матеріали ресурс ресурсі платформа платформі авторський збережено перегляд публикация публикации сообществе страница материал ресурсе платформе регионе регион регіон регионы those these the a an and or but if then than for from with without into onto about over under to of in on at by as is are was were be been being it its this that your you yours we our they their he she his her them not no yes can could would should may might will just too very more most less some any all each other another such page post article read watch view open link site website online official home homepage index html htm php asp aspx www http https com org net ua ru io app www mobile m m2 amp ref source share forum forums phpbb bbpress board boards форум форуми форумі форумний форумні спільнота спільноті community communities discussion discussions'.split(/\s+/)
         ));
         const SEMANTIC_TAG_TRANSLATIONS = {
-            technology:'технології', tech:'технології', gadget:'гаджети', gadgets:'гаджети', smartphone:'смартфон', laptop:'ноутбук', computer:'комп’ютер', software:'софт', programming:'програмування', developer:'розробка', development:'розробка', code:'код', coding:'програмування', tutorial:'інструкція', guide:'посібник', review:'огляд', reviews:'огляди', news:'новини', article:'стаття', politics:'політика', economy:'економіка', business:'бізнес', finance:'фінанси', bank:'банк', crypto:'крипта', bitcoin:'біткоїн', travel:'подорожі', trip:'подорожі', hotel:'готелі', flight:'авіаперельоти', music:'музика', song:'пісня', album:'альбом', playlist:'плейлист', podcast:'подкаст', video:'відео', movie:'кіно', film:'кіно', series:'серіали', game:'ігри', gaming:'ігри', sport:'спорт', football:'футбол', health:'здоров’я', food:'їжа', recipe:'рецепти', recipes:'рецепти', design:'дизайн', photo:'фото', photography:'фотографія', art:'мистецтво', education:'освіта', learning:'навчання', science:'наука', book:'книги', books:'книги', shopping:'покупки', store:'магазин', price:'ціни', sale:'розпродаж', car:'авто', cars:'авто', android:'андроїд', iphone:'айфон', windows:'windows', linux:'linux', github:'github', telegram:'телеграм', youtube:'ютуб', instagram:'інстаграм', вакансии:'вакансії', регионе:'регіон', регион:'регіон', работа:'робота', удаленная:'віддалена_робота', удаленно:'віддалена_робота', италия:'італія', компьютерный:'комп’ютер', компьютер:'комп’ютер', форумы:'форуми', job:'вакансії', jobs:'вакансії', vacancy:'вакансії', vacancies:'вакансії', remote:'віддалена_робота', italy:'італія', italian:'італійський', forum:'форум', forums:'форуми', community:'спільнота', discussion:'обговорення', discussions:'обговорення', phpbb:'форум'
+            technology:'технології', tech:'технології', gadget:'гаджети', gadgets:'гаджети', smartphone:'смартфон', laptop:'ноутбук', computer:'комп’ютер', software:'софт', programming:'програмування', developer:'розробка', development:'розробка', code:'код', coding:'програмування', tutorial:'інструкція', guide:'посібник', review:'огляд', reviews:'огляди', news:'новини', article:'стаття', politics:'політика', economy:'економіка', business:'бізнес', finance:'фінанси', bank:'банк', crypto:'крипта', bitcoin:'біткоїн', travel:'подорожі', trip:'подорожі', hotel:'готелі', flight:'авіаперельоти', music:'музика', song:'пісня', album:'альбом', playlist:'плейлист', podcast:'подкаст', video:'відео', movie:'кіно', film:'кіно', series:'серіали', game:'ігри', gaming:'ігри', sport:'спорт', football:'футбол', health:'здоров’я', food:'їжа', recipe:'рецепти', recipes:'рецепти', design:'дизайн', photo:'фото', photography:'фотографія', art:'мистецтво', education:'освіта', learning:'навчання', science:'наука', book:'книги', books:'книги', shopping:'покупки', store:'магазин', price:'ціни', sale:'розпродаж', car:'авто', cars:'авто', android:'андроїд', iphone:'айфон', windows:'windows', linux:'linux', github:'github', telegram:'телеграм', youtube:'ютуб', instagram:'інстаграм', вакансии:'вакансії', регионе:'регіон', регион:'регіон', работа:'робота', удаленная:'віддалена_робота', удаленно:'віддалена_робота', италия:'італія', компьютерный:'комп’ютер', компьютер:'комп’ютер', форумы:'форуми', job:'вакансії', jobs:'вакансії', vacancy:'вакансії', vacancies:'вакансії', remote:'віддалена_робота', italy:'італія', italian:'італійський', community:'спільнота', discussion:'обговорення', discussions:'обговорення'
         };
         function _semanticDecode(value) {
             try { return decodeURIComponent(String(value || '').replace(/\+/g, ' ')); } catch (e) { return String(value || ''); }
@@ -6568,7 +6586,8 @@
         }
         function _semanticTagFromToken(token) {
             const clean = String(token || '').toLocaleLowerCase('uk').replace(/^[-'’ʼ]+|[-'’ʼ]+$/g, '').replace(/['’ʼ-]/g, '');
-            if (!clean || clean.length < 3 || /^\d+$/.test(clean) || SEMANTIC_TAG_STOPWORDS.has(clean)) return '';
+            if (!clean || clean.length < 3 || /^\d+$/.test(clean) || SEMANTIC_TAG_STOPWORDS.has(clean) ||
+                /^(?:forum|forums|форум|форуми|форумі|форумний|форумні|phpbb|bbpress|website|site|сайт|магазин|платформа|ресурс)$/.test(clean)) return '';
             const mapped = SEMANTIC_TAG_TRANSLATIONS[clean];
             if (mapped) return normalizeTagForSave('#' + mapped);
             if (/^[a-z]+$/.test(clean)) return '';
@@ -6604,20 +6623,28 @@
             const text = [item?.title, item?.description, item?.metaDescription, _semanticUrlText(item?.url)].join(' ').toLowerCase();
             return (Array.isArray(tags) ? tags : []).filter(tag => {
                 const clean = String(tag || '').replace(/^#+/, '').toLowerCase();
-                if (/^(?:веб|web|сайт|посилання)$/.test(clean)) return false;
-                // Назви платформ не є тематичними тегами. Для них існує окремий поріг домену (4 посилання).
-                if (/^(?:telegram|телеграм|reddit|linkedin|facebook|instagram|tiktok|discord|youtube|веб|web|сайт|посилання|інтернет|ресурс|платформа|канали|медіа|соцмережі)$/.test(clean)) return false;
+                if (/^(?:веб|web|сайт|посилання|інтернет|ресурс|платформа)$/.test(clean)) return false;
+                // Назва платформи, тип майданчика та CMS/рушій ніколи не є тематикою сторінки.
+                if (/^(?:telegram|телеграм|reddit|linkedin|facebook|instagram|tiktok|discord|youtube|канали|медіа|соцмережі|forum|forums|форум|форуми|форумний|форумні|phpbb|bbpress)$/.test(clean)) return false;
                 return true;
             });
         }
         function _tagHasSourceEvidence(tag, item) {
             const clean = String(tag || '').replace(/^#+/, '').toLowerCase().replace(/_/g, ' ').trim();
-            if (!clean || /^(?:web|веб|сайт|посилання|інтернет|ресурс|платформа|соцмережі|медіа|канали)$/.test(clean)) return false;
+            if (!clean || /^(?:web|веб|сайт|посилання|інтернет|ресурс|платформа|соцмережі|медіа|канали|forum|forums|форум|форуми|форумний|форумні|phpbb|bbpress)$/.test(clean)) return false;
             const source = _semanticSourceText(item).toLocaleLowerCase('uk').replace(/[_-]+/g, ' ');
             if (source.includes(clean)) return true;
             const words = _semanticTokens(source);
             const mapped = new Set(words.map(w => SEMANTIC_TAG_TRANSLATIONS[w]).filter(Boolean).map(x => String(x).toLowerCase().replace(/_/g, ' ')));
-            return mapped.has(clean);
+            if (mapped.has(clean)) return true;
+            // Підтримка відмінків і словоформ: «камеры» підтверджує тег «камера»,
+            // але всі слова багатослівного тегу мають бути присутні в джерелі.
+            const tagWords = _semanticTokens(clean);
+            if (!tagWords.length) return false;
+            return tagWords.every(tw => words.some(sw =>
+                sw === tw || (Math.min(sw.length, tw.length) >= 4 &&
+                (sw.startsWith(tw.slice(0, 4)) || tw.startsWith(sw.slice(0, 4))))
+            ));
         }
         function buildSemanticTagsForItem(item, sourceItems = ITEMS, extraTags = []) {
             const limit = Number(tagSettings.autoTagCount);
