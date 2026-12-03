@@ -1134,27 +1134,33 @@
             transform: translateY(-50%) scale(1);
         }
 
-        /* Плаваюча панель дій для #тегу (аналог Pin-бару на головній, без затемнення) */
+        /* Надійне меню дій тегу: поверх усіх sheet/modal, зручно для touch */
         #tag-action-dock {
             position: fixed;
-            top: calc(max(env(safe-area-inset-top, 0px), 10px) + 0.45rem);
+            top: auto;
+            bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 0.5rem);
             left: 50%;
-            z-index: 88;
+            z-index: 10000;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 0.4rem;
-            transform: translate3d(-50%, -140%, 0) scale(0.94);
+            max-width: calc(100vw - 12px);
+            transform: translate3d(-50%, 140%, 0) scale(0.96);
             opacity: 0;
             pointer-events: none;
-            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+            visibility: hidden;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, visibility 0s linear 0.2s;
             will-change: transform, opacity;
         }
         #tag-action-dock.active {
             transform: translate3d(-50%, 0, 0) scale(1);
             opacity: 1;
+            visibility: visible;
             pointer-events: auto;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
         }
+        #tag-action-dock button { touch-action: manipulation; }
         .tag-dock-pill {
             display: inline-flex;
             align-items: stretch;
@@ -4101,6 +4107,10 @@
         }
 
         function showTagActionDock(tagLabel, triggerEl) {
+            if (!tagLabel) return;
+            const dockNode = document.getElementById('tag-action-dock');
+            // Виносимо меню безпосередньо в body, щоб його не перекривав stacking context sheet.
+            if (dockNode && dockNode.parentElement !== document.body) document.body.appendChild(dockNode);
             _activeDockTag = tagLabel;
             document.querySelectorAll('.is-hold-selected').forEach(el => el.classList.remove('is-hold-selected'));
             if (triggerEl) triggerEl.classList.add('is-hold-selected');
@@ -5048,7 +5058,7 @@
             document.addEventListener('click', e => {
                 if (!_activeDockTag) return;
                 if (Date.now() < _suppressTagClickUntil) return;
-                if (e.target.closest('#tag-action-dock')) return;
+                if (e.target.closest('#tag-action-dock, .tag-row-menu-btn')) return;
                 hideTagActionDock();
             });
 
@@ -8570,6 +8580,17 @@
             document.getElementById('url-input')?.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') { e.preventDefault(); handleOmniboxAction(); }
             });
+
+            // Надійно обробляємо тап по меню тегу на capture-фазі.
+            // Це захищає кнопку від сторонніх обробників рядка та негайного закриття меню.
+            document.addEventListener('click', (e) => {
+                const menuButton = e.target && e.target.closest ? e.target.closest('.tag-row-menu-btn[data-action="tag-row-menu"]') : null;
+                if (!menuButton || menuButton.disabled) return;
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                const tagLabel = menuButton.dataset.tag;
+                if (tagLabel) showTagActionDock(tagLabel, menuButton.closest('.tag-row-wrap') || menuButton);
+            }, true);
 
             // Єдиний делегований обробник кліків
             document.addEventListener('click', (e) => {
