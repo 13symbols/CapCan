@@ -1020,6 +1020,25 @@
             font-size: 0.7rem;
         }
         .tag-acc-btn.is-open .tag-acc-chev { transform: rotate(180deg); }
+        .tag-row-menu-btn {
+            position: relative;
+            z-index: 2;
+            width: 42px;
+            flex: 0 0 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-left: 1px solid var(--border-main);
+            color: var(--text-muted);
+            background: transparent;
+            transition: color .15s ease, background-color .15s ease;
+        }
+        .tag-row-menu-btn:active,
+        .tag-row-menu-btn:focus-visible {
+            color: rgb(var(--accent-rgb));
+            background: rgb(var(--accent-rgb) / .10);
+            outline: none;
+        }
 
         .tag-acc-body {
             border-top: 1px solid var(--border-main);
@@ -1667,7 +1686,7 @@
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="w-7 h-7 rounded-lg bg-accent text-onaccent font-mono-code font-black text-sm flex items-center justify-center shrink-0">#</span>
-                        <span class="font-black text-base uppercase tracking-tight truncate" id="tags-sheet-title">Усі хештеги</span>
+                        <span class="font-black text-base uppercase tracking-tight truncate" id="tags-sheet-title">Керування тегами</span>
                         <span id="tags-sheet-total" class="px-2 py-0.5 rounded-md bg-accent/15 text-accent text-xs font-mono-code font-black shrink-0">0</span>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
@@ -4212,12 +4231,27 @@
         function executeTagMerge(sourceLabel, targetLabel) {
             if (!sourceLabel || !targetLabel) return;
             if (String(sourceLabel).toLocaleLowerCase('uk') === String(targetLabel).toLocaleLowerCase('uk')) { cancelTagMerge(); return; }
-            const moved = mergeTagLabelsInto([sourceLabel], targetLabel);
-            _tagMergeSource = null;
-            const bar = document.getElementById('tags-merge-bar');
-            if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
-            saveStateToStorage(); renderApp(); renderTagsCloud();
-            showToast(`Об’єднано у ${formatTagDisplay(normalizeTagForMergeTarget(targetLabel))}: ${moved} карток ✓`);
+            const snapshot = {
+                tags: ITEMS.map(item => ({ id: item.id, tags: Array.isArray(item.tags) ? item.tags.slice() : [] })),
+                pinnedTags: Array.isArray(pinnedTags) ? pinnedTags.slice() : [],
+                selectedTag
+            };
+            pendingDeleteAction = () => {
+                const moved = mergeTagLabelsInto([sourceLabel], targetLabel);
+                _lastTagMergeUndo = snapshot;
+                _tagMergeSource = null;
+                const bar = document.getElementById('tags-merge-bar');
+                if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
+                saveStateToStorage(); renderApp(); renderTagsCloud();
+                showToast(`Об’єднано у ${formatTagDisplay(normalizeTagForMergeTarget(targetLabel))}: ${moved} карток`, 7000);
+                const undoBtn = document.getElementById('toast-undo-tag-merge');
+                if (undoBtn) undoBtn.classList.remove('hidden');
+            };
+            showConfirmModal(
+                'Підтвердити об’єднання?',
+                `${formatTagDisplay(sourceLabel)} буде об’єднано в ${formatTagDisplay(normalizeTagForMergeTarget(targetLabel))}. Зміни можна буде скасувати.`,
+                { okLabel: 'Об’єднати' }
+            );
         }
 
         function executeDuplicateTagGroup(groupIndex, requestedTarget) {
@@ -4831,16 +4865,19 @@
                 }).join('') + (tObj.items.length > spoilerLim ? `<button type="button" data-action="select-tag" data-tag="${esc(tObj.label)}" class="key-press text-xs font-bold text-accent py-1 text-center">Показати всі ${tObj.items.length} посилань →</button>` : '') + `</div>`;
             }
 
-            return `<div class="tag-row-wrap ${isAct ? 'is-active' : ''} ${isExpanded ? 'is-expanded' : ''} ${isMergeSrc ? 'opacity-45' : ''}" data-hold-tag="${esc(tObj.label)}">
+            return `<div class="tag-row-wrap ${isAct ? 'is-active' : ''} ${isExpanded ? 'is-expanded' : ''} ${isMergeSrc ? 'opacity-45' : ''}">
                 <div class="tag-row-head">
                     ${tagSettings.showPopBar ? `<div class="tag-pop-bar" style="width:${pct}%"></div>` : ''}
                     <button type="button" data-action="tag-row-tap" data-tag="${esc(tObj.label)}" class="tag-row-main">
                         ${isPinned ? `<span class="text-accent shrink-0" style="font-size:11px">★</span>` : ''}
                         <span class="tag-row-name">${esc(displayLabel)}</span>
                     </button>
-                    <button type="button" data-action="toggle-tag-acc" data-tag-key="${esc(tObj.key)}" data-stop="1" title="Показати посилання" class="tag-acc-btn ${isExpanded ? 'is-open' : ''}">
+                    <button type="button" data-action="toggle-tag-acc" data-tag-key="${esc(tObj.key)}" data-stop="1" title="Показати пов’язані посилання" aria-label="Показати ${tObj.count} посилань" class="tag-acc-btn ${isExpanded ? 'is-open' : ''}">
                         <span>${tObj.count}</span>
                         <span class="tag-acc-chev">▾</span>
+                    </button>
+                    <button type="button" data-action="tag-row-menu" data-tag="${esc(tObj.label)}" data-stop="1" title="Дії з тегом" aria-label="Дії з тегом ${esc(displayLabel)}" class="tag-row-menu-btn">
+                        <svg class="w-4 h-4 mono-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
                     </button>
                 </div>
                 ${accBodyHtml}
@@ -4878,49 +4915,14 @@
                 }
             }
 
-            // 1. Pin-бар #тегів
+            // У менеджері тегів залишаємо один повний список.
+            // Закріплені та популярні рейки прибрані звідси, щоб не дублювати ті самі теги.
             const pinWrap = document.getElementById('tags-pin-bar-wrap');
-            if (pinWrap) {
-                const countByKey = new Map(allUnfiltered.map(o => [o.key, o]));
-                const validPinned = pinnedTags.map(pt => countByKey.get(pt.toLowerCase())).filter(Boolean);
-                if (tagSettings.showPinBar && validPinned.length > 0 && !q && !_tagsSpecialFilter) {
-                    pinWrap.classList.remove('hidden'); pinWrap.classList.add('flex');
-                    pinWrap.innerHTML = validPinned.map(tObj => {
-                        const isAct = selectedTag && selectedTag.toLowerCase() === tObj.key;
-                        return `<button type="button" data-action="tag-row-tap" data-tag="${esc(tObj.label)}" data-hold-tag="${esc(tObj.label)}" class="key-press tags-pin-chip ${isAct ? 'is-active' : ''}"><span>${esc(formatTagDisplay(tObj.label))}</span><span class="text-[10px] font-mono-code opacity-75">${tObj.count}</span></button>`;
-                    }).join('');
-                } else {
-                    pinWrap.classList.add('hidden'); pinWrap.classList.remove('flex'); pinWrap.innerHTML = '';
-                }
-            }
-
-            // 2. Верхній блок «Популярні» (незалежні горизонтальні рейки)
+            if (pinWrap) { pinWrap.classList.add('hidden'); pinWrap.classList.remove('flex'); pinWrap.innerHTML = ''; }
             const railsSec = document.getElementById('tags-rails-section');
             const railsStack = document.getElementById('tags-rails-stack');
-            const railsCnt = document.getElementById('tags-rails-count');
-            if (railsSec && railsStack) {
-                const minC = Number(tagSettings.railsMinCount) || 2;
-                const frequent = allUnfiltered.filter(o => o.count >= minC).slice(0, 24);
-                if (tagSettings.showRails && frequent.length > 0 && !q && !_tagsSpecialFilter) {
-                    railsSec.classList.remove('hidden');
-                    const requestedRows = [1, 2, 3].includes(Number(tagSettings.railsRows)) ? Number(tagSettings.railsRows) : 2;
-                    const rowCount = Math.min(requestedRows, frequent.length);
-                    const buckets = Array.from({ length: rowCount }, () => []);
-                    frequent.forEach((tObj, i) => buckets[i % rowCount].push(tObj));
-                    if (railsCnt) railsCnt.textContent = `${frequent.length} шт.`;
-                    railsStack.innerHTML = buckets.map(rowItems =>
-                        `<div class="tags-rail-row no-scrollbar">` +
-                        rowItems.map(tObj => {
-                            const isAct = selectedTag && selectedTag.toLowerCase() === tObj.key;
-                            return `<button type="button" data-action="tag-row-tap" data-tag="${esc(tObj.label)}" data-hold-tag="${esc(tObj.label)}" class="key-press tags-rail-chip ${isAct ? 'is-active' : ''}"><span>${esc(formatTagDisplay(tObj.label))}</span><span class="text-xs font-mono-code opacity-70">${tObj.count}</span></button>`;
-                        }).join('') +
-                        `</div>`
-                    ).join('');
-                } else {
-                    railsSec.classList.add('hidden');
-                    railsStack.innerHTML = '';
-                }
-            }
+            if (railsSec) railsSec.classList.add('hidden');
+            if (railsStack) railsStack.innerHTML = '';
 
             // 3. Основний нижній каталог
             let list = getTagMapSorted(tagsSortMode, q, true);
@@ -4933,13 +4935,8 @@
                 list = [];
             }
 
-            let hiddenSingletonsCount = 0;
-            if (tagSettings.hideSingletons && !_showHiddenSingletonsTemp && !q && !_tagsSpecialFilter) {
-                const filteredList = list.filter(o => o.count > 1);
-                hiddenSingletonsCount = list.length - filteredList.length;
-                list = filteredList;
-            }
-
+            // У менеджері тегів показуємо ВСІ теги, включно з одиничними.
+            // Налаштування hideSingletons не повинно приховувати об’єкти керування.
             const maxCount = allUnfiltered.length > 0 ? allUnfiltered[0].count : 1;
             const container = document.getElementById('tags-cloud-container');
             const bodyWrap = document.getElementById('tags-sheet-body-wrap');
@@ -4948,13 +4945,11 @@
             if (!container) return;
 
             const sizeCls = `tag-size-${tagSettings.size || 'md'}`;
-            const isTile = tagSettings.layout === 'tile';
+            const isTile = false; // Менеджер завжди показує єдиний компактний список.
             const isAlphaSort = (tagsSortMode === 'az' || tagsSortMode === 'za') && !_tagsSpecialFilter;
 
             let html = '';
-            if (!q && !_tagsSpecialFilter && !_tagMergeSource) {
-                html += `<button type="button" data-action="select-tag" data-tag="" class="key-press w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-between transition mb-2 ${selectedTag === null ? 'bg-accent text-onaccent' : 'theme-input'}"><span>${t('allFolders')}</span><span class="font-mono-code opacity-80">${ITEMS.length}</span></button>`;
-            }
+            // Менеджер показує лише теги. Перехід до всіх посилань лишається в головній навігації.
 
             const lettersPresent = [];
             if (_tagsSpecialFilter === 'duplicates') {
@@ -4983,10 +4978,6 @@
                 });
             } else {
                 html += `<div class="${sizeCls} ${isTile ? 'tags-tile-grid' : 'space-y-1.5'}">` + list.map(o => _renderTagRowHtml(o, maxCount)).join('') + `</div>`;
-            }
-
-            if (hiddenSingletonsCount > 0) {
-                html += `<button type="button" data-action="show-hidden-singletons" class="key-press w-full mt-3 py-2.5 rounded-xl theme-input text-xs font-bold theme-muted hover:text-accent transition">Показати рідкісні теги з 1 посиланням (+${hiddenSingletonsCount})</button>`;
             }
 
             container.innerHTML = html;
@@ -8660,6 +8651,11 @@
                     case 'toggle-tag-acc': {
                         const k = actionEl.dataset.tagKey;
                         if (k) { if (_expandedTagKeys.has(k)) _expandedTagKeys.delete(k); else _expandedTagKeys.add(k); renderTagsCloud(); }
+                        break;
+                    }
+                    case 'tag-row-menu': {
+                        const tag = actionEl.dataset.tag;
+                        if (tag) showTagActionDock(tag, actionEl.closest('.tag-row-wrap') || actionEl);
                         break;
                     }
                     case 'tag-row-tap': {
