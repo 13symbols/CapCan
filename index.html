@@ -1020,25 +1020,6 @@
             font-size: 0.7rem;
         }
         .tag-acc-btn.is-open .tag-acc-chev { transform: rotate(180deg); }
-        .tag-row-menu-btn {
-            position: relative;
-            z-index: 2;
-            width: 42px;
-            flex: 0 0 42px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border-left: 1px solid var(--border-main);
-            color: var(--text-muted);
-            background: transparent;
-            transition: color .15s ease, background-color .15s ease;
-        }
-        .tag-row-menu-btn:active,
-        .tag-row-menu-btn:focus-visible {
-            color: rgb(var(--accent-rgb));
-            background: rgb(var(--accent-rgb) / .10);
-            outline: none;
-        }
 
         .tag-acc-body {
             border-top: 1px solid var(--border-main);
@@ -1134,33 +1115,27 @@
             transform: translateY(-50%) scale(1);
         }
 
-        /* Надійне меню дій тегу: поверх усіх sheet/modal, зручно для touch */
+        /* Плаваюча панель дій для #тегу (аналог Pin-бару на головній, без затемнення) */
         #tag-action-dock {
             position: fixed;
-            top: auto;
-            bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 0.5rem);
+            top: calc(max(env(safe-area-inset-top, 0px), 10px) + 0.45rem);
             left: 50%;
-            z-index: 10000;
+            z-index: 88;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 0.4rem;
-            max-width: calc(100vw - 12px);
-            transform: translate3d(-50%, 140%, 0) scale(0.96);
+            transform: translate3d(-50%, -140%, 0) scale(0.94);
             opacity: 0;
             pointer-events: none;
-            visibility: hidden;
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, visibility 0s linear 0.2s;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
             will-change: transform, opacity;
         }
         #tag-action-dock.active {
             transform: translate3d(-50%, 0, 0) scale(1);
             opacity: 1;
-            visibility: visible;
             pointer-events: auto;
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
         }
-        #tag-action-dock button { touch-action: manipulation; }
         .tag-dock-pill {
             display: inline-flex;
             align-items: stretch;
@@ -1273,6 +1248,343 @@
             color: rgb(var(--accent-rgb));
             margin-top: 0.05rem;
         }
+
+
+        /* === CAPCAN: ЄДИНА СИСТЕМА ПЛАВАЮЧИХ МЕНЮ === */
+        :root {
+            --cc-menu-radius: 9999px;
+            --cc-menu-border: rgb(var(--accent-rgb) / 0.48);
+            --cc-menu-shadow: 0 14px 34px -8px rgba(20, 20, 20, 0.22), 0 3px 10px rgba(20, 20, 20, 0.06);
+            --cc-menu-surface: color-mix(in srgb, var(--bg-header) 94%, white 6%);
+            --cc-menu-control: var(--bg-input);
+            --cc-menu-control-radius: 9999px;
+        }
+
+        /* Єдина зовнішня «таблетка»: drag, tag actions та bulk actions */
+        #pin-action-dock .pin-dock-pill,
+        #tag-action-dock .tag-dock-pill,
+        #bulk-action-bar {
+            box-sizing: border-box;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.48rem;
+            border: 1px solid var(--cc-menu-border) !important;
+            border-radius: var(--cc-menu-radius) !important;
+            background: var(--cc-menu-surface) !important;
+            -webkit-backdrop-filter: blur(18px) saturate(1.25);
+            backdrop-filter: blur(18px) saturate(1.25);
+            box-shadow: var(--cc-menu-shadow) !important;
+        }
+
+        /* Уніфікована геометрія кнопок */
+        #pin-action-dock .pin-drop-zone,
+        #tag-action-dock .tag-dock-btn,
+        #bulk-action-bar > button,
+        #bulk-action-bar .flex > button {
+            box-sizing: border-box;
+            border: 1px solid transparent;
+            border-radius: var(--cc-menu-control-radius);
+            background-color: var(--cc-menu-control);
+            color: var(--text-main);
+            transition: transform 0.14s ease, background-color 0.14s ease,
+                        color 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+        }
+
+        #pin-action-dock .pin-drop-zone {
+            width: 2.85rem;
+            height: 2.85rem;
+            min-width: 2.85rem;
+            padding: 0;
+        }
+
+        #tag-action-dock .tag-dock-btn {
+            min-width: 4.35rem;
+            min-height: 4.35rem;
+            padding: 0.58rem 0.62rem;
+            border-radius: 1.35rem;
+            gap: 0.32rem;
+        }
+        #tag-action-dock .tag-dock-btn svg {
+            width: 1.3rem;
+            height: 1.3rem;
+        }
+        #tag-action-dock .tag-dock-btn-txt {
+            font-size: 0.68rem;
+            line-height: 1.12;
+            font-weight: 800;
+        }
+
+        #bulk-action-bar {
+            gap: 0.45rem;
+            padding: 0.48rem;
+        }
+        #bulk-action-bar > button,
+        #bulk-action-bar .flex > button {
+            width: 2.85rem;
+            height: 2.85rem;
+            min-width: 2.85rem;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #bulk-action-bar > .flex {
+            min-height: 2.85rem;
+            padding: 0 0.28rem;
+            border-radius: var(--cc-menu-radius);
+            background: rgb(var(--accent-rgb) / 0.10);
+        }
+        #bulk-action-bar #selected-count-label {
+            min-width: 1.35rem;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Одна логіка акцентів для всіх типів меню */
+        #pin-action-dock [data-pin-drop="edit"],
+        #pin-action-dock [data-pin-drop="qr"],
+        #tag-action-dock .tag-dock-btn.is-accent,
+        #bulk-action-bar .flex > button {
+            background-color: rgb(var(--accent-rgb) / 0.13);
+            color: rgb(var(--accent-rgb));
+        }
+        #pin-action-dock [data-pin-drop="unpin"],
+        #tag-action-dock .tag-dock-btn.is-danger,
+        #bulk-action-bar #btn-delete-selected {
+            background-color: rgba(244, 63, 94, 0.13);
+            color: #e04468;
+        }
+        #tag-action-dock .tag-dock-btn.is-solid {
+            background-color: rgb(var(--accent-rgb));
+            color: var(--on-accent);
+        }
+
+        #pin-action-dock .pin-drop-zone:active,
+        #tag-action-dock .tag-dock-btn:active,
+        #bulk-action-bar button:active {
+            transform: scale(0.94);
+        }
+        #pin-action-dock .pin-drop-zone.pin-drop-hover {
+            background-color: rgb(var(--accent-rgb));
+            color: var(--on-accent);
+            border-color: rgb(var(--accent-rgb) / 0.35);
+        }
+
+        /* Підказки також мають спільну форму */
+        #pin-dock-label,
+        #tag-dock-label {
+            padding: 0.34rem 0.82rem;
+            border-radius: var(--cc-menu-radius);
+            background: var(--cc-menu-surface);
+            border: 1px solid var(--cc-menu-border);
+            box-shadow: 0 5px 16px rgba(20, 20, 20, 0.12);
+            font-size: 0.72rem;
+            font-weight: 800;
+            line-height: 1.2;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 420px) {
+            #pin-action-dock .pin-dock-pill,
+            #tag-action-dock .tag-dock-pill,
+            #bulk-action-bar {
+                gap: 0.32rem;
+                padding: 0.38rem;
+                max-width: calc(100vw - 1.25rem);
+            }
+            #tag-action-dock .tag-dock-btn {
+                min-width: 3.8rem;
+                min-height: 3.95rem;
+                padding: 0.45rem 0.42rem;
+            }
+            #tag-action-dock .tag-dock-btn-txt {
+                font-size: 0.61rem;
+            }
+            #pin-action-dock .pin-drop-zone,
+            #bulk-action-bar > button,
+            #bulk-action-bar .flex > button {
+                width: 2.55rem;
+                height: 2.55rem;
+                min-width: 2.55rem;
+            }
+        }
+
+
+
+/* ==========================================================
+   CAPCAN DESIGN SYSTEM 2.0
+   Єдина візуальна система ВСІХ плаваючих панелей та діалогів.
+   Логіку, розмітку та JS-обробники не змінює.
+   ========================================================== */
+:root {
+    --cc-float-radius: 9999px;
+    --cc-panel-radius: 28px;
+    --cc-dialog-radius: 24px;
+    --cc-float-border: rgb(var(--accent-rgb) / .48);
+    --cc-float-bg: color-mix(in srgb, var(--bg-header) 94%, white 6%);
+    --cc-float-shadow: 0 16px 42px -12px rgba(20, 20, 20, .24),
+                       0 4px 12px rgba(20, 20, 20, .07);
+    --cc-panel-shadow: 0 24px 70px -20px rgba(0, 0, 0, .34),
+                       0 6px 18px rgba(0, 0, 0, .10);
+    --cc-control-radius: 16px;
+}
+
+/* 1. Усі нижні шторки: теги, категорії, налаштування, редагування,
+      імпорт/експорт, календар, QR, про додаток, AI та інші. */
+.sheet-backdrop {
+    background: rgba(15, 18, 24, .48) !important;
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
+.sheet-panel {
+    box-sizing: border-box;
+    background: var(--bg-body) !important;
+    color: var(--text-main);
+    border: 1px solid var(--cc-float-border) !important;
+    border-bottom: 0 !important;
+    border-radius: var(--cc-panel-radius) var(--cc-panel-radius) 0 0 !important;
+    box-shadow: var(--cc-panel-shadow) !important;
+    overflow-x: hidden;
+}
+.sheet-backdrop.open .sheet-panel {
+    transform: translateY(0);
+}
+@media (min-width: 640px) {
+    .sheet-backdrop {
+        padding: 1.25rem !important;
+    }
+    .sheet-panel {
+        border-radius: var(--cc-panel-radius) !important;
+        border-bottom: 1px solid var(--cc-float-border) !important;
+    }
+}
+
+/* Однакова ручка перетягування в усіх шторках. */
+.sheet-panel > [id$="drag-handle"],
+.sheet-panel > [id$="drag-handle"]:first-child {
+    width: 48px !important;
+    height: 5px !important;
+    min-height: 5px !important;
+    margin: 2px auto 12px !important;
+    border: 0 !important;
+    border-radius: var(--cc-float-radius) !important;
+    background: rgba(120, 120, 120, .34) !important;
+    opacity: 1;
+}
+@media (min-width: 640px) {
+    .sheet-panel > [id$="drag-handle"] { display: none !important; }
+}
+
+/* Узгоджений верхній рядок шторок: однакова висота/відступи,
+   без примусового переформатування внутрішнього вмісту. */
+.sheet-panel > .flex.items-center.justify-between:first-of-type,
+.sheet-panel > .flex.items-center.justify-between.gap-3:first-of-type {
+    min-height: 42px;
+}
+
+/* 2. Центральні діалоги підтвердження та інші не-sheet модалки. */
+#confirm-modal > div,
+#qr-modal #qr-panel {
+    border: 1px solid var(--cc-float-border) !important;
+    border-radius: var(--cc-dialog-radius) !important;
+    box-shadow: var(--cc-panel-shadow) !important;
+}
+#confirm-modal > div {
+    background: var(--bg-body) !important;
+}
+#confirm-modal {
+    background: rgba(15, 18, 24, .50) !important;
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+}
+
+/* 3. Плаваючі панелі дій: закріплення, теги, групові дії.
+      Єдина капсула, спільні контури, тінь та базові кнопки. */
+#pin-action-dock .pin-dock-pill,
+#tag-action-dock .tag-dock-pill,
+#bulk-action-bar {
+    border: 1px solid var(--cc-float-border) !important;
+    border-radius: var(--cc-float-radius) !important;
+    background: var(--cc-float-bg) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(1.25);
+    backdrop-filter: blur(20px) saturate(1.25);
+    box-shadow: var(--cc-float-shadow) !important;
+}
+#pin-action-dock .pin-drop-zone,
+#tag-action-dock .tag-dock-btn,
+#bulk-action-bar button {
+    border-radius: var(--cc-float-radius) !important;
+    transition: transform .14s ease, background-color .14s ease,
+                color .14s ease, box-shadow .14s ease;
+}
+#pin-action-dock .pin-drop-zone:active,
+#tag-action-dock .tag-dock-btn:active,
+#bulk-action-bar button:active {
+    transform: scale(.94);
+}
+
+/* 4. Єдині спливаючі підказки/мітки біля плаваючих меню. */
+#pin-dock-label,
+#tag-dock-label {
+    border: 1px solid var(--cc-float-border) !important;
+    border-radius: var(--cc-float-radius) !important;
+    background: var(--cc-float-bg) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .13) !important;
+}
+
+/* 5. Тости та короткі системні повідомлення. */
+#action-toast {
+    border: 1px solid var(--cc-float-border);
+    border-radius: var(--cc-float-radius);
+    box-shadow: var(--cc-float-shadow);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+}
+
+/* 6. Спільні стани фокусу/натискання для контролів усередині панелей.
+      Не змінюємо типографіку, розміри полів чи їхню поведінку. */
+.sheet-panel button,
+#confirm-modal button {
+    -webkit-tap-highlight-color: transparent;
+}
+.sheet-panel button:focus-visible,
+#confirm-modal button:focus-visible,
+#pin-action-dock button:focus-visible,
+#tag-action-dock button:focus-visible,
+#bulk-action-bar button:focus-visible {
+    outline: 2px solid rgb(var(--accent-rgb) / .72);
+    outline-offset: 2px;
+}
+
+/* 7. Мобільна геометрія: панелі не виходять за ширину екрана,
+      враховують системну нижню зону Android. */
+@media (max-width: 639px) {
+    .sheet-backdrop {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        padding-bottom: 0 !important;
+    }
+    .sheet-panel {
+        width: 100% !important;
+        max-width: 100vw !important;
+        max-height: min(91dvh, 900px) !important;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
+    }
+    #confirm-modal {
+        padding: 1rem !important;
+    }
+    #confirm-modal > div {
+        width: min(100%, 390px) !important;
+        max-height: 86dvh;
+        overflow-y: auto;
+    }
+    #pin-action-dock .pin-dock-pill,
+    #tag-action-dock .tag-dock-pill,
+    #bulk-action-bar {
+        max-width: calc(100vw - 24px);
+    }
+}
 
 </style>
 </head>
@@ -1692,7 +2004,7 @@
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="w-7 h-7 rounded-lg bg-accent text-onaccent font-mono-code font-black text-sm flex items-center justify-center shrink-0">#</span>
-                        <span class="font-black text-base uppercase tracking-tight truncate" id="tags-sheet-title">Керування тегами</span>
+                        <span class="font-black text-base uppercase tracking-tight truncate" id="tags-sheet-title">Усі хештеги</span>
                         <span id="tags-sheet-total" class="px-2 py-0.5 rounded-md bg-accent/15 text-accent text-xs font-mono-code font-black shrink-0">0</span>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
@@ -2201,8 +2513,8 @@
                     </button>
                     <button type="button" data-action="tags-review-duplicates" class="key-press w-full p-4 border-t flex items-center justify-between gap-3 text-left hover:opacity-90 transition" style="border-color: var(--border-main);">
                         <div class="min-w-0 space-y-0.5">
-                            <div class="text-sm font-extrabold">Дублікати та варіанти тегів</div>
-                            <div class="text-xs theme-muted leading-snug">Знайти можливі варіанти. Кінцевий тег обираєш ти; об’єднання можна скасувати</div>
+                            <div class="text-sm font-extrabold">Пошук схожих дублів</div>
+                            <div class="text-xs theme-muted leading-snug">Знайти пари на злиття (#книга / #книги, #кіно / #кино)</div>
                         </div>
                         <span class="text-accent font-mono-code text-lg font-black shrink-0">›</span>
                     </button>
@@ -2571,7 +2883,6 @@
     <!-- Тост сповіщень -->
     <div id="action-toast" class="fixed bottom-6 inset-x-4 max-w-sm mx-auto bg-[#1A1C20] text-white px-4 py-3 rounded-xl shadow-2xl hidden items-center justify-between text-sm font-medium touch-pan-x gap-3 border border-white/5" style="will-change: transform, opacity; z-index: 99999;">
         <span id="toast-message" class="flex-1 text-center text-[#E5E7EB]">Скопійовано</span>
-        <button id="toast-undo-tag-merge" data-action="undo-tag-merge" class="hidden text-amber-300 font-black shrink-0 uppercase text-[11px] tracking-wider px-2 py-1.5 rounded-md hover:bg-white/10 transition active:scale-95">Скасувати</button>
         <button data-action="hide-toast" class="text-accent font-black shrink-0 uppercase text-[11px] tracking-wider px-2.5 py-1.5 rounded-md hover:bg-white/10 transition active:scale-95">OK</button>
     </div>
 
@@ -3945,7 +4256,6 @@
 
         let toastTimeout = null;
         function showToast(msg, duration = 3000) {
-            const undoBtn = document.getElementById('toast-undo-tag-merge'); if (undoBtn) undoBtn.classList.add('hidden');
             const toast = document.getElementById('action-toast'); document.getElementById('toast-message').textContent = msg;
             toast.classList.remove('hidden'); toast.classList.add('flex'); toast.style.transform = 'translateX(0)'; toast.style.opacity = '1';
             if (toastTimeout) clearTimeout(toastTimeout);
@@ -4027,73 +4337,10 @@
             return tagSettings.showHash ? ('#' + noHash) : noHash;
         }
 
-        // Канонічні форми найпоширеніших українських і російсько-українських варіантів.
-        // Словник навмисно точний: не застосовуємо небезпечне обрізання закінчень до будь-якого слова.
-        const TAG_CANONICAL_ALIASES = Object.freeze({
-            'україна':'україна','україни':'україна','україні':'україна','україною':'україна','україну':'україна',
-            'украина':'україна','украины':'україна','украине':'україна','украиной':'україна','украину':'україна',
-            'пристрій':'пристрій','пристрої':'пристрій','пристроїв':'пристрій','пристрою':'пристрій','пристроєм':'пристрій',
-            'устройство':'пристрій','устройства':'пристрій','устройств':'пристрій','устройству':'пристрій','устройством':'пристрій',
-            'ущільнювач':'ущільнювач','ущільнювачі':'ущільнювач','ущільнювачів':'ущільнювач','ущільнювача':'ущільнювач','ущільнювачем':'ущільнювач',
-            'уплотнитель':'ущільнювач','уплотнители':'ущільнювач','уплотнителей':'ущільнювач','уплотнителя':'ущільнювач',
-            'камера':'камера','камери':'камера','камеру':'камера','камерою':'камера','камере':'камера','камерой':'камера',
-            'форум':'форум','форуми':'форум','форумів':'форум','форума':'форум','форумы':'форум','форумов':'форум',
-            'книга':'книга','книги':'книга','книг':'книга','книзі':'книга','книгою':'книга','книгу':'книга',
-            'технологія':'технологія','технології':'технологія','технологій':'технологія','технологию':'технологія','технологии':'технологія',
-            'гаджет':'гаджет','гаджети':'гаджет','гаджетів':'гаджет','гаджета':'гаджет','гаджеты':'гаджет',
-            'вакансія':'вакансія','вакансії':'вакансія','вакансій':'вакансія','вакансия':'вакансія','вакансии':'вакансія',
-            'робота':'робота','роботу':'робота','роботою':'робота','работа':'робота','работы':'робота','работу':'робота',
-            'покупка':'покупка','покупки':'покупка','покупок':'покупка','покупку':'покупка',
-            'оголошення':'оголошення','объявление':'оголошення','объявления':'оголошення',
-            'посилання':'посилання','посиланням':'посилання','ссылка':'посилання','ссылки':'посилання','ссылку':'посилання',
-            'новина':'новина','новини':'новина','новин':'новина','новину':'новина','новости':'новина',
-            'гра':'гра','ігри':'гра','гри':'гра','гру':'гра','игры':'гра',
-            'серіал':'серіал','серіали':'серіал','серіалів':'серіал','сериалы':'серіал',
-            'інструмент':'інструмент','інструменти':'інструмент','інструментів':'інструмент','инструменты':'інструмент',
-            'огляд':'огляд','огляди':'огляд','оглядів':'огляд','обзор':'огляд','обзоры':'огляд',
-            'відгук':'відгук','відгуки':'відгук','відгуків':'відгук','отзывы':'відгук',
-            'товар':'товар','товари':'товар','товарів':'товар','товары':'товар',
-            'комп’ютер':'комп’ютер','комп’ютери':'комп’ютер','компьютеры':'комп’ютер',
-            'смартфон':'смартфон','смартфони':'смартфон','смартфонів':'смартфон','смартфоны':'смартфон',
-            'ноутбук':'ноутбук','ноутбуки':'ноутбук','ноутбуків':'ноутбук','ноутбуки':'ноутбук',
-            'планшет':'планшет','планшети':'планшет','планшетів':'планшет','планшеты':'планшет',
-            'програма':'програма','програми':'програма','програм':'програма','программы':'програма',
-            'стаття':'стаття','статті':'стаття','статей':'стаття','статьи':'стаття',
-            'порада':'порада','поради':'порада','порад':'порада','советы':'порада',
-            'прошивка':'прошивка','прошивки':'прошивка','прошивок':'прошивка',
-            'документ':'документ','документи':'документ','документів':'документ',
-            'публікація':'публікація','публікації':'публікація','публикации':'публікація',
-            'спільнота':'спільнота','спільноти':'спільнота','сообщество':'спільнота','сообщества':'спільнота',
-            'соцмережа':'соцмережа','соцмережі':'соцмережа','соцсети':'соцмережа',
-            'канал':'канал','канали':'канал','каналов':'канал','фільм':'фільм','фільми':'фільм','фильмы':'фільм','розробка':'розробка','розробки':'розробка','розробник':'розробник','магазин':'магазин','покупка':'покупка','покупки':'покупка','бізнес':'бізнес','спорт':'спорт','навчання':'навчання','музика':'музика','дизайн':'дизайн','політика':'політика','регіон':'регіон','допомога':'допомога','оновлення':'оновлення','прошивка':'прошивка','оголошення':'оголошення','застосунок':'застосунок','додаток':'додаток','зображення':'зображення','порівняння':'порівняння','приклад':'приклад','спільнота':'спільнота','фінансування':'фінансування'
-        });
-
-        const TAG_RUSSIAN_ALIASES = new Set([
-            'украина','украине','украины','украиной','украину','устройство','устройства','устройств','устройству','устройством',
-            'уплотнитель','уплотнители','уплотнителей','уплотнителя','камере','камерой','форумы','форумов','форума',
-            'книг','книгу','работа','работы','работу','вакансии','технологии','гаджеты','обсуждение','обсуждения',
-            'обзор','обзоры','инструкция','инструкции','новости','покупки','продажа','продажи','смартфоны','компьютеры',
-            'игры','фильмы','сериалы','ссылки','ссылку','ссылка'
-        ]);
-
-        function canonicalTagWord(rawWord) {
-            const word = String(rawWord || '').trim().replace(/^#+/, '').toLocaleLowerCase('uk');
-            if (!word) return '';
-            return TAG_CANONICAL_ALIASES[word] || word;
-        }
-
-        function normalizeTagForSave(rawTag, options = {}) {
-            const clean = String(rawTag || '').trim().replace(/^#+/, '').replace(/\s+/g, '');
+        function normalizeTagForSave(rawTag) {
+            const clean = String(rawTag || '').trim().replace(/^#+/, '');
             if (!clean) return '';
-            const lower = clean.toLocaleLowerCase('uk');
-            const canonical = TAG_CANONICAL_ALIASES[lower];
-            // Ручний іншомовний тег — свідомий вибір користувача, не перекладаємо його.
-            if (options && options.preserveUserLanguage && TAG_RUSSIAN_ALIASES.has(lower)) {
-                return '#' + (tagSettings.tagCase === 'keep' ? clean : lower);
-            }
-            // Автоматичні та українські ручні варіанти приводимо до іменника в називному відмінку однини.
-            const value = canonical || (tagSettings.tagCase === 'keep' ? clean : clean.toLocaleLowerCase('uk'));
-            return '#' + value;
+            return '#' + (tagSettings.tagCase === 'keep' ? clean : clean.toLowerCase());
         }
 
         function hideTagActionDock() {
@@ -4107,10 +4354,6 @@
         }
 
         function showTagActionDock(tagLabel, triggerEl) {
-            if (!tagLabel) return;
-            const dockNode = document.getElementById('tag-action-dock');
-            // Виносимо меню безпосередньо в body, щоб його не перекривав stacking context sheet.
-            if (dockNode && dockNode.parentElement !== document.body) document.body.appendChild(dockNode);
             _activeDockTag = tagLabel;
             document.querySelectorAll('.is-hold-selected').forEach(el => el.classList.remove('is-hold-selected'));
             if (triggerEl) triggerEl.classList.add('is-hold-selected');
@@ -4157,7 +4400,7 @@
             hideTagActionDock();
             const raw = prompt('Нова назва хештегу:', oldLabel.replace(/^#+/, ''));
             if (raw === null) return;
-            const nextTag = normalizeTagForMergeTarget(raw);
+            const nextTag = normalizeTagForSave(raw.replace(/\s+/g, ''));
             if (!nextTag || nextTag === '#') { showToast('Назва порожня'); return; }
             if (nextTag.toLowerCase() === oldLabel.toLowerCase() && nextTag === oldLabel) return;
             const oldLow = oldLabel.toLowerCase();
@@ -4194,7 +4437,7 @@
             _tagMergeSource = sourceLabel;
             const bar = document.getElementById('tags-merge-bar');
             const txt = document.getElementById('tags-merge-text');
-            if (txt) txt.textContent = `Обери основний тег для ${formatTagDisplay(sourceLabel)}`;
+            if (txt) txt.textContent = `Об’єднати ${formatTagDisplay(sourceLabel)} → тапни цільовий тег`;
             if (bar) { bar.classList.remove('hidden'); bar.classList.add('flex'); }
             renderTagsCloud();
         }
@@ -4206,109 +4449,34 @@
             renderTagsCloud();
         }
 
-        function normalizeTagForMergeTarget(rawTag) {
-            const clean = String(rawTag || '').trim().replace(/^#+/, '').replace(/\s+/g, '');
-            if (!clean || clean.length > 48 || !/[\p{L}\p{N}]/u.test(clean)) return '';
-            // Ручний вибір має пріоритет: не підмінюємо його автоматичним канонічним словником.
-            return '#' + (tagSettings.tagCase === 'keep' ? clean : clean.toLocaleLowerCase('uk'));
-        }
-
-        function mergeTagLabelsInto(sourceLabels, targetLabel) {
-            const targets = new Set((Array.isArray(sourceLabels) ? sourceLabels : [sourceLabels]).map(x => String(x || '').trim().toLocaleLowerCase('uk')).filter(Boolean));
-            const target = normalizeTagForMergeTarget(targetLabel);
-            if (!targets.size || !target) return 0;
-            const targetLow = target.toLocaleLowerCase('uk');
-            let touched = 0;
-            ITEMS.forEach(item => {
-                if (!Array.isArray(item.tags)) return;
-                const hasSource = item.tags.some(tg => targets.has(String(tg || '').trim().toLocaleLowerCase('uk')));
-                if (!hasSource) return;
-                const mapped = item.tags.map(tg => targets.has(String(tg || '').trim().toLocaleLowerCase('uk')) ? target : String(tg || '').trim());
-                const seen = new Set();
-                item.tags = mapped.filter(tg => {
-                    const key = String(tg || '').trim().toLocaleLowerCase('uk');
-                    if (!key || seen.has(key)) return false;
-                    seen.add(key); return true;
-                });
-                touched++;
-            });
-            pinnedTags = pinnedTags.map(pt => targets.has(String(pt).trim().toLocaleLowerCase('uk')) ? target : pt);
-            pinnedTags = Array.from(new Map(pinnedTags.map(pt => [String(pt).toLocaleLowerCase('uk'), pt])).values());
-            if (selectedTag && targets.has(String(selectedTag).toLocaleLowerCase('uk'))) selectedTag = target;
-            return touched;
-        }
-
         function executeTagMerge(sourceLabel, targetLabel) {
             if (!sourceLabel || !targetLabel) return;
-            if (String(sourceLabel).toLocaleLowerCase('uk') === String(targetLabel).toLocaleLowerCase('uk')) { cancelTagMerge(); return; }
-            const snapshot = {
-                tags: ITEMS.map(item => ({ id: item.id, tags: Array.isArray(item.tags) ? item.tags.slice() : [] })),
-                pinnedTags: Array.isArray(pinnedTags) ? pinnedTags.slice() : [],
-                selectedTag
-            };
-            pendingDeleteAction = () => {
-                const moved = mergeTagLabelsInto([sourceLabel], targetLabel);
-                _lastTagMergeUndo = snapshot;
-                _tagMergeSource = null;
-                const bar = document.getElementById('tags-merge-bar');
-                if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
-                saveStateToStorage(); renderApp(); renderTagsCloud();
-                showToast(`Об’єднано у ${formatTagDisplay(normalizeTagForMergeTarget(targetLabel))}: ${moved} карток`, 7000);
-                const undoBtn = document.getElementById('toast-undo-tag-merge');
-                if (undoBtn) undoBtn.classList.remove('hidden');
-            };
-            showConfirmModal(
-                'Підтвердити об’єднання?',
-                `${formatTagDisplay(sourceLabel)} буде об’єднано в ${formatTagDisplay(normalizeTagForMergeTarget(targetLabel))}. Зміни можна буде скасувати.`,
-                { okLabel: 'Об’єднати' }
-            );
-        }
-
-        function executeDuplicateTagGroup(groupIndex, requestedTarget) {
-            const group = _duplicateTagGroupsCache[Number(groupIndex)];
-            if (!group || !Array.isArray(group.variants) || group.variants.length < 2) return;
-            const target = normalizeTagForMergeTarget(requestedTarget);
-            if (!target) { showToast('Вкажи назву тегу для об’єднання'); return; }
-            const sources = group.variants.map(v => v.label);
-            const targetLow = target.toLocaleLowerCase('uk');
-            const sourceLows = sources.map(x => x.toLocaleLowerCase('uk'));
-            if (!sourceLows.includes(targetLow)) sources.push(target);
-            const snapshot = {
-                tags: ITEMS.map(item => ({ id: item.id, tags: Array.isArray(item.tags) ? item.tags.slice() : [] })),
-                pinnedTags: Array.isArray(pinnedTags) ? pinnedTags.slice() : [],
-                selectedTag
-            };
-            pendingDeleteAction = () => {
-                const moved = mergeTagLabelsInto(sources, target);
-                _lastTagMergeUndo = snapshot;
-                _duplicateTagDismissedKeys.add(group.key);
-                saveStateToStorage(); renderApp(); renderTagsCloud();
-                showToast(`Об’єднано ${group.variants.length} варіанти у ${formatTagDisplay(target)} · ${moved} карток` , 7000);
-                const undoBtn = document.getElementById('toast-undo-tag-merge');
-                if (undoBtn) undoBtn.classList.remove('hidden');
-            };
-            showConfirmModal('Об’єднати вибрані теги?', `Усі ${group.variants.length} варіанти буде замінено на ${formatTagDisplay(target)}. Посилання та інші дані карток не зміняться.`, { okLabel: 'Об’єднати' });
-        }
-
-        function undoLastTagMerge() {
-            if (!_lastTagMergeUndo) return;
-            const snap = _lastTagMergeUndo;
-            const byId = new Map(snap.tags.map(x => [String(x.id), x.tags]));
-            ITEMS.forEach(item => { const old = byId.get(String(item.id)); if (old) item.tags = old.slice(); });
-            pinnedTags = snap.pinnedTags.slice();
-            selectedTag = snap.selectedTag;
-            _lastTagMergeUndo = null;
-            const undoBtn = document.getElementById('toast-undo-tag-merge');
-            if (undoBtn) undoBtn.classList.add('hidden');
-            saveStateToStorage(); renderApp(); renderTagsCloud();
-            showToast('Об’єднання скасовано. Теги відновлено.');
-        }
-
-        function dismissDuplicateTagGroup(groupIndex) {
-            const group = _duplicateTagGroupsCache[Number(groupIndex)];
-            if (!group) return;
-            _duplicateTagDismissedKeys.add(group.key);
+            const srcLow = sourceLabel.toLowerCase();
+            const dstLow = targetLabel.toLowerCase();
+            if (srcLow === dstLow) { cancelTagMerge(); return; }
+            let moved = 0;
+            ITEMS.forEach(item => {
+                if (!Array.isArray(item.tags)) return;
+                const hasSrc = item.tags.some(tg => String(tg).trim().toLowerCase() === srcLow);
+                if (!hasSrc) return;
+                const mapped = item.tags.map(tg => String(tg).trim().toLowerCase() === srcLow ? targetLabel : tg);
+                const seen = new Set();
+                item.tags = mapped.filter(tg => {
+                    const k = String(tg).trim().toLowerCase();
+                    if (!k || seen.has(k)) return false;
+                    seen.add(k); return true;
+                });
+                moved++;
+            });
+            pinnedTags = pinnedTags.filter(pt => pt.toLowerCase() !== srcLow);
+            if (selectedTag && selectedTag.toLowerCase() === srcLow) selectedTag = targetLabel;
+            _tagMergeSource = null;
+            const bar = document.getElementById('tags-merge-bar');
+            if (bar) { bar.classList.add('hidden'); bar.classList.remove('flex'); }
+            saveStateToStorage();
+            renderApp();
             renderTagsCloud();
+            showToast(`Об’єднано у ${formatTagDisplay(targetLabel)} (${moved} карток) ✓`);
         }
 
         function deleteTagEverywhere(tagLabel) {
@@ -4340,7 +4508,6 @@
             hideTagActionDock();
             _tagMergeSource = null;
             _tagsSpecialFilter = specialFilter;
-            if (specialFilter === 'duplicates') _duplicateTagDismissedKeys = new Set();
             _showHiddenSingletonsTemp = false;
             const mergeBar = document.getElementById('tags-merge-bar');
             if (mergeBar) { mergeBar.classList.add('hidden'); mergeBar.classList.remove('flex'); }
@@ -4759,43 +4926,23 @@
             return true;
         }
 
-        let _duplicateTagGroupsCache = [];
-        let _duplicateTagDismissedKeys = new Set();
-        let _lastTagMergeUndo = null;
-
-        function findDuplicateTagGroups(allTags) {
-            const groups = new Map();
-            (Array.isArray(allTags) ? allTags : []).forEach(tagObj => {
-                const label = String(tagObj?.label || '').trim();
-                const word = label.replace(/^#+/, '');
-                if (!word) return;
-                const canonicalWord = canonicalTagWord(word);
-                const canonical = '#' + canonicalWord;
-                const key = canonical.toLocaleLowerCase('uk');
-                if (!groups.has(key)) groups.set(key, { canonical, variants: [] });
-                groups.get(key).variants.push({ label, count: Number(tagObj.count) || 0 });
-            });
-            return Array.from(groups.values())
-                .filter(group => {
-                    const distinct = new Set(group.variants.map(v => v.label.toLocaleLowerCase('uk')));
-                    return distinct.size > 1;
-                })
-                .map(group => ({
-                    ...group,
-                    key: group.variants.map(v => v.label.toLocaleLowerCase('uk')).sort().join('|'),
-                    variants: group.variants.sort((a,b) => {
-                        const ac = a.label.toLocaleLowerCase('uk') === group.canonical.toLocaleLowerCase('uk');
-                        const bc = b.label.toLocaleLowerCase('uk') === group.canonical.toLocaleLowerCase('uk');
-                        return Number(bc) - Number(ac) || b.count - a.count || a.label.localeCompare(b.label, 'uk');
-                    })
-                }))
-                .filter(group => !_duplicateTagDismissedKeys.has(group.key))
-                .sort((a,b) => a.canonical.localeCompare(b.canonical, 'uk'));
-        }
-
         function findDuplicateCandidateKeys(allTags) {
             const dupKeys = new Set();
-            findDuplicateTagGroups(allTags).forEach(group => group.variants.forEach(v => dupKeys.add(v.label.toLocaleLowerCase('uk'))));
+            const stems = allTags.map(t => ({
+                key: t.label.toLowerCase(),
+                clean: t.label.replace(/^#+/, '').toLowerCase().replace(/і/g, 'и').replace(/ї/g, 'и').replace(/є/g, 'е')
+            }));
+            for (let i = 0; i < stems.length; i++) {
+                if (stems[i].clean.length < 3) continue;
+                for (let j = i + 1; j < stems.length; j++) {
+                    if (stems[j].clean.length < 3) continue;
+                    const a = stems[i].clean, b = stems[j].clean;
+                    if (a === b || _levenshtein1(a, b) || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a)) && Math.abs(a.length - b.length) <= 2)) {
+                        dupKeys.add(stems[i].key);
+                        dupKeys.add(stems[j].key);
+                    }
+                }
+            }
             return dupKeys;
         }
 
@@ -4875,19 +5022,16 @@
                 }).join('') + (tObj.items.length > spoilerLim ? `<button type="button" data-action="select-tag" data-tag="${esc(tObj.label)}" class="key-press text-xs font-bold text-accent py-1 text-center">Показати всі ${tObj.items.length} посилань →</button>` : '') + `</div>`;
             }
 
-            return `<div class="tag-row-wrap ${isAct ? 'is-active' : ''} ${isExpanded ? 'is-expanded' : ''} ${isMergeSrc ? 'opacity-45' : ''}">
+            return `<div class="tag-row-wrap ${isAct ? 'is-active' : ''} ${isExpanded ? 'is-expanded' : ''} ${isMergeSrc ? 'opacity-45' : ''}" data-hold-tag="${esc(tObj.label)}">
                 <div class="tag-row-head">
                     ${tagSettings.showPopBar ? `<div class="tag-pop-bar" style="width:${pct}%"></div>` : ''}
                     <button type="button" data-action="tag-row-tap" data-tag="${esc(tObj.label)}" class="tag-row-main">
                         ${isPinned ? `<span class="text-accent shrink-0" style="font-size:11px">★</span>` : ''}
                         <span class="tag-row-name">${esc(displayLabel)}</span>
                     </button>
-                    <button type="button" data-action="toggle-tag-acc" data-tag-key="${esc(tObj.key)}" data-stop="1" title="Показати пов’язані посилання" aria-label="Показати ${tObj.count} посилань" class="tag-acc-btn ${isExpanded ? 'is-open' : ''}">
+                    <button type="button" data-action="toggle-tag-acc" data-tag-key="${esc(tObj.key)}" data-stop="1" title="Показати посилання" class="tag-acc-btn ${isExpanded ? 'is-open' : ''}">
                         <span>${tObj.count}</span>
                         <span class="tag-acc-chev">▾</span>
-                    </button>
-                    <button type="button" data-action="tag-row-menu" data-tag="${esc(tObj.label)}" data-stop="1" title="Дії з тегом" aria-label="Дії з тегом ${esc(displayLabel)}" class="tag-row-menu-btn">
-                        <svg class="w-4 h-4 mono-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
                     </button>
                 </div>
                 ${accBodyHtml}
@@ -4915,7 +5059,7 @@
                     spTxt.textContent = 'Ревізія: теги з 1 посиланням (затисни, щоб видалити)';
                     spBar.classList.remove('hidden'); spBar.classList.add('flex');
                 } else if (_tagsSpecialFilter === 'duplicates') {
-                    spTxt.textContent = `Знайдено груп: ${findDuplicateTagGroups(allUnfiltered).length}. Перевір основну форму й об’єднай одним натисканням.`;
+                    spTxt.textContent = 'Схожі дублі (затисни тег → Об’єднати)';
                     spBar.classList.remove('hidden'); spBar.classList.add('flex');
                 } else if (_tagsSpecialFilter === 'untagged') {
                     spTxt.textContent = `Без #тегів: ${ITEMS.filter(i => !Array.isArray(i.tags) || i.tags.every(tg => !String(tg || '').trim())).length} карток`;
@@ -4925,28 +5069,69 @@
                 }
             }
 
-            // У менеджері тегів залишаємо один повний список.
-            // Закріплені та популярні рейки прибрані звідси, щоб не дублювати ті самі теги.
+            // 1. Pin-бар #тегів
             const pinWrap = document.getElementById('tags-pin-bar-wrap');
-            if (pinWrap) { pinWrap.classList.add('hidden'); pinWrap.classList.remove('flex'); pinWrap.innerHTML = ''; }
+            if (pinWrap) {
+                const countByKey = new Map(allUnfiltered.map(o => [o.key, o]));
+                const validPinned = pinnedTags.map(pt => countByKey.get(pt.toLowerCase())).filter(Boolean);
+                if (tagSettings.showPinBar && validPinned.length > 0 && !q && !_tagsSpecialFilter) {
+                    pinWrap.classList.remove('hidden'); pinWrap.classList.add('flex');
+                    pinWrap.innerHTML = validPinned.map(tObj => {
+                        const isAct = selectedTag && selectedTag.toLowerCase() === tObj.key;
+                        return `<button type="button" data-action="tag-row-tap" data-tag="${esc(tObj.label)}" data-hold-tag="${esc(tObj.label)}" class="key-press tags-pin-chip ${isAct ? 'is-active' : ''}"><span>${esc(formatTagDisplay(tObj.label))}</span><span class="text-[10px] font-mono-code opacity-75">${tObj.count}</span></button>`;
+                    }).join('');
+                } else {
+                    pinWrap.classList.add('hidden'); pinWrap.classList.remove('flex'); pinWrap.innerHTML = '';
+                }
+            }
+
+            // 2. Верхній блок «Популярні» (незалежні горизонтальні рейки)
             const railsSec = document.getElementById('tags-rails-section');
             const railsStack = document.getElementById('tags-rails-stack');
-            if (railsSec) railsSec.classList.add('hidden');
-            if (railsStack) railsStack.innerHTML = '';
+            const railsCnt = document.getElementById('tags-rails-count');
+            if (railsSec && railsStack) {
+                const minC = Number(tagSettings.railsMinCount) || 2;
+                const frequent = allUnfiltered.filter(o => o.count >= minC).slice(0, 24);
+                if (tagSettings.showRails && frequent.length > 0 && !q && !_tagsSpecialFilter) {
+                    railsSec.classList.remove('hidden');
+                    const requestedRows = [1, 2, 3].includes(Number(tagSettings.railsRows)) ? Number(tagSettings.railsRows) : 2;
+                    const rowCount = Math.min(requestedRows, frequent.length);
+                    const buckets = Array.from({ length: rowCount }, () => []);
+                    frequent.forEach((tObj, i) => buckets[i % rowCount].push(tObj));
+                    if (railsCnt) railsCnt.textContent = `${frequent.length} шт.`;
+                    railsStack.innerHTML = buckets.map(rowItems =>
+                        `<div class="tags-rail-row no-scrollbar">` +
+                        rowItems.map(tObj => {
+                            const isAct = selectedTag && selectedTag.toLowerCase() === tObj.key;
+                            return `<button type="button" data-action="tag-row-tap" data-tag="${esc(tObj.label)}" data-hold-tag="${esc(tObj.label)}" class="key-press tags-rail-chip ${isAct ? 'is-active' : ''}"><span>${esc(formatTagDisplay(tObj.label))}</span><span class="text-xs font-mono-code opacity-70">${tObj.count}</span></button>`;
+                        }).join('') +
+                        `</div>`
+                    ).join('');
+                } else {
+                    railsSec.classList.add('hidden');
+                    railsStack.innerHTML = '';
+                }
+            }
 
             // 3. Основний нижній каталог
             let list = getTagMapSorted(tagsSortMode, q, true);
             if (_tagsSpecialFilter === 'singletons') {
                 list = list.filter(o => o.count === 1);
             } else if (_tagsSpecialFilter === 'duplicates') {
-                _duplicateTagGroupsCache = findDuplicateTagGroups(allUnfiltered);
-                list = [];
+                const dupKeys = findDuplicateCandidateKeys(allUnfiltered);
+                list = list.filter(o => dupKeys.has(o.key));
+                list.sort((a, b) => a.label.replace(/^#+/, '').localeCompare(b.label.replace(/^#+/, ''), 'uk'));
             } else if (_tagsSpecialFilter === 'untagged') {
                 list = [];
             }
 
-            // У менеджері тегів показуємо ВСІ теги, включно з одиничними.
-            // Налаштування hideSingletons не повинно приховувати об’єкти керування.
+            let hiddenSingletonsCount = 0;
+            if (tagSettings.hideSingletons && !_showHiddenSingletonsTemp && !q && !_tagsSpecialFilter) {
+                const filteredList = list.filter(o => o.count > 1);
+                hiddenSingletonsCount = list.length - filteredList.length;
+                list = filteredList;
+            }
+
             const maxCount = allUnfiltered.length > 0 ? allUnfiltered[0].count : 1;
             const container = document.getElementById('tags-cloud-container');
             const bodyWrap = document.getElementById('tags-sheet-body-wrap');
@@ -4955,25 +5140,17 @@
             if (!container) return;
 
             const sizeCls = `tag-size-${tagSettings.size || 'md'}`;
-            const isTile = false; // Менеджер завжди показує єдиний компактний список.
+            const isTile = tagSettings.layout === 'tile';
             const isAlphaSort = (tagsSortMode === 'az' || tagsSortMode === 'za') && !_tagsSpecialFilter;
 
             let html = '';
-            // Менеджер показує лише теги. Перехід до всіх посилань лишається в головній навігації.
+            if (!q && !_tagsSpecialFilter && !_tagMergeSource) {
+                html += `<button type="button" data-action="select-tag" data-tag="" class="key-press w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-between transition mb-2 ${selectedTag === null ? 'bg-accent text-onaccent' : 'theme-input'}"><span>${t('allFolders')}</span><span class="font-mono-code opacity-80">${ITEMS.length}</span></button>`;
+            }
 
             const lettersPresent = [];
-            if (_tagsSpecialFilter === 'duplicates') {
-                if (!_duplicateTagGroupsCache.length) {
-                    html += `<div class="py-10 text-center text-xs font-mono-code theme-muted">Точних мовних або відмінкових дублів не знайдено ✓</div>`;
-                } else {
-                    html += `<div class="space-y-3">` + _duplicateTagGroupsCache.map((group, index) => {
-                        const total = group.variants.reduce((sum, v) => sum + v.count, 0);
-                        const variantsHtml = group.variants.map(v => `<div class="flex items-center gap-2 rounded-lg theme-input px-2.5 py-2"><button type="button" data-action="dup-target-pick" data-group-index="${index}" data-tag="${esc(v.label)}" class="flex-1 min-w-0 text-left text-sm font-semibold truncate">${esc(formatTagDisplay(v.label))}<span class="ml-2 text-xs font-mono-code theme-muted">${v.count} карт.</span></button><button type="button" data-action="duplicate-tag-delete" data-tag="${esc(v.label)}" class="shrink-0 w-8 h-8 rounded-lg theme-card border flex items-center justify-center text-rose-500" style="border-color:var(--border-main)" title="Видалити цей тег з усіх карток" aria-label="Видалити ${esc(v.label)}">×</button></div>`).join('');
-                        return `<section data-duplicate-group="${index}" class="rounded-xl border theme-card p-3 space-y-3" style="border-color:var(--border-main)"><div class="flex items-center justify-between gap-2"><div class="text-[10px] uppercase tracking-wide font-extrabold theme-muted">Можливі дублікати · перевір вручну</div><span class="text-[10px] font-mono-code theme-muted">${group.variants.length} варіанти</span></div><div class="text-xs theme-muted leading-relaxed">Це лише пропозиція. Обери один із наявних тегів або введи власну назву. Нічого не зміниться, доки не підтвердиш об’єднання.</div><div class="space-y-1.5"><div class="text-xs font-bold">Теги в групі</div><div class="space-y-1.5">${variantsHtml}</div></div><div class="space-y-1.5"><label class="text-xs font-bold" for="dup-target-${index}">У який тег об’єднати?</label><input id="dup-target-${index}" data-dup-target-input="${index}" type="text" maxlength="48" value="" class="w-full rounded-xl theme-input border px-3 py-3 text-base font-bold" style="border-color:var(--border-main)" placeholder="Обери тег вище або введи, наприклад #вакансію" autocapitalize="none" autocomplete="off"><div class="text-[10px] theme-muted">Підказка алгоритму: ${esc(formatTagDisplay(group.canonical))}. Це лише підказка, не обов’язковий вибір.</div></div><div class="text-[10px] theme-muted">Разом згадок: ${total}</div><button type="button" data-action="merge-tag-group" data-group-index="${index}" class="key-press w-full rounded-lg bg-accent text-onaccent py-3 px-3 text-sm font-extrabold">Об’єднати у вибраний тег</button><button type="button" data-action="skip-duplicate-group" data-group-index="${index}" class="key-press w-full rounded-lg theme-input py-2.5 px-3 text-xs font-bold">Не об’єднувати · пропустити</button></section>`;
-                    }).join('') + `</div>`;
-                }
-            } else if (list.length === 0) {
-                html += `<div class="py-10 text-center text-xs font-mono-code theme-muted">${_tagsSpecialFilter === 'untagged' ? 'Фільтр без тегів застосовується до головної стрічки' : 'Нічого не знайдено'}</div>`;
+            if (list.length === 0) {
+                html += `<div class="py-10 text-center text-xs font-mono-code theme-muted">${_tagsSpecialFilter === 'duplicates' ? 'Схожих дублів не знайдено ✓' : (_tagsSpecialFilter === 'untagged' ? 'Фільтр без тегів застосовується до головної стрічки' : 'Нічого не знайдено')}</div>`;
             } else if (isAlphaSort) {
                 const groups = new Map();
                 list.forEach(tObj => {
@@ -4988,6 +5165,10 @@
                 });
             } else {
                 html += `<div class="${sizeCls} ${isTile ? 'tags-tile-grid' : 'space-y-1.5'}">` + list.map(o => _renderTagRowHtml(o, maxCount)).join('') + `</div>`;
+            }
+
+            if (hiddenSingletonsCount > 0) {
+                html += `<button type="button" data-action="show-hidden-singletons" class="key-press w-full mt-3 py-2.5 rounded-xl theme-input text-xs font-bold theme-muted hover:text-accent transition">Показати рідкісні теги з 1 посиланням (+${hiddenSingletonsCount})</button>`;
             }
 
             container.innerHTML = html;
@@ -5058,7 +5239,7 @@
             document.addEventListener('click', e => {
                 if (!_activeDockTag) return;
                 if (Date.now() < _suppressTagClickUntil) return;
-                if (e.target.closest('#tag-action-dock, .tag-row-menu-btn')) return;
+                if (e.target.closest('#tag-action-dock')) return;
                 hideTagActionDock();
             });
 
@@ -5993,52 +6174,30 @@
 
         function sanitizeUkrainianTags(rawTags, item) {
             const EN_TO_UK_TAGS = {
-                'news': '#новина', 'tech': '#технологія', 'technology': '#технологія', 'code': '#код',
-                'coding': '#програмування', 'programming': '#програмування', 'dev': '#розробка', 'developer': '#розробник',
+                'news': '#новини', 'tech': '#технології', 'technology': '#технології', 'code': '#код',
+                'coding': '#код', 'programming': '#програмування', 'dev': '#розробка', 'developer': '#розробка',
                 'ai': '#ші', 'ml': '#ші', 'design': '#дизайн', 'ui': '#інтерфейс', 'ux': '#дизайн',
-                'shop': '#покупка', 'shopping': '#покупка', 'store': '#магазин', 'buy': '#покупка',
-                'music': '#музика', 'audio': '#аудіо', 'video': '#відео', 'movie': '#фільм', 'movies': '#фільм',
-                'film': '#фільм', 'series': '#серіал', 'telegram': '#телеграм', 'book': '#книга', 'books': '#книга', 'education': '#освіта',
-                'learn': '#навчання', 'science': '#наука', 'travel': '#подорож', 'trip': '#подорож',
-                'hotel': '#готель', 'finance': '#фінансування', 'business': '#бізнес', 'crypto': '#криптовалюта',
-                'bank': '#банк', 'social': '#соцмережа', 'games': '#гра', 'game': '#гра', 'gaming': '#гра',
-                'sport': '#спорт', 'health': '#здоров’я', 'food': '#їжа', 'auto': '#автомобіль', 'car': '#автомобіль',
-                'cars': '#автомобіль', 'photo': '#фотографія', 'art': '#мистецтво', 'work': '#робота', 'job': '#вакансія',
-                'jobs': '#вакансія', 'tools': '#інструмент', 'tool': '#інструмент',
+                'shop': '#покупки', 'shopping': '#покупки', 'store': '#магазин', 'buy': '#покупки',
+                'music': '#музика', 'audio': '#аудіо', 'video': '#відео', 'movie': '#кіно', 'movies': '#кіно',
+                'film': '#кіно', 'series': '#серіали', 'telegram': '#телеграм', 'book': '#книги', 'books': '#книги', 'education': '#освіта',
+                'learn': '#навчання', 'science': '#наука', 'travel': '#поїздки', 'trip': '#подорожі',
+                'hotel': '#готелі', 'finance': '#фінанси', 'business': '#бізнес', 'crypto': '#крипта',
+                'bank': '#фінанси', 'social': '#соцмережі', 'games': '#ігри', 'game': '#ігри', 'gaming': '#ігри',
+                'sport': '#спорт', 'health': '#здоров’я', 'food': '#їжа', 'auto': '#авто', 'car': '#авто',
+                'cars': '#авто', 'photo': '#фото', 'art': '#мистецтво', 'work': '#робота', 'job': '#вакансії',
+                'jobs': '#вакансії', 'tools': '#інструменти', 'tool': '#інструменти',
                 'internet': '#інтернет', 'search': '#пошук', 'blog': '#блог', 'article': '#стаття'
             };
             const cleanName = item.name || extractCleanBrandName(item.domain || '');
 
-            const RU_TO_UK_TAGS = {
-                'украина':'#україна','украине':'#україна','украины':'#україна','украину':'#україна','украиной':'#україна',
-                'устройство':'#пристрій','устройства':'#пристрій','устройств':'#пристрій','устройству':'#пристрій',
-                'уплотнитель':'#ущільнювач','уплотнители':'#ущільнювач','уплотнителей':'#ущільнювач',
-                'форумы':'#форум','форумов':'#форум','книги':'#книга','книг':'#книга',
-                'работа':'#робота','работы':'#робота','работу':'#робота','вакансии':'#вакансія',
-                'камеры':'#камера','технологии':'#технологія','гаджеты':'#гаджет',
-                'обсуждение':'#обговорення','обсуждения':'#обговорення','обзор':'#огляд','обзоры':'#огляд',
-                'инструкция':'#інструкція','инструкции':'#інструкція','новости':'#новина','покупки':'#покупка',
-                'продажа':'#продаж','продажи':'#продаж','смартфоны':'#смартфон','компьютеры':'#комп’ютер',
-                'игры':'#гра','фильмы':'#фільм','сериалы':'#серіал','книгу':'#книга'
-            };
-            const UK_COMMON_TAGS = new Set([
-                'робота','камера','форум','книга','гаджет','магазин','блог','код','спорт','авто','дизайн','розробка','розробник','покупка','політика','регіон',
-                'музика','наука','бізнес','банк','пошук','продаж','ремонт','огляд','відео','фото','подорож',
-                'готель','інструмент','програма','смартфон','ноутбук','планшет','серіал','фільм','гра','кіно','фінансування',
-                'сервер','мережа','товар','пристрій','інтернет','телеграм','реддіт','лінкедін','фейсбук',
-                'розробник','код','аудіо','покупка','фінансування','програмування','мистецтво','навчання','обговорення','стаття','допомога','порада','налаштування','прошивка','оновлення','застосунок','додаток','оголошення','зображення','документ','файл','публікація','спільнота','відгук','порівняння','інформація','інструктаж','вибір','приклад','матеріал','сторінка'
-            ]);
             const result = [];
             (Array.isArray(rawTags) ? rawTags : []).forEach(tg => {
-                const clean = String(tg || '').trim().replace(/^#+/, '').replace(/\s+/g, '').toLocaleLowerCase('uk');
+                const clean = String(tg || '').trim().replace(/^#+/, '').toLowerCase();
                 if (!clean) return;
-                if (RU_TO_UK_TAGS[clean]) { result.push(RU_TO_UK_TAGS[clean]); return; }
-                if (EN_TO_UK_TAGS[clean]) { result.push(EN_TO_UK_TAGS[clean]); return; }
-                // Не пропускаємо очевидно російське написання. Невідомі латинські теги також відкидаємо.
-                if (/[ыъэё]/i.test(clean) || /^[a-z0-9_-]+$/i.test(clean)) return;
-                if (/[а-яіїєґ]/i.test(clean)) {
-                    const canonical = canonicalTagWord(clean);
-                    if (/[іїєґ]/i.test(canonical) || UK_COMMON_TAGS.has(canonical)) result.push(normalizeTagForSave('#' + canonical));
+                if (/[а-яіїєґ]/i.test(clean) && !/[ыъэё]/i.test(clean)) {
+                    result.push('#' + clean);
+                } else if (EN_TO_UK_TAGS[clean]) {
+                    result.push(EN_TO_UK_TAGS[clean]);
                 }
             });
             return Array.from(new Set(_filterPlatformNoise(result.filter(t => !/^#?(?:веб|web)$/i.test(String(t).trim())), item))).slice(0, 6);
@@ -6379,22 +6538,19 @@
                 const canonical = byLower.get(raw.toLowerCase());
                 if (canonical && !folders.includes(canonical)) folders.push(canonical);
             });
-            const tags = sanitizeUkrainianTags(Array.isArray(j.tags) ? j.tags : [], { name: '', domain: '', title: '', description: '' })
-                .map(tg => normalizeTagForSave(tg)).filter(Boolean).slice(0, 3);
+            const tags = [];
+            (Array.isArray(j.tags) ? j.tags : []).forEach(tg => {
+                let x = String(tg || '').trim().replace(/^#+/, '').replace(/\s+/g, '').slice(0, 28);
+                if (!x || /^\d+$/.test(x) || /^(?:web|веб)$/i.test(x)) return;
+                x = '#' + x.toLowerCase();
+                if (!tags.includes(x)) tags.push(x);
+            });
             const note = typeof j.note === 'string' && isUkrainianText(j.note) ? j.note.trim().slice(0, 240) : '';
             return { folders: folders.slice(0, 1), tags: tags.slice(0, 3), note };
         }
         const AI_SYSTEM = `Ти — модуль точної класифікації закладок CapCan. Ти аналізуєш одну конкретну сторінку, а не сайт загалом.
 
 ГОЛОВНЕ ПРАВИЛО: краще не призначити нічого, ніж вигадати тему, тег або папку.
-
-МОВА Й ГРАМАТИКА ТЕГІВ:
-- Усі автоматично створені теги — виключно українською мовою.
-- Теги формулюй як короткі іменники в називному відмінку однини: #камера, #пристрій, #ущільнювач.
-- Не використовуй прикметники, дієслова, прислівники, множину чи відмінкові форми.
-- Не створюй російські або англійські теги. Якщо не можеш упевнено підібрати український іменник, поверни порожній масив tags.
-- Не перетворюй назву сайту, CMS, форумний рушій або тип платформи на тематичний тег.
-- Назва домену не є темою сторінки; не створюй #4pda, #wordpress, #phpbb тощо як тематичні теги.
 
 ВХІДНІ ДАНІ:
 - Домен — лише технічний контекст. Він НЕ є доказом теми.
@@ -7857,7 +8013,7 @@
             item.userEdited = true;
             // Ручні категорії зберігаються, але більше не впливають на автоматичну класифікацію інших карток.
             const rawTags = document.getElementById('sheet-tags').value.trim();
-            item.tags = rawTags ? rawTags.split(/\s+/).filter(Boolean).map(tag => normalizeTagForSave(tag, { preserveUserLanguage: true })).filter(Boolean) : [];
+            item.tags = rawTags ? rawTags.split(/\s+/).filter(Boolean).map(normalizeTagForSave).filter(Boolean) : [];
             const _starAdded = !item.folderPriority && sheetTempFolderPriority;
             const _prioChanged = Boolean(item.folderPriority) !== Boolean(sheetTempFolderPriority);
             const _savedId = item.id;
@@ -8581,17 +8737,6 @@
                 if (e.key === 'Enter') { e.preventDefault(); handleOmniboxAction(); }
             });
 
-            // Надійно обробляємо тап по меню тегу на capture-фазі.
-            // Це захищає кнопку від сторонніх обробників рядка та негайного закриття меню.
-            document.addEventListener('click', (e) => {
-                const menuButton = e.target && e.target.closest ? e.target.closest('.tag-row-menu-btn[data-action="tag-row-menu"]') : null;
-                if (!menuButton || menuButton.disabled) return;
-                e.preventDefault();
-                e.stopImmediatePropagation();
-                const tagLabel = menuButton.dataset.tag;
-                if (tagLabel) showTagActionDock(tagLabel, menuButton.closest('.tag-row-wrap') || menuButton);
-            }, true);
-
             // Єдиний делегований обробник кліків
             document.addEventListener('click', (e) => {
                 const backdropEl = e.target.closest('[data-backdrop]');
@@ -8674,11 +8819,6 @@
                         if (k) { if (_expandedTagKeys.has(k)) _expandedTagKeys.delete(k); else _expandedTagKeys.add(k); renderTagsCloud(); }
                         break;
                     }
-                    case 'tag-row-menu': {
-                        const tag = actionEl.dataset.tag;
-                        if (tag) showTagActionDock(tag, actionEl.closest('.tag-row-wrap') || actionEl);
-                        break;
-                    }
                     case 'tag-row-tap': {
                         if (Date.now() < _suppressTagClickUntil) break;
                         const tg = actionEl.dataset.tag;
@@ -8699,21 +8839,6 @@
                     case 'tag-dock-pin': togglePinTag(_activeDockTag); break;
                     case 'tag-dock-rename': renameTagEverywhere(_activeDockTag); break;
                     case 'tag-dock-merge': startTagMerge(_activeDockTag); break;
-                    case 'merge-tag-group': {
-                        const idx = Number(actionEl.dataset.groupIndex);
-                        const field = document.querySelector(`[data-dup-target-input="${idx}"]`);
-                        executeDuplicateTagGroup(idx, field ? field.value : '');
-                        break;
-                    }
-                    case 'dup-target-pick': {
-                        const idx = Number(actionEl.dataset.groupIndex);
-                        const field = document.querySelector(`[data-dup-target-input="${idx}"]`);
-                        if (field) { field.value = actionEl.dataset.tag || ''; field.focus(); }
-                        break;
-                    }
-                    case 'skip-duplicate-group': dismissDuplicateTagGroup(actionEl.dataset.groupIndex); break;
-                    case 'duplicate-tag-delete': deleteTagEverywhere(actionEl.dataset.tag); break;
-                    case 'undo-tag-merge': undoLastTagMerge(); break;
                     case 'tag-dock-delete': deleteTagEverywhere(_activeDockTag); break;
                     case 'tag-dock-close': hideTagActionDock(); break;
                     case 'cancel-tag-merge': cancelTagMerge(); break;
@@ -8798,7 +8923,7 @@
                     case 'close-qr': closeQRModal(); break;
                     case 'copy-qr-url': copyQRUrl(); break;
                     case 'share-qr-url': shareQRUrl(); break;
-                    case 'close-confirm': pendingDeleteAction = null; closeConfirmModal(); break;
+                    case 'close-confirm': closeConfirmModal(); break;
                     case 'cal-month': changeCalendarMonth(Number(actionEl.dataset.delta)); break;
                     case 'back-to-calendar': backToCalendar(); break;
                     case 'toggle-sheet-priority': toggleSheetFolderPriority(); break;
