@@ -1586,6 +1586,71 @@
     }
 }
 
+
+
+/* === HOTFIX: тегова панель не повинна перекривати шторку === */
+#tag-action-dock .tag-dock-pill {
+    box-sizing: border-box;
+    gap: 0.28rem !important;
+    padding: 0.34rem !important;
+    background: var(--bg-card) !important;
+    border-radius: 9999px !important;
+}
+#tag-action-dock .tag-dock-btn {
+    box-sizing: border-box;
+    width: 3.55rem !important;
+    min-width: 3.55rem !important;
+    height: 3.55rem !important;
+    min-height: 3.55rem !important;
+    padding: 0.38rem 0.22rem !important;
+    border-radius: 9999px !important;
+    gap: 0.18rem !important;
+    flex: 0 0 auto;
+}
+#tag-action-dock .tag-dock-btn svg {
+    width: 1.18rem !important;
+    height: 1.18rem !important;
+}
+#tag-action-dock .tag-dock-btn-txt {
+    max-width: 100%;
+    font-size: 0.58rem !important;
+    line-height: 1.05 !important;
+    white-space: nowrap;
+}
+#tag-action-dock #tag-dock-label {
+    background: var(--bg-card) !important;
+    color: var(--text-main) !important;
+    border: 1px solid var(--cc-float-border) !important;
+    box-shadow: var(--cc-float-shadow) !important;
+}
+
+/* Коли відкрита шторка тегів, меню переміщується вниз,
+   а назва тегу стає над кнопками. Заголовок шторки вільний. */
+@supports selector(body:has(#tags-sheet-modal:not(.hidden))) {
+    body:has(#tags-sheet-modal:not(.hidden)) #tag-action-dock {
+        top: auto !important;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem) !important;
+        flex-direction: column-reverse !important;
+        gap: 0.32rem !important;
+        z-index: 88 !important;
+        transform: translate3d(-50%, 140%, 0) scale(.96);
+    }
+    body:has(#tags-sheet-modal:not(.hidden)) #tag-action-dock.active {
+        transform: translate3d(-50%, 0, 0) scale(1);
+    }
+}
+@media (max-width: 420px) {
+    #tag-action-dock .tag-dock-btn {
+        width: 3.25rem !important;
+        min-width: 3.25rem !important;
+        height: 3.25rem !important;
+        min-height: 3.25rem !important;
+    }
+    #tag-action-dock .tag-dock-btn-txt {
+        font-size: 0.54rem !important;
+    }
+}
+
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
