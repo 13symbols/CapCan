@@ -1624,21 +1624,17 @@
     box-shadow: var(--cc-float-shadow) !important;
 }
 
-/* Коли відкрита шторка тегів, меню переміщується вниз,
-   а назва тегу стає над кнопками. Заголовок шторки вільний. */
-@supports selector(body:has(#tags-sheet-modal:not(.hidden))) {
-    body:has(#tags-sheet-modal:not(.hidden)) #tag-action-dock {
-        top: auto !important;
-        bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem) !important;
-        flex-direction: column-reverse !important;
-        gap: 0.32rem !important;
-        z-index: 88 !important;
-        transform: translate3d(-50%, 140%, 0) scale(.96);
-    }
-    body:has(#tags-sheet-modal:not(.hidden)) #tag-action-dock.active {
-        transform: translate3d(-50%, 0, 0) scale(1);
-    }
+/* Панель тегов остаётся сверху, как остальные плавающие меню. */
+#tag-action-dock {
+    top: calc(max(env(safe-area-inset-top, 0px), 10px) + 0.45rem) !important;
+    left: 50% !important;
+    flex-direction: column !important;
+    z-index: 88 !important;
 }
+#tag-action-dock.active {
+    transform: translate3d(-50%, 0, 0) scale(1) !important;
+}
+
 @media (max-width: 420px) {
     #tag-action-dock .tag-dock-btn {
         width: 3.25rem !important;
