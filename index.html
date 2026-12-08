@@ -6605,7 +6605,27 @@
                 steps: ['Вкажи базову адресу сервера (наприклад https://host/v1), модель і ключ свого сервісу', 'Підходить будь-який сервіс із форматом /chat/completions'] }
         };
         let _aiBatchError = '';
-        function _loadAiRaw() { try { return JSON.parse(localStorage.getItem(AI_KEY) || '{}') || {}; } catch (e) { return {}; } }
+        function _storeAiRaw(obj) {
+            try {
+                let v = JSON.stringify(obj);
+                const n = window.CapCanNative;
+                if (n && typeof n.encryptSecret === 'function') {
+                    const enc = n.encryptSecret(v);
+                    if (!enc) return false;
+                    v = 'enc:' + enc;
+                }
+                localStorage.setItem(AI_KEY, v);
+                return true;
+            } catch (e) { return false; }
+        }
+        function _loadAiRaw() {
+            try {
+                let v = localStorage.getItem(AI_KEY) || '{}';
+                if (v.startsWith('enc:')) v = window.CapCanNative.decryptSecret(v.slice(4)) || '{}';
+                else if (v !== '{}' && window.CapCanNative && window.CapCanNative.encryptSecret) _storeAiRaw(JSON.parse(v));
+                return JSON.parse(v) || {};
+            } catch (e) { return {}; }
+        }
         function getAiConfig() {
             const o = _loadAiRaw(); if (!o.key || !o.provider || !AI_PROVIDERS[o.provider]) return null;
             const p = AI_PROVIDERS[o.provider];
@@ -6904,7 +6924,7 @@
                     return;
                 }
             }
-            try { localStorage.setItem(AI_KEY, JSON.stringify(f)); } catch (e) {}
+            if (!_storeAiRaw(f)) { _setAiStatusUI('err', '✕ Не вдалося захищено зберегти ключ.'); return; }
             renderAiBadge();
             if (getAiConfig()) {
                 _setAiStatusUI('ok', '✓ Збережено! ШІ увімкнено для нових посилань.');
