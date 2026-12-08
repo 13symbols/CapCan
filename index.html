@@ -2,6 +2,7 @@
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#F3F4F7" id="meta-theme-color">
     <meta name="mobile-web-app-capable" content="yes">
@@ -3101,6 +3102,17 @@
 
         // Жодне значення з резервної копії не повинно потрапляти в class/style
         // або змінювати логіку інтерфейсу без перевірки типу та допустимого набору.
+        function sanitizeItemText(it) {
+            const out = { ...it };
+            ['url', 'domain', 'name', 'title', 'note', 'date'].forEach(k => {
+                if (k in out && typeof out[k] !== 'string') out[k] = '';
+            });
+            if (!out.domain && out.url) {
+                try { out.domain = new URL(cleanRawUrl(out.url)).hostname.replace(/^www\./i, ''); } catch (_) {}
+            }
+            return out;
+        }
+
         function sanitizeTagSettings(input) {
             const src = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
             const out = { ...DEFAULT_TAG_SETTINGS };
@@ -3139,7 +3151,7 @@
                 const a = Number(parts[0]), b = Number(parts[1]);
                 return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127);
             }
-            return h.includes(':') || h.startsWith('fc') || h.startsWith('fd') || h.startsWith('fe80:');
+            return h.includes(':');
         }
 
         function isSafePublicPageUrl(raw) {
@@ -3455,7 +3467,8 @@
         function _applyState(parsed) {
             if (Array.isArray(parsed.items)) {
                 const usedIds = new Set();
-                ITEMS = parsed.items.filter(it => it && typeof it === 'object' && !Array.isArray(it)).map(it => {
+                ITEMS = parsed.items.filter(it => it && typeof it === 'object' && !Array.isArray(it)).map(raw => {
+                    const it = sanitizeItemText(raw);
                     const normCats = getItemCats(it).map(c => /^полуничка/i.test(c) ? 'NSFW 18+' : c);
                     const normTags = Array.isArray(it.tags) ? it.tags.map(tg => String(tg).replace(/^#карєра$/i, '#кар’єра').replace(/^#здоровя$/i, '#здоров’я')) : [];
                     return { ...it, id: createSafeItemId(usedIds, it.id), url: cleanRawUrl(it.url), color: sanitizeColor(it.color), cat: normCats[0] || '', cats: normCats, tags: normTags, pinned: Boolean(it.pinned), folderPriority: Boolean(it.folderPriority), pendingOffline: Boolean(it.pendingOffline), lockedOverride: typeof it.lockedOverride === 'boolean' ? it.lockedOverride : null, isRead: it.isRead !== false, autoCat: it.autoCat !== false, userEdited: Boolean(it.userEdited) };
@@ -3918,6 +3931,8 @@
             const rest = [`https://${cleanDom}/favicon.ico`, `https://icons.duckduckgo.com/ip3/${cleanDom}.ico`].join('|');
             
             const fallbackSvg = `<svg viewBox="0 0 2048 2048" class="w-full h-full opacity-50"><use href="#lb-logo-fallback"/></svg>`;
+            // Приховані картки не віддають домен стороннім сервісам значків
+            if (isItemLocked(item)) return `<span class="${sizeClass} rounded-lg flex items-center justify-center overflow-hidden shrink-0 bg-white/95 border border-black/10 p-1 text-[#9CA3AF]">${fallbackSvg}</span>`;
 
             return `
                 <span class="${sizeClass} rounded-lg flex items-center justify-center overflow-hidden shrink-0 bg-white/95 border border-black/10 shadow-2xs relative">
@@ -7685,14 +7700,17 @@
                 const snap = _cachedAutoSnap;
                 if (!snap || !Array.isArray(snap.items)) { showToast('Автокопію ще не створено'); return; }
                 let added = 0, updated = 0;
-                snap.items.forEach(it => {
+                snap.items.forEach(raw => {
+                    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+                    const it = sanitizeItemText(raw);
+                    if (!cleanRawUrl(it.url)) return;
                     const existing = findDuplicateItem(it.url);
                     if (existing) {
                         Object.assign(existing, { title: it.title || existing.title, note: it.note || existing.note, cats: getItemCats(it), cat: getItemCats(it)[0], tags: it.tags || existing.tags });
                         updated++;
                     } else {
                         const normCats = getItemCats(it);
-                        ITEMS.push({ ...it, url: cleanRawUrl(it.url), color: sanitizeColor(it.color), cat: normCats[0], cats: normCats, isRead: it.isRead !== false });
+                        ITEMS.push({ ...it, id: createSafeItemId(new Set(ITEMS.map(x => String(x.id))), it.id), url: cleanRawUrl(it.url), color: sanitizeColor(it.color), cat: normCats[0], cats: normCats, isRead: it.isRead !== false });
                         added++;
                     }
                 });
@@ -7797,6 +7815,7 @@
                         if (list.length > 100000 || list.some(it => !it || typeof it !== 'object' || Array.isArray(it) || typeof it.url !== 'string' || !cleanRawUrl(it.url) || !/^https?:\/\//i.test(cleanRawUrl(it.url)) || (it.id != null && !['string','number'].includes(typeof it.id)) || (it.id != null && String(it.id).length > 200))) {
                             throw new Error('Файл містить некоректні записи або перевищує допустимий розмір бази.');
                         }
+                        list.forEach((x, n) => { list[n] = sanitizeItemText(x && typeof x === 'object' ? x : {}); });
                         const incomingKeys = new Set(); let incomingDupes = 0;
                         list.forEach(it => { const k = normalizeUrlForCompare(it.url); if (incomingKeys.has(k)) incomingDupes++; else incomingKeys.add(k); });
                         const currentKeys = new Set(ITEMS.map(it => normalizeUrlForCompare(it.url)).filter(Boolean));
