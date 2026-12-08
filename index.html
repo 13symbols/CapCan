@@ -1672,7 +1672,7 @@
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <h1 class="text-base sm:text-lg font-black tracking-tight truncate">CapCan</h1>
+                        <h1 class="text-base sm:text-lg font-black tracking-tight truncate"><span style="color:#111111">CAP</span><span style="color:#DA6C27">CAN</span></h1>
                     </div>
                     <span class="text-[10px] font-mono-code theme-muted block truncate leading-none">Розумний органайзер посилань</span>
                 </div>
@@ -1799,7 +1799,7 @@
                     </div>
 
                     <div data-action="scroll-top" data-stop="1" class="key-press flex items-center gap-2 shrink-0 cursor-pointer" title="Тап: нагору, ще тап: усі посилання">
-                        <h1 class="text-base sm:text-lg font-black tracking-tight whitespace-nowrap">CapCan</h1>
+                        <h1 class="text-base sm:text-lg font-black tracking-tight whitespace-nowrap"><span style="color:#111111">CAP</span><span style="color:#DA6C27">CAN</span></h1>
                         <button id="offline-queue-pill" data-action="process-offline" data-stop="1" title="Черга офлайн-посилань" class="hidden text-[10px] font-mono-code font-bold px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-600 border border-amber-500/40 shrink-0 items-center gap-1">
                             <span>⏳</span><span id="offline-queue-count">0</span>
                         </button>
@@ -3931,8 +3931,6 @@
             const rest = [`https://${cleanDom}/favicon.ico`, `https://icons.duckduckgo.com/ip3/${cleanDom}.ico`].join('|');
             
             const fallbackSvg = `<svg viewBox="0 0 2048 2048" class="w-full h-full opacity-50"><use href="#lb-logo-fallback"/></svg>`;
-            // Приховані картки не віддають домен стороннім сервісам значків
-            if (isItemLocked(item)) return `<span class="${sizeClass} rounded-lg flex items-center justify-center overflow-hidden shrink-0 bg-white/95 border border-black/10 p-1 text-[#9CA3AF]">${fallbackSvg}</span>`;
 
             return `
                 <span class="${sizeClass} rounded-lg flex items-center justify-center overflow-hidden shrink-0 bg-white/95 border border-black/10 shadow-2xs relative">
