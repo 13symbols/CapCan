@@ -3085,6 +3085,82 @@
             return /^#[0-9A-Fa-f]{3,8}$/.test(s) ? s : '#7A8A6A';
         }
 
+        // Імпортовані ID ніколи не використовуються як довільний HTML-текст.
+        // У DOM допускаються лише додатні безпечні цілі числа.
+        function createSafeItemId(usedIds = new Set(), rawId = null) {
+            const raw = typeof rawId === 'number' ? rawId : (typeof rawId === 'string' && /^\d{1,15}$/.test(rawId) ? Number(rawId) : NaN);
+            if (Number.isSafeInteger(raw) && raw > 0 && !usedIds.has(String(raw))) {
+                usedIds.add(String(raw));
+                return raw;
+            }
+            let candidate = Date.now();
+            while (!Number.isSafeInteger(candidate) || candidate <= 0 || usedIds.has(String(candidate))) candidate++;
+            usedIds.add(String(candidate));
+            return candidate;
+        }
+
+        // Жодне значення з резервної копії не повинно потрапляти в class/style
+        // або змінювати логіку інтерфейсу без перевірки типу та допустимого набору.
+        function sanitizeTagSettings(input) {
+            const src = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
+            const out = { ...DEFAULT_TAG_SETTINGS };
+            const enums = {
+                layout: ['list', 'tile'], size: ['sm', 'md', 'lg'],
+                defaultSort: ['popular', 'az', 'za', 'recent'],
+                scrubber: ['right', 'left', 'off'], tapAction: ['filter', 'expand'],
+                searchScope: ['tags', 'all'], tagCase: ['lower', 'keep']
+            };
+            Object.entries(enums).forEach(([key, allowed]) => {
+                if (typeof src[key] === 'string' && allowed.includes(src[key])) out[key] = src[key];
+            });
+            ['showHash', 'showPopBar', 'showRails', 'showPinBar', 'rememberScroll', 'hideSingletons'].forEach(key => {
+                if (typeof src[key] === 'boolean') out[key] = src[key];
+            });
+            const numeric = {
+                railsRows: [1, 3], railsMinCount: [1, 100], pinLimit: [5, 15],
+                autoTagCount: [0, 6], cardTagLimit: [0, 3], spoilerLimit: [5, 15]
+            };
+            Object.entries(numeric).forEach(([key, [min, max]]) => {
+                const value = Number(src[key]);
+                if (Number.isFinite(value) && Number.isInteger(value) && value >= min && value <= max) out[key] = value;
+            });
+            if (![5, 10, 15].includes(out.pinLimit)) out.pinLimit = 10;
+            if (![5, 10, 15].includes(out.spoilerLimit)) out.spoilerLimit = 15;
+            if (![0, 2, 4, 6].includes(out.autoTagCount)) out.autoTagCount = 4;
+            if (![0, 2, 3].includes(out.cardTagLimit)) out.cardTagLimit = 0;
+            return out;
+        }
+
+        function isLocalNetworkHost(host) {
+            const h = String(host || '').toLowerCase().replace(/^\[|\]$/g, '');
+            if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.lan') || h.endsWith('.internal') || h === '::1') return true;
+            const parts = h.split('.');
+            if (parts.length === 4 && parts.every(x => /^\d{1,3}$/.test(x) && Number(x) <= 255)) {
+                const a = Number(parts[0]), b = Number(parts[1]);
+                return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127);
+            }
+            return h.includes(':') || h.startsWith('fc') || h.startsWith('fd') || h.startsWith('fe80:');
+        }
+
+        function isSafePublicPageUrl(raw) {
+            const clean = cleanRawUrl(raw);
+            if (!clean) return false;
+            try {
+                const u = new URL(clean);
+                const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+                if (!['http:', 'https:'].includes(u.protocol) || u.username || u.password) return false;
+                if (!host || isLocalNetworkHost(host) || !host.includes('.')) return false;
+                if (/\.(?:test|example|invalid|home\.arpa)$/i.test(host)) return false;
+                // Блокуються також зарезервовані та документаційні IPv4-діапазони.
+                const parts = host.split('.');
+                if (parts.length === 4 && parts.every(x => /^\d{1,3}$/.test(x) && Number(x) <= 255)) {
+                    const [a, b, c] = parts.map(Number);
+                    if (a === 0 || a >= 224 || (a === 100 && b >= 64 && b <= 127) || (a === 192 && (b === 0 || b === 0 && c === 2 || b === 0 && c === 0 || b === 0 && c === 51)) || (a === 198 && (b === 18 || b === 19 || b === 51)) || (a === 203 && b === 0 && c === 113)) return false;
+                }
+                return true;
+            } catch (_) { return false; }
+        }
+
         const LINE_ICONS = {
             music: `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
             design: `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
@@ -3378,11 +3454,12 @@
 
         function _applyState(parsed) {
             if (Array.isArray(parsed.items)) {
-                ITEMS = parsed.items.map(it => {
+                const usedIds = new Set();
+                ITEMS = parsed.items.filter(it => it && typeof it === 'object' && !Array.isArray(it)).map(it => {
                     const normCats = getItemCats(it).map(c => /^полуничка/i.test(c) ? 'NSFW 18+' : c);
                     const normTags = Array.isArray(it.tags) ? it.tags.map(tg => String(tg).replace(/^#карєра$/i, '#кар’єра').replace(/^#здоровя$/i, '#здоров’я')) : [];
-                    return { ...it, url: cleanRawUrl(it.url), color: sanitizeColor(it.color), cat: normCats[0], cats: normCats, tags: normTags, pinned: Boolean(it.pinned), folderPriority: Boolean(it.folderPriority), pendingOffline: Boolean(it.pendingOffline), lockedOverride: typeof it.lockedOverride === 'boolean' ? it.lockedOverride : null, isRead: it.isRead !== false, autoCat: it.autoCat !== false, userEdited: Boolean(it.userEdited) };
-                });
+                    return { ...it, id: createSafeItemId(usedIds, it.id), url: cleanRawUrl(it.url), color: sanitizeColor(it.color), cat: normCats[0] || '', cats: normCats, tags: normTags, pinned: Boolean(it.pinned), folderPriority: Boolean(it.folderPriority), pendingOffline: Boolean(it.pendingOffline), lockedOverride: typeof it.lockedOverride === 'boolean' ? it.lockedOverride : null, isRead: it.isRead !== false, autoCat: it.autoCat !== false, userEdited: Boolean(it.userEdited) };
+                }).filter(it => !!it.url);
             } else { ITEMS = structuredClone(DEFAULT_ITEMS); }
             if (Array.isArray(parsed.lockedFolders)) LOCKED_FOLDERS = new Set(parsed.lockedFolders.map(c => /^полуничка/i.test(c) ? 'NSFW 18+' : c));
             if (Array.isArray(parsed.pinnedFolders)) PINNED_FOLDERS = new Set(parsed.pinnedFolders.map(c => /^полуничка/i.test(c) ? 'NSFW 18+' : c));
@@ -3395,7 +3472,7 @@
             if (Array.isArray(parsed.pinOrder)) pinOrder = parsed.pinOrder.map(x => Number(x)).filter(x => !Number.isNaN(x));
             if (Array.isArray(parsed.pinnedTags)) pinnedTags = parsed.pinnedTags.map(x => String(x).trim()).filter(Boolean);
             if (parsed.tagSettings && typeof parsed.tagSettings === 'object') {
-                tagSettings = { ...DEFAULT_TAG_SETTINGS, ...parsed.tagSettings };
+                tagSettings = sanitizeTagSettings(parsed.tagSettings);
                 if (![5, 10, 15].includes(Number(tagSettings.pinLimit))) {
                     const oldLim = Number(tagSettings.pinLimit) || 10;
                     tagSettings.pinLimit = oldLim <= 6 ? 5 : (oldLim <= 12 ? 10 : 15);
@@ -5523,7 +5600,10 @@
             // 1. Якщо застосунок працює всередині Android APK із нативним мостом CapCanNative, зберігаємо файл у папку «Завантаження» та відкриваємо системне меню «Поділитися».
             if (window.CapCanNative && typeof window.CapCanNative.exportFile === 'function') {
                 try {
-                    const savedPath = window.CapCanNative.exportFile(filename, contentStr, mimeType);
+                    const safeFilename = String(filename || '').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
+                    const safeMime = ['text/html', 'application/json'].includes(String(mimeType)) ? String(mimeType) : 'application/octet-stream';
+                    if (!safeFilename || safeFilename === '.' || safeFilename === '..' || String(contentStr || '').length > 50 * 1024 * 1024) throw new Error('Некоректний файл для експорту');
+                    const savedPath = window.CapCanNative.exportFile(safeFilename, String(contentStr || ''), safeMime);
                     if (savedPath) {
                         recordFileBackupDone(ITEMS.length);
                         showToast(`Збережено в папку «Завантаження»/${filename} ✓`);
@@ -6403,20 +6483,40 @@
         const _nativeHttpCbs = new Map();
         window.__onNativeHttp = function (reqId, status, text) {
             const cb = _nativeHttpCbs.get(reqId);
-            if (cb) { _nativeHttpCbs.delete(reqId); cb({ status: Number(status) || 0, text: String(text || '') }); }
+            if (cb) { _nativeHttpCbs.delete(reqId); cb({ status: Number(status) || 0, text: String(text || '').slice(0, 2 * 1024 * 1024) }); }
         };
         function httpRequest(url, opts) {
-            opts = opts || {}; const method = opts.method || 'POST'; const headers = opts.headers || {}; const body = opts.body || '';
+            opts = opts || {};
+            const method = String(opts.method || 'POST').toUpperCase();
+            const headers = opts.headers && typeof opts.headers === 'object' && !Array.isArray(opts.headers) ? opts.headers : {};
+            const body = opts.body == null ? '' : String(opts.body);
+            let parsedUrl;
+            try { parsedUrl = new URL(String(url)); } catch (_) { return Promise.reject(new Error('Некоректна адреса запиту')); }
+            if (!['http:', 'https:'].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password || !['GET', 'POST'].includes(method)) {
+                return Promise.reject(new Error('Заборонений тип адреси або HTTP-метод'));
+            }
+            if (parsedUrl.protocol === 'http:' && !isLocalNetworkHost(parsedUrl.hostname)) {
+                return Promise.reject(new Error('Для віддаленого AI-сервера потрібен HTTPS. HTTP дозволено лише для локального сервера.'));
+            }
+            if (body.length > 2 * 1024 * 1024) return Promise.reject(new Error('Занадто великий запит'));
+            const safeHeaders = {};
+            const allowedHeaders = new Set(['content-type', 'authorization', 'x-goog-api-key', 'x-api-key', 'anthropic-version', 'anthropic-dangerous-direct-browser-access']);
+            for (const [key, value] of Object.entries(headers)) {
+                if (!allowedHeaders.has(String(key).toLowerCase()) || typeof value !== 'string' || value.length > 8192 || /[\r\n]/.test(value)) {
+                    return Promise.reject(new Error('HTTP-заголовок не дозволений або має некоректне значення'));
+                }
+                safeHeaders[key] = value;
+            }
             if (window.CapCanNative && typeof window.CapCanNative.httpRequest === 'function') {
                 return new Promise((resolve, reject) => {
-                    const reqId = 'http_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+                    const reqId = 'http_' + Date.now() + '_' + Math.random().toString(36).slice(2, 12);
                     const timer = setTimeout(() => { _nativeHttpCbs.delete(reqId); reject(new Error('Час очікування запиту вичерпано')); }, 40000);
-                    _nativeHttpCbs.set(reqId, (res) => { clearTimeout(timer); if (res.status === 0 && /^ERR:/.test(res.text)) reject(new Error(res.text.slice(4))); else resolve(res); });
-                    try { window.CapCanNative.httpRequest(reqId, method, url, JSON.stringify(headers), body); }
+                    _nativeHttpCbs.set(reqId, (res) => { clearTimeout(timer); if (res.status === 0 && /^ERR:/.test(res.text)) reject(new Error(res.text.slice(4))); else resolve({ status: res.status, text: String(res.text || '').slice(0, 2 * 1024 * 1024) }); });
+                    try { window.CapCanNative.httpRequest(reqId, method, parsedUrl.toString(), JSON.stringify(safeHeaders), body); }
                     catch (e) { clearTimeout(timer); _nativeHttpCbs.delete(reqId); reject(e); }
                 });
             }
-            return fetch(url, { method, headers, body: method === 'GET' ? undefined : body }).then(async r => ({ status: r.status, text: await r.text() }));
+            return fetch(parsedUrl.toString(), { method, headers: safeHeaders, body: method === 'GET' ? undefined : body, redirect: 'error', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' }).then(async r => ({ status: r.status, text: (await r.text()).slice(0, 2 * 1024 * 1024) }));
         }
 
         // ---- ШІ: налаштування та постачальники моделей ----
@@ -7112,12 +7212,16 @@
             const cb = _nativeFetchCallbacks.get(reqId);
             if (cb) {
                 _nativeFetchCallbacks.delete(reqId);
-                cb({ title: (title || '').trim(), desc: (desc || '').trim() });
+                cb({ title: String(title || '').trim().slice(0, 10000), desc: String(desc || '').trim().slice(0, 20000) });
             }
         };
 
         function fetchRealTitleAndDesc(url) {
             return new Promise((resolve) => {
+                // Не дозволяємо HTML-сторінці просити нативний міст читати локальні/службові адреси.
+                // Android-реалізація зобов'язана повторити цю перевірку після DNS та кожного redirect.
+                const safePageUrl = cleanRawUrl(url);
+                if (!isSafePublicPageUrl(safePageUrl)) { resolve(null); return; }
                 if (window.CapCanNative && typeof window.CapCanNative.fetchPageMeta === 'function') {
                     const reqId = 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
                     const timer = setTimeout(() => {
@@ -7131,7 +7235,7 @@
                         resolve(res && (res.title || res.desc) ? res : null);
                     });
                     try {
-                        window.CapCanNative.fetchPageMeta(reqId, url);
+                        window.CapCanNative.fetchPageMeta(reqId, safePageUrl);
                     } catch (e) {
                         clearTimeout(timer);
                         _nativeFetchCallbacks.delete(reqId);
@@ -7535,7 +7639,8 @@
                     _idbPut('auto_snap', snap);
                     if (window.CapCanNative && typeof window.CapCanNative.saveSilentBackup === 'function') {
                         try {
-                            const silentSaved = window.CapCanNative.saveSilentBackup('CapCan_autosnap.json', JSON.stringify(snap));
+                            const snapJson = JSON.stringify(snap);
+                            const silentSaved = snapJson.length <= 50 * 1024 * 1024 ? window.CapCanNative.saveSilentBackup('CapCan_autosnap.json', snapJson) : false;
                             if (silentSaved) recordFileBackupDone(ITEMS.length);
                         } catch (e) {}
                     }
@@ -7657,6 +7762,11 @@
 
         function handleAIFileImport(event) {
             const file = event.target.files?.[0]; if (!file) return;
+            if (!Number.isFinite(file.size) || file.size <= 0 || file.size > 50 * 1024 * 1024) {
+                showToast('Файл порожній або завеликий (максимум 50 МБ).');
+                event.target.value = '';
+                return;
+            }
             _setImportOverlay(true, 'Читання файлу...', file.name || '', 5);
             const reader = new FileReader();
             reader.onerror = () => {
@@ -7727,10 +7837,7 @@
                                     }
                                 } else {
                                     const normCats = getItemCats(it);
-                                    let importedId = it.id;
-                                    if (importedId == null || usedIds.has(String(importedId))) importedId = Date.now() + Math.floor(Math.random() * 1000000);
-                                    while (usedIds.has(String(importedId))) importedId = Date.now() + Math.floor(Math.random() * 1000000);
-                                    usedIds.add(String(importedId));
+                                    const importedId = createSafeItemId(usedIds, it.id);
                                     const newItem = { ...it, tags: (Array.isArray(it.tags) ? it.tags : []).filter(tg => !/^#?(?:веб|web)$/i.test(String(tg).trim())), id: importedId, url: cleanRawUrl(it.url), color: sanitizeColor(it.color), cat: normCats[0], cats: normCats, pinned: Boolean(it.pinned), folderPriority: Boolean(it.folderPriority), pendingOffline: Boolean(it.pendingOffline), lockedOverride: typeof it.lockedOverride === 'boolean' ? it.lockedOverride : null, isRead: it.isRead !== false };
                                     ITEMS.push(newItem);
                                     existingMap.set(key, newItem);
@@ -7748,7 +7855,7 @@
                         if (['both', 'title', 'icon'].includes(maybeJson.pinBarMode)) pinBarMode = maybeJson.pinBarMode;
                         if (Array.isArray(maybeJson.pinOrder)) pinOrder = maybeJson.pinOrder.map(x => Number(x)).filter(x => !Number.isNaN(x));
                         if (Array.isArray(maybeJson.pinnedTags)) pinnedTags = maybeJson.pinnedTags.map(x => String(x).trim()).filter(Boolean);
-                        if (maybeJson.tagSettings && typeof maybeJson.tagSettings === 'object') tagSettings = { ...DEFAULT_TAG_SETTINGS, ...maybeJson.tagSettings };
+                        if (maybeJson.tagSettings && typeof maybeJson.tagSettings === 'object') tagSettings = sanitizeTagSettings(maybeJson.tagSettings);
                         migrateLegacyTagAssignments();
                         await saveStateToStorage(true);
                         checkAndSaveWeeklyAutoSnapshot(true);
