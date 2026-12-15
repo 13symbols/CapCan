@@ -1672,7 +1672,7 @@
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <h1 class="text-base sm:text-lg font-black tracking-tight truncate"><span style="color:#111111">CAP</span><span style="color:#DA6C27">CAN</span></h1>
+                        <h1 class="text-base sm:text-lg font-black tracking-tight truncate">CapCan</h1>
                     </div>
                     <span class="text-[10px] font-mono-code theme-muted block truncate leading-none">Розумний органайзер посилань</span>
                 </div>
@@ -1799,7 +1799,7 @@
                     </div>
 
                     <div data-action="scroll-top" data-stop="1" class="key-press flex items-center gap-2 shrink-0 cursor-pointer" title="Тап: нагору, ще тап: усі посилання">
-                        <h1 class="text-base sm:text-lg font-black tracking-tight whitespace-nowrap"><span style="color:#111111">CAP</span><span style="color:#DA6C27">CAN</span></h1>
+                        <h1 class="text-base sm:text-lg font-black tracking-tight whitespace-nowrap">CapCan</h1>
                         <button id="offline-queue-pill" data-action="process-offline" data-stop="1" title="Черга офлайн-посилань" class="hidden text-[10px] font-mono-code font-bold px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-600 border border-amber-500/40 shrink-0 items-center gap-1">
                             <span>⏳</span><span id="offline-queue-count">0</span>
                         </button>
@@ -3931,6 +3931,8 @@
             const rest = [`https://${cleanDom}/favicon.ico`, `https://icons.duckduckgo.com/ip3/${cleanDom}.ico`].join('|');
             
             const fallbackSvg = `<svg viewBox="0 0 2048 2048" class="w-full h-full opacity-50"><use href="#lb-logo-fallback"/></svg>`;
+            // Приховані картки не віддають домен стороннім сервісам значків
+            if (isItemLocked(item)) return `<span class="${sizeClass} rounded-lg flex items-center justify-center overflow-hidden shrink-0 bg-white/95 border border-black/10 p-1 text-[#9CA3AF]">${fallbackSvg}</span>`;
 
             return `
                 <span class="${sizeClass} rounded-lg flex items-center justify-center overflow-hidden shrink-0 bg-white/95 border border-black/10 shadow-2xs relative">
@@ -4069,7 +4071,16 @@
 
             if (selectedTag === '__NO_TAGS__') filtered = filtered.filter(i => !Array.isArray(i.tags) || i.tags.every(tg => !String(tg || '').trim()));
             else if (selectedTag) filtered = filtered.filter(i => Array.isArray(i.tags) && i.tags.some(tg => tg.toLowerCase() === selectedTag.toLowerCase()));
-            if (q) filtered = filtered.filter(i => [i.name, i.domain, i.title, ...getItemCats(i), i.note, ...(i.tags || [])].join(' ').toLowerCase().includes(q));
+            if (q) filtered = filtered.filter(i => {
+                // Шукаємо за всіма текстовими даними картки, а не лише за назвою та тегами.
+                const searchable = [
+                    i.name, i.domain, i.url, i.title, i.description, i.metaDescription,
+                    i.note, i.siteLang, i.cat, ...getItemCats(i),
+                    ...(Array.isArray(i.tags) ? i.tags : []),
+                    ...(Array.isArray(i.aiSuggestedCats) ? i.aiSuggestedCats : [])
+                ].filter(value => value !== null && value !== undefined).join(' ').toLocaleLowerCase('uk');
+                return searchable.includes(q);
+            });
 
             if (sortMode === 'oldest') filtered.reverse();
             else if (sortMode === 'az') filtered.sort((a, b) => (a.title || a.name).localeCompare(b.title || b.name, 'uk'));
@@ -7171,7 +7182,12 @@
             const corpus = Array.isArray(sourceItems) ? sourceItems : ITEMS;
             const sameDomain = domain ? corpus.filter(x => _domainKeyForTags(x) === domain) : [];
             const siteCount = sameDomain.length || (domain ? 1 : 0);
-            const candidates = _filterPlatformNoise(sanitizeUkrainianTags(Array.isArray(extraTags) ? extraTags : [], item), item);
+            // Теги формуються з реального вмісту сторінки навіть без підключеного ШІ.
+            const generatedTags = extractSemanticTags(item);
+            const suppliedTags = Array.isArray(extraTags) ? extraTags : [];
+            const candidates = _filterPlatformNoise(
+                sanitizeUkrainianTags([...generatedTags, ...suppliedTags], item), item
+            );
             const result = [];
             candidates.forEach(tag => {
                 const normalized = normalizeTagForSave(tag);
@@ -7406,6 +7422,7 @@
             _offlinePullStreak = 0;
             _isQueueRunning = true; _aiBatchError = '';
             let processedCount = 0;
+            let failedCount = 0;
             const offlineCountEl = document.getElementById('offline-queue-count');
             if (offlineCountEl) offlineCountEl.textContent = `${pending.length}`;
 
@@ -7415,24 +7432,49 @@
             async function worker() {
                 while (idx < pending.length) {
                     const item = pending[idx++];
-                    const meta = await fetchRealTitleAndDesc(item.url);
-                    if (meta && !item.userEdited && item.autoCat !== false) {
-                        item.metaDescription = meta.desc || item.metaDescription || '';
-                        if (meta.title && meta.title.length > 2) item.title = meta.title.slice(0, 120);
-                        if (item.autoCat === true) {
-                            try { await reclassifyItem(item, meta); } catch (e) {}
-                            if (hasActiveAI && idx < pending.length) {
-                                await new Promise(r => setTimeout(r, 1200));
+                    let completed = false;
+                    try {
+                        const meta = await fetchRealTitleAndDesc(item.url);
+                        if (meta && (meta.title || meta.desc)) {
+                            item.metaDescription = meta.desc || item.metaDescription || '';
+                            if (!item.userEdited && item.autoCat !== false) {
+                                if (meta.title && meta.title.length > 2) item.title = meta.title.slice(0, 120);
+                                if (item.autoCat === true) {
+                                    try { await reclassifyItem(item, meta); } catch (e) {}
+                                    if (hasActiveAI && idx < pending.length) {
+                                        await new Promise(r => setTimeout(r, 1200));
+                                    }
+                                }
+                                if (!isUkrainianText(item.note) || !meta.desc || !isUkrainianText(meta.desc)) {
+                                    item.note = buildUkrainianNoteForItem(item, item.title, meta.desc);
+                                } else if (meta.desc && meta.desc.length > 5 && isUkrainianText(meta.desc)) {
+                                    item.note = meta.desc.slice(0, 260);
+                                }
                             }
+                            completed = true;
                         }
-                        if (!isUkrainianText(item.note) || !meta.desc || !isUkrainianText(meta.desc)) {
-                            item.note = buildUkrainianNoteForItem(item, item.title, meta.desc);
-                        } else if (meta.desc && meta.desc.length > 5 && isUkrainianText(meta.desc)) {
-                            item.note = meta.desc.slice(0, 260);
-                        }
-                        if (Number(tagSettings.autoTagCount) === 0 && !item.userEdited) item.tags = [];
+                    } catch (e) {
+                        item.processingError = String(e?.message || 'Помилка обробки').slice(0, 180);
                     }
-                    item.pendingOffline = false;
+
+                    // Навіть без метаданих створюємо теги з URL та початкової назви.
+                    if (Number(tagSettings.autoTagCount) > 0 && !item.userEdited) {
+                        item.tags = buildSemanticTagsForItem(item, ITEMS, item.tags || []);
+                    } else if (Number(tagSettings.autoTagCount) === 0 && !item.userEdited) {
+                        item.tags = [];
+                    }
+
+                    if (completed) {
+                        item.pendingOffline = false;
+                        item.processingError = '';
+                        item.processingAttempts = 0;
+                    } else {
+                        // Не позначаємо невдале отримання метаданих як успішне: картка лишається в черзі.
+                        item.pendingOffline = true;
+                        item.processingAttempts = (Number(item.processingAttempts) || 0) + 1;
+                        item.processingError = item.processingError || 'Не вдалося отримати дані сторінки. Повтор буде доступний пізніше.';
+                        failedCount++;
+                    }
                     processedCount++;
                     if (processedCount % 5 === 0 || processedCount === pending.length) {
                         saveStateToStorage();
@@ -7449,7 +7491,14 @@
                     if (selectedFolder === OFFLINE_FOLDER_KEY && ITEMS.filter(i => i.pendingOffline).length === 0) selectedFolder = 'ALL';
                     saveStateToStorage();
                     renderApp();
-                    showToast(`${t('offlineSyncedToast')}${processedCount} ✓`, 5000);
+                    const successCount = processedCount - failedCount;
+                    if (failedCount === 0) {
+                        showToast(`${t('offlineSyncedToast')}${successCount} ✓`, 5000);
+                    } else if (successCount === 0) {
+                        showToast(`Не вдалося обробити ${failedCount} посил. Вони залишилися в черзі для повторної спроби.`, 6000);
+                    } else {
+                        showToast(`Оброблено: ${successCount}. Не вдалося: ${failedCount}. Помилкові посилання залишилися в черзі.`, 6000);
+                    }
                     if (_aiBatchError) setTimeout(() => showToast('ШІ недоступний (' + _aiBatchError + '), працюють вбудовані правила', 5000), 1800);
                 }
             }
@@ -8224,10 +8273,12 @@
             const item = ITEMS.find(x => x.id === editingId); if (!item) return;
             const newUrl = cleanRawUrl(document.getElementById('sheet-url').value);
             if (newUrl) { item.url = newUrl; item.domain = newUrl.replace(/^https?:\/\//i, '').replace(/^www\./i, '').split('/')[0].toLowerCase(); }
-            item.title = document.getElementById('sheet-title').value.trim() || item.title; item.note = document.getElementById('sheet-note').value.trim() || item.note;
+            // Порожнє поле означає свідоме очищення, а не повернення старого значення.
+            item.title = document.getElementById('sheet-title').value.trim();
+            item.note = document.getElementById('sheet-note').value.trim();
             const parsedCats = document.getElementById('sheet-cat').value.split(',').map(c => c.trim()).filter(Boolean);
-            const _prevCats = getItemCats(item).slice();
-            if (parsedCats.length > 0) { item.cats = Array.from(new Set(parsedCats)); item.cat = item.cats[0]; }
+            item.cats = Array.from(new Set(parsedCats));
+            item.cat = item.cats[0] || '';
             item.autoCat = false;
             item.userEdited = true;
             // Ручні категорії зберігаються, але більше не впливають на автоматичну класифікацію інших карток.
