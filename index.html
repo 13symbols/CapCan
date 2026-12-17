@@ -1659,6 +1659,29 @@
     }
 }
 
+
+
+/* Android WebView: do not animate the whole sheet with transform while its contents scroll.
+   Transform compositing was causing the page header behind the sheet to visibly jump. */
+@media (max-width: 639px) {
+    .sheet-panel {
+        transform: none !important;
+        transition: opacity 180ms ease-out !important;
+        opacity: 0;
+        will-change: opacity;
+        touch-action: pan-y;
+        overscroll-behavior-y: contain !important;
+    }
+    .sheet-backdrop.open .sheet-panel {
+        transform: none !important;
+        opacity: 1;
+    }
+    .sheet-backdrop {
+        overscroll-behavior: none !important;
+        touch-action: auto;
+    }
+    .sheet-panel { touch-action: pan-y; }
+}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -2843,7 +2866,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" data-action="toggle-sheet-priority" id="sheet-priority-btn" title="Показувати це посилання першим у своїй папці" class="key-press h-9 px-2.5 rounded-lg theme-input flex items-center gap-1.5 text-xs font-bold transition">
+                    <button type="button" data-action="toggle-sheet-priority" id="sheet-priority-btn" title="Показувати це посилання першим у папці" class="key-press h-9 px-2.5 rounded-lg theme-input flex items-center gap-1.5 text-xs font-bold transition">
                         <span id="sheet-priority-icon" class="w-4 h-4 flex items-center justify-center"></span>
                         <span id="sheet-priority-label">У пріоритеті</span>
                     </button>
@@ -2880,16 +2903,16 @@
                 <div>
                     <div class="flex items-center justify-between">
                         <label class="text-[11px] font-mono-code font-bold uppercase theme-muted" id="lbl-note">Нотатка</label>
-                        <button data-action="regen-ai-note" title="Створити нотатку заново" class="text-[11px] font-mono-code font-bold text-accent hover:underline" id="btn-regen">Оновити нотатку</button>
+                        <button data-action="regen-ai-note" title="Створити нотатку заново" class="text-[11px] font-mono-code font-bold text-accent hover:underline" id="btn-regen">Створити нотатку</button>
                     </div>
                     <textarea id="sheet-note" rows="3" class="w-full mt-1 theme-input rounded-lg px-3.5 py-2.5 text-sm sm:text-base outline-none resize-none"></textarea>
                 </div>
                 <div class="space-y-2.5">
                     <div>
                         <div class="flex items-center justify-between">
-                            <label class="text-[11px] font-mono-code font-bold uppercase theme-muted" id="lbl-folder">Папки (через кому)</label>
+                            <label class="text-[11px] font-mono-code font-bold uppercase theme-muted" id="lbl-folder">Папки</label>
                         </div>
-                        <div class="text-[11px] theme-muted leading-snug mt-1" id="lbl-ai-cat-hint">Сірі підказки можна натиснути, щоб додати папку</div>
+                        <div class="text-[11px] theme-muted leading-snug mt-1" id="lbl-ai-cat-hint">Введіть назви через кому. Підказки нижче можна додати дотиком.</div>
                         <input id="sheet-cat" type="text" placeholder="Дизайн, Код та Технології..." class="w-full mt-1 theme-input rounded-lg px-3.5 py-2.5 text-sm font-bold outline-none">
                         <div id="sheet-cat-suggestions" class="flex flex-wrap gap-1.5 mt-2"></div>
                     </div>
@@ -3061,13 +3084,13 @@
                 allFolders: 'Усі посилання', importAi: 'Імпорт', exportHtml: 'Експорт',
                 expHtmlSub: 'Для браузера', expJsonSub: 'Повний бекап',
                 openMain: 'Відкрити', openBrowser: 'Відкрити',
-                titleLabel: 'Назва', noteLabel: 'Нотатка', regenBtn: 'Оновити нотатку',
-                folderLabel: 'Папки (через кому)', aiCatHint: 'Сірі підказки можна натиснути, щоб додати папку',
+                titleLabel: 'Назва', noteLabel: 'Нотатка', regenBtn: 'Створити нотатку',
+                folderLabel: 'Папки', aiCatHint: 'Введіть назви через кому. Підказки нижче можна додати дотиком.',
                 tagsLabel: '#Теги', deleteBtn: 'Видалити', saveBtn: 'Зберегти',
                 copied: 'Скопійовано: ', exported: 'Експортовано у .HTML',
                 exportedJson: 'Повний бекап збережено у .JSON', restoredJson: 'Бекап відновлено: ',
                 saved: 'Збережено', deleted: 'Видалено', randomOpened: 'Випадкове: ',
-                lockToggleLabel: 'Заборонити пряме відкриття', lockedToast: 'Прямий перехід заблоковано (тільки копіювання)',
+                lockToggleLabel: 'Блокувати пряме відкриття', lockedToast: 'Прямий перехід заблоковано (тільки копіювання)',
                 folderLockedToast: 'Папку заблоковано для прямих переходів', folderUnlockedToast: 'Папку розблоковано',
                 folderPinnedToast: 'Папку закріплено вгорі меню', folderUnpinnedToast: 'Папку відкріплено',
                 allLockedRandom: 'Усі посилання заблоковані для прямого переходу', duplicateFound: 'Дублікат! Вже є в базі: ',
@@ -3077,7 +3100,7 @@
                 bulkDeleted: 'Видалено карток: ', homeReset: 'Показано всі посилання',
                 aboutSheetTitle: 'Як усе влаштовано', pinBtn: 'Закріпити на головному екрані',
                 pinnedToast: 'Закріплено у швидкій панелі на головній', unpinnedToast: 'Відкріплено зі швидкої панелі',
-                priorityBtn: 'У пріоритеті', priorityActiveBtn: 'У топі папки ★',
+                priorityBtn: 'Першою в папці', priorityActiveBtn: 'На першому місці ★',
                 offlineFolderName: '⏳ Очікують мережі', offlineBadge: '⏳ Очікує мережі', unreadFolderName: '🔥 Непрочитані (НОВІ)',
                 offlineSyncedToast: 'Мережа з’явилась! Оброблено посилань: ', offlineStillNoNet: 'Немає з’єднання. Посилання чекають на інтернет ⏳',
                 sortNewest: '↓ Нові', sortOldest: '↓ Старі', sortAZ: 'А–Я', tagSortPopular: 'Популярні',
@@ -3788,6 +3811,18 @@
 
         function _initSheetBackgroundLock() {
             if (_sheetVisibilityObserver || !document.body) return;
+            // Android WebView may still dispatch a background touch-scroll while a fixed sheet is open.
+            // Allow gestures inside the active panel, but never let gestures on the backdrop reach the page.
+            if (!window.__capcanSheetTouchGuardInstalled) {
+                window.__capcanSheetTouchGuardInstalled = true;
+                document.addEventListener('touchmove', (event) => {
+                    if (!_hasVisibleSheetBackdrop()) return;
+                    const target = event.target instanceof Element ? event.target : null;
+                    if (!target || !target.closest('.sheet-panel')) {
+                        if (event.cancelable) event.preventDefault();
+                    }
+                }, { capture: true, passive: false });
+            }
             _sheetVisibilityObserver = new MutationObserver(() => _syncSheetBackgroundLock());
             _sheetVisibilityObserver.observe(document.body, {
                 subtree: true,
