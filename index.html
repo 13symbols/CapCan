@@ -446,7 +446,11 @@
         .key-press:active { transform: scale(0.97); }
 
         .sheet-backdrop { transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1); opacity: 0; overscroll-behavior: contain; }
-        .sheet-panel { transform: translateY(100%); transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1); overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+        .sheet-panel { transform: translateY(100%); transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1); overscroll-behavior: contain; overscroll-behavior-y: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+        /* Фоновий документ фіксується JS-перемикачем, а прокручується лише активна шторка. */
+        html.app-sheet-scroll-locked { overflow: hidden !important; overscroll-behavior: none !important; }
+        body.app-sheet-scroll-locked { overscroll-behavior: none !important; }
+        .sheet-panel { overscroll-behavior-y: contain; }
         .sheet-backdrop.open { opacity: 1; }
         .sheet-backdrop.open .sheet-panel { transform: translateY(0); }
 
@@ -1450,6 +1454,13 @@
 }
 .sheet-backdrop.open .sheet-panel {
     transform: translateY(0);
+}
+/* Live backdrop blur часто мерехтить у Android WebView під час прокручування шторки. */
+@media (max-width: 639px) {
+    .sheet-backdrop {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
 }
 @media (min-width: 640px) {
     .sheet-backdrop {
@@ -2832,9 +2843,9 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" data-action="toggle-sheet-priority" id="sheet-priority-btn" title="Підняти посилання на самий верх у своїх папках" class="key-press h-9 px-2.5 rounded-lg theme-input flex items-center gap-1.5 text-xs font-bold transition">
+                    <button type="button" data-action="toggle-sheet-priority" id="sheet-priority-btn" title="Показувати це посилання першим у своїй папці" class="key-press h-9 px-2.5 rounded-lg theme-input flex items-center gap-1.5 text-xs font-bold transition">
                         <span id="sheet-priority-icon" class="w-4 h-4 flex items-center justify-center"></span>
-                        <span id="sheet-priority-label">Пріоритет у папці</span>
+                        <span id="sheet-priority-label">У пріоритеті</span>
                     </button>
                     <button data-action="close-edit-sheet" class="key-press w-9 h-9 rounded-lg theme-input flex items-center justify-center shrink-0"><svg class="w-4 h-4 mono-icon" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
                 </div>
@@ -2849,10 +2860,10 @@
                 <button type="button" data-action="show-qr" title="QR-код" class="key-press w-12 rounded-lg theme-input flex items-center justify-center shrink-0 text-accent hover:bg-accent/15 transition"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M7 7h.01M18 7h.01M18 18h.01M7 18h.01"/></svg></button>
             </div>
 
-            <button type="button" data-action="toggle-sheet-lock" id="sheet-lock-toggle" class="key-press w-full py-2.5 px-3.5 rounded-lg theme-input flex items-center justify-between text-xs font-bold transition">
+            <button type="button" data-action="toggle-sheet-lock" id="sheet-lock-toggle" title="Увімкнено: посилання не відкривається напряму, доступне лише копіювання адреси." class="key-press w-full py-2.5 px-3.5 rounded-lg theme-input flex items-center justify-between text-xs font-bold transition">
                 <div class="flex items-center gap-2.5">
                     <span id="sheet-lock-icon" class="w-4 h-4 flex items-center justify-center"></span>
-                    <span id="lbl-lock-link">Блокувати прямий перехід</span>
+                    <span id="lbl-lock-link">Заборонити пряме відкриття</span>
                 </div>
                 <span id="sheet-lock-state" class="font-mono-code text-[11px] px-2 py-0.5 rounded">ВИМКНЕНО</span>
             </button>
@@ -2869,7 +2880,7 @@
                 <div>
                     <div class="flex items-center justify-between">
                         <label class="text-[11px] font-mono-code font-bold uppercase theme-muted" id="lbl-note">Нотатка</label>
-                        <button data-action="regen-ai-note" class="text-[11px] font-mono-code font-bold text-accent hover:underline" id="btn-regen">Переписати</button>
+                        <button data-action="regen-ai-note" title="Створити нотатку заново" class="text-[11px] font-mono-code font-bold text-accent hover:underline" id="btn-regen">Оновити нотатку</button>
                     </div>
                     <textarea id="sheet-note" rows="3" class="w-full mt-1 theme-input rounded-lg px-3.5 py-2.5 text-sm sm:text-base outline-none resize-none"></textarea>
                 </div>
@@ -2877,14 +2888,14 @@
                     <div>
                         <div class="flex items-center justify-between">
                             <label class="text-[11px] font-mono-code font-bold uppercase theme-muted" id="lbl-folder">Папки (через кому)</label>
-                            <span class="text-[10px] font-mono-code theme-muted" id="lbl-ai-cat-hint">Сірі підказки — тапніть, щоб додати</span>
                         </div>
+                        <div class="text-[11px] theme-muted leading-snug mt-1" id="lbl-ai-cat-hint">Сірі підказки можна натиснути, щоб додати папку</div>
                         <input id="sheet-cat" type="text" placeholder="Дизайн, Код та Технології..." class="w-full mt-1 theme-input rounded-lg px-3.5 py-2.5 text-sm font-bold outline-none">
                         <div id="sheet-cat-suggestions" class="flex flex-wrap gap-1.5 mt-2"></div>
                     </div>
                     <div>
                         <label class="text-[11px] font-mono-code font-bold uppercase theme-muted" id="lbl-tags">#Теги</label>
-                        <input id="sheet-tags" type="text" class="w-full mt-1 theme-input rounded-lg px-3.5 py-2.5 text-sm font-mono-code outline-none">
+                        <input id="sheet-tags" type="text" placeholder="#аптека #ліки #здоров’я" class="w-full mt-1 theme-input rounded-lg px-3.5 py-2.5 text-sm font-mono-code outline-none">
                     </div>
                     <div id="sheet-same-domain-wrap" class="hidden pt-2">
                         <button type="button" data-action="open-domain-links-sheet" class="key-press w-full py-3 px-4 rounded-xl theme-input border flex items-center justify-between gap-3 text-xs sm:text-sm font-bold hover:border-accent hover:text-accent transition">
@@ -3050,13 +3061,13 @@
                 allFolders: 'Усі посилання', importAi: 'Імпорт', exportHtml: 'Експорт',
                 expHtmlSub: 'Для браузера', expJsonSub: 'Повний бекап',
                 openMain: 'Відкрити', openBrowser: 'Відкрити',
-                titleLabel: 'Назва', noteLabel: 'Нотатка', regenBtn: 'Переписати',
-                folderLabel: 'Папки (через кому)', aiCatHint: 'Сірі підказки — тапніть, щоб додати',
+                titleLabel: 'Назва', noteLabel: 'Нотатка', regenBtn: 'Оновити нотатку',
+                folderLabel: 'Папки (через кому)', aiCatHint: 'Сірі підказки можна натиснути, щоб додати папку',
                 tagsLabel: '#Теги', deleteBtn: 'Видалити', saveBtn: 'Зберегти',
                 copied: 'Скопійовано: ', exported: 'Експортовано у .HTML',
                 exportedJson: 'Повний бекап збережено у .JSON', restoredJson: 'Бекап відновлено: ',
                 saved: 'Збережено', deleted: 'Видалено', randomOpened: 'Випадкове: ',
-                lockToggleLabel: 'Блокувати прямий перехід', lockedToast: 'Прямий перехід заблоковано (тільки копіювання)',
+                lockToggleLabel: 'Заборонити пряме відкриття', lockedToast: 'Прямий перехід заблоковано (тільки копіювання)',
                 folderLockedToast: 'Папку заблоковано для прямих переходів', folderUnlockedToast: 'Папку розблоковано',
                 folderPinnedToast: 'Папку закріплено вгорі меню', folderUnpinnedToast: 'Папку відкріплено',
                 allLockedRandom: 'Усі посилання заблоковані для прямого переходу', duplicateFound: 'Дублікат! Вже є в базі: ',
@@ -3066,7 +3077,7 @@
                 bulkDeleted: 'Видалено карток: ', homeReset: 'Показано всі посилання',
                 aboutSheetTitle: 'Як усе влаштовано', pinBtn: 'Закріпити на головному екрані',
                 pinnedToast: 'Закріплено у швидкій панелі на головній', unpinnedToast: 'Відкріплено зі швидкої панелі',
-                priorityBtn: 'Пріоритет у папці', priorityActiveBtn: 'У топі папки ★',
+                priorityBtn: 'У пріоритеті', priorityActiveBtn: 'У топі папки ★',
                 offlineFolderName: '⏳ Очікують мережі', offlineBadge: '⏳ Очікує мережі', unreadFolderName: '🔥 Непрочитані (НОВІ)',
                 offlineSyncedToast: 'Мережа з’явилась! Оброблено посилань: ', offlineStillNoNet: 'Немає з’єднання. Посилання чекають на інтернет ⏳',
                 sortNewest: '↓ Нові', sortOldest: '↓ Старі', sortAZ: 'А–Я', tagSortPopular: 'Популярні',
@@ -3713,6 +3724,79 @@
             return 'toast';
         };
         window.handleBackButton = window.onBackPressed;
+
+        // Надійна фіксація фонового документа для Android WebView.
+        // Одночасно блокуємо фон для всіх нижніх панелей, а не лише налаштувань.
+        let _sheetScrollLockState = null;
+        let _sheetVisibilityObserver = null;
+
+        function _hasVisibleSheetBackdrop() {
+            return Array.from(document.querySelectorAll('.sheet-backdrop')).some(el => {
+                if (el.classList.contains('hidden')) return false;
+                return getComputedStyle(el).display !== 'none';
+            });
+        }
+
+        function _lockPageBehindSheets() {
+            if (_sheetScrollLockState) return;
+            const html = document.documentElement;
+            const body = document.body;
+            const x = window.scrollX || window.pageXOffset || 0;
+            const y = window.scrollY || window.pageYOffset || 0;
+            _sheetScrollLockState = {
+                x, y,
+                body: {
+                    position: body.style.position,
+                    top: body.style.top,
+                    left: body.style.left,
+                    right: body.style.right,
+                    width: body.style.width,
+                    overflow: body.style.overflow
+                }
+            };
+            html.classList.add('app-sheet-scroll-locked');
+            body.classList.add('app-sheet-scroll-locked');
+            body.style.position = 'fixed';
+            body.style.top = `${-y}px`;
+            body.style.left = `${-x}px`;
+            body.style.right = '0';
+            body.style.width = '100%';
+            body.style.overflow = 'hidden';
+        }
+
+        function _unlockPageBehindSheets() {
+            if (!_sheetScrollLockState) return;
+            const state = _sheetScrollLockState;
+            _sheetScrollLockState = null;
+            const html = document.documentElement;
+            const body = document.body;
+            html.classList.remove('app-sheet-scroll-locked');
+            body.classList.remove('app-sheet-scroll-locked');
+            body.style.position = state.body.position;
+            body.style.top = state.body.top;
+            body.style.left = state.body.left;
+            body.style.right = state.body.right;
+            body.style.width = state.body.width;
+            body.style.overflow = state.body.overflow;
+            window.scrollTo(state.x, state.y);
+        }
+
+        function _syncSheetBackgroundLock() {
+            if (_hasVisibleSheetBackdrop()) _lockPageBehindSheets();
+            else _unlockPageBehindSheets();
+        }
+
+        function _initSheetBackgroundLock() {
+            if (_sheetVisibilityObserver || !document.body) return;
+            _sheetVisibilityObserver = new MutationObserver(() => _syncSheetBackgroundLock());
+            _sheetVisibilityObserver.observe(document.body, {
+                subtree: true,
+                childList: true,
+                attributes: true,
+                attributeFilter: ['class', 'style']
+            });
+            _syncSheetBackgroundLock();
+        }
 
         function _pushModalState() {
             try {
@@ -4883,7 +4967,9 @@
             const modal = document.getElementById('settings-sheet-modal'); const panel = document.getElementById('settings-sheet-panel');
             if (!modal || !panel) return;
             panel.style.transform = ''; modal.classList.remove('open');
-            setTimeout(() => { modal.classList.add('hidden'); modal.style.display = 'none'; }, 340);
+            setTimeout(() => {
+                modal.classList.add('hidden'); modal.style.display = 'none';
+            }, 340);
         }
 
         function openBackupSheet() {
@@ -9264,6 +9350,7 @@
         }
 
         window.addEventListener('load', async () => {
+            _initSheetBackgroundLock();
             setupPrivateEventListeners();
             initPersistentStorageShield();
             const hadSaved = await loadStateFromStorage();
