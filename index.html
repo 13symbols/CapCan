@@ -1682,6 +1682,266 @@
     }
     .sheet-panel { touch-action: pan-y; }
 }
+
+
+/* ==========================================================
+   CAPCAN — УЗГОДЖЕНА СИСТЕМА ЕЛЕМЕНТІВ КЕРУВАННЯ
+   Єдина типографіка, геометрія та ритм інтерфейсу.
+   ========================================================== */
+:root {
+    --cc-control-height: 44px;
+    --cc-control-radius: 12px;
+    --cc-field-radius: 12px;
+    --cc-space-1: 6px;
+    --cc-space-2: 10px;
+    --cc-space-3: 14px;
+    --cc-space-4: 18px;
+}
+
+/* Один шрифт для інтерфейсу. Моноширинний залишаємо лише там,
+   де його явно вимагає спеціальний технічний вміст поза контролами. */
+.font-mono-code,
+#url-input::placeholder {
+    font-family: inherit !important;
+    letter-spacing: normal !important;
+    font-variant-numeric: tabular-nums;
+}
+button, input, select, textarea {
+    font-family: inherit;
+    letter-spacing: normal;
+}
+button { line-height: 1.2; }
+
+/* Базова геометрія основних кнопок та полів. */
+.key-press { -webkit-user-select: none; user-select: none; }
+.key-press:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 2px solid rgb(var(--accent-rgb) / .72);
+    outline-offset: 2px;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,
+textarea {
+    border-radius: var(--cc-field-radius);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(#url-input),
+select {
+    min-height: var(--cc-control-height);
+}
+
+/* Кнопка меню та всі стандартні квадратні кнопки мають однакову зону натискання. */
+.cc-icon-control,
+button.w-9.h-9,
+button.w-10.h-10,
+button.w-11.h-10,
+button.w-11.h-11 {
+    width: var(--cc-control-height) !important;
+    min-width: var(--cc-control-height) !important;
+    height: var(--cc-control-height) !important;
+    min-height: var(--cc-control-height) !important;
+    border-radius: var(--cc-control-radius) !important;
+}
+.cc-icon-control svg { width: 21px; height: 21px; }
+
+/* Уніфікація панелей і вертикального ритму. */
+.sheet-panel {
+    padding: 20px !important;
+    gap: 16px !important;
+}
+.sheet-panel > .flex.items-center.justify-between:first-of-type,
+.sheet-panel > .flex.items-center.justify-between.gap-3:first-of-type {
+    min-height: var(--cc-control-height);
+}
+.sheet-panel button:not(.tag-dock-btn) { line-height: 1.2; }
+.sheet-panel input:not([type="checkbox"]):not([type="radio"]),
+.sheet-panel select,
+.sheet-panel textarea {
+    min-height: var(--cc-control-height);
+    padding: 11px 14px;
+    font-size: 15px;
+    font-weight: 500;
+    border-radius: var(--cc-field-radius);
+}
+.sheet-panel textarea { min-height: 92px; line-height: 1.45; }
+
+/* Картка посилання: чітко відокремлені дані та організація. */
+#edit-sheet-panel { gap: 16px !important; }
+#edit-sheet-panel > .flex.items-center.justify-between:first-of-type { margin-bottom: 1px; }
+#edit-sheet-panel #sheet-priority-btn {
+    min-height: 40px;
+    border-radius: 11px;
+    padding-inline: 11px;
+    font-size: 12px;
+}
+#edit-sheet-panel #sheet-open-btn {
+    min-height: 48px;
+    border-radius: 12px;
+    font-size: 15px;
+}
+#edit-sheet-panel > .flex.items-stretch.gap-2 button:not(#sheet-open-btn) {
+    width: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    border-radius: 12px;
+}
+#edit-sheet-panel #sheet-lock-toggle {
+    min-height: 44px;
+    padding: 10px 13px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+.cc-edit-section { display: flex; flex-direction: column; gap: 15px; }
+.cc-edit-section + .cc-edit-section {
+    border-top: 1px solid var(--border-main);
+    padding-top: 17px;
+}
+.cc-edit-section-heading {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: .055em;
+    line-height: 1.2;
+}
+.cc-edit-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cc-edit-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 18px; }
+.cc-edit-label {
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+.cc-edit-hint {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 450;
+    line-height: 1.25;
+    text-align: right;
+}
+.cc-edit-description {
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.4;
+    margin-top: -2px;
+}
+.cc-edit-input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 12px 14px !important;
+    background: var(--bg-input);
+    color: var(--text-main);
+    border: 1px solid transparent;
+    border-radius: 12px !important;
+    outline: none;
+    font-family: inherit !important;
+    font-size: 15px !important;
+    font-weight: 500 !important;
+    line-height: 1.4;
+    box-shadow: none;
+    transition: border-color .16s ease, background-color .16s ease;
+}
+.cc-edit-input:focus {
+    border-color: rgb(var(--accent-rgb) / .75);
+    background: var(--bg-card);
+}
+.cc-edit-textarea { min-height: 96px !important; resize: vertical; }
+.cc-edit-secondary-action {
+    align-self: flex-start;
+    min-height: 34px;
+    padding: 6px 10px;
+    margin: 0;
+    border: 1px solid var(--border-main);
+    border-radius: 9px;
+    color: rgb(var(--accent-rgb));
+    background: transparent;
+    font-size: 12px;
+    font-weight: 650;
+}
+.cc-edit-suggestions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 3px; }
+.cc-edit-suggestions button {
+    min-height: 34px;
+    padding: 7px 11px;
+    border-radius: 9px;
+    font-size: 12px;
+}
+.cc-edit-related-button {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 13px;
+    border: 1px solid var(--border-main);
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 650;
+}
+.cc-edit-count {
+    min-width: 28px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgb(var(--accent-rgb) / .12);
+    color: rgb(var(--accent-rgb));
+    font-size: 12px;
+    font-weight: 750;
+    text-align: center;
+}
+#edit-sheet-panel > .flex.items-center.justify-between.gap-2.pt-2 {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr 1.35fr;
+    gap: 9px !important;
+    padding-top: 14px !important;
+    border-top: 1px solid var(--border-main);
+}
+#edit-sheet-panel > .flex.items-center.justify-between.gap-2.pt-2 button {
+    min-height: 44px;
+    padding: 10px 9px !important;
+    border-radius: 11px !important;
+    font-size: 13px !important;
+    white-space: nowrap;
+}
+#edit-sheet-panel #btn-save { box-shadow: 0 3px 9px rgba(15, 17, 21, .12); }
+
+/* Усі стандартні поля головного екрана та сайдбару. */
+#url-input { min-height: 46px; font-size: 16px; font-weight: 500; font-family: inherit !important; }
+#omnibox-action-btn { width: 46px; min-width: 46px; min-height: 46px; border-radius: 12px; }
+#app-sidebar button.w-10.h-10,
+#app-sidebar button.h-10 { min-height: 42px; }
+#app-sidebar button { line-height: 1.2; }
+
+/* На вузьких екранах не стискаємо підписи та кнопки. */
+@media (max-width: 420px) {
+    .sheet-panel { padding: 17px !important; }
+    #edit-sheet-panel > .flex.items-center.justify-between.gap-2.pt-2 { gap: 7px !important; }
+    #edit-sheet-panel > .flex.items-center.justify-between.gap-2.pt-2 button { font-size: 12px !important; }
+    .cc-edit-hint { font-size: 10px; }
+}
+
+
+/* Однакова висота інтерактивних елементів у налаштуваннях та списках. */
+.sheet-panel button.key-press {
+    min-height: 40px;
+}
+.sheet-panel button.w-8.h-8 {
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+}
+.sheet-panel .cc-edit-suggestions button {
+    min-height: 34px !important;
+    height: auto !important;
+}
+.sheet-panel button:disabled {
+    opacity: .48;
+    cursor: not-allowed;
+}
+
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1813,8 +2073,8 @@
         <header data-action="scroll-top" class="sticky top-0 z-30 theme-header backdrop-blur-md border-b px-4 safe-top-header cursor-pointer select-none" title="Тап: нагору, ще тап: усі посилання">
             <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                    <button data-action="open-sidebar" data-stop="1" title="Меню" class="key-press w-9 h-9 rounded-xl theme-input flex items-center justify-center hover:opacity-90 transition shrink-0">
-                        <svg class="w-4 h-4 mono-icon" viewBox="0 0 24 24"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="15" y2="17"/></svg>
+                    <button data-action="open-sidebar" data-stop="1" title="Меню" class="key-press cc-icon-control rounded-xl theme-input flex items-center justify-center hover:opacity-90 transition shrink-0">
+                        <svg class="w-5 h-5 mono-icon" viewBox="0 0 24 24"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="15" y2="17"/></svg>
                     </button>
 
                     <div id="app-logo-tap" data-action="scroll-top" data-stop="1" class="key-press w-8 h-8 flex items-center justify-center shrink-0 cursor-pointer">
@@ -2891,43 +3151,58 @@
                 <span id="sheet-lock-state" class="font-mono-code text-[11px] px-2 py-0.5 rounded">ВИМКНЕНО</span>
             </button>
 
-            <div class="space-y-3">
-                <div>
-                    <label class="text-[11px] font-mono-code font-bold uppercase theme-muted">АДРЕСА</label>
-                    <input id="sheet-url" type="url" class="w-full mt-1 theme-input rounded-lg px-3.5 py-2.5 text-sm font-mono-code outline-none">
-                </div>
-                <div>
-                    <label class="text-[11px] font-mono-code font-bold uppercase theme-muted" id="lbl-card-title">Назва</label>
-                    <input id="sheet-title" type="text" class="w-full mt-1 theme-input rounded-lg px-3.5 py-2.5 text-sm sm:text-base font-bold outline-none">
-                </div>
-                <div>
-                    <div class="flex items-center justify-between">
-                        <label class="text-[11px] font-mono-code font-bold uppercase theme-muted" id="lbl-note">Нотатка</label>
-                        <button data-action="regen-ai-note" title="Створити нотатку заново" class="text-[11px] font-mono-code font-bold text-accent hover:underline" id="btn-regen">Створити нотатку</button>
+            <section class="cc-edit-section" aria-label="Інформація про посилання">
+                <div class="cc-edit-section-heading">ІНФОРМАЦІЯ</div>
+                <div class="cc-edit-field">
+                    <div class="cc-edit-label-row">
+                        <label for="sheet-url" class="cc-edit-label">Адреса</label>
+                        <span class="cc-edit-hint">Автоматично · можна змінити</span>
                     </div>
-                    <textarea id="sheet-note" rows="3" class="w-full mt-1 theme-input rounded-lg px-3.5 py-2.5 text-sm sm:text-base outline-none resize-none"></textarea>
+                    <input id="sheet-url" type="url" class="cc-edit-input" autocomplete="url" spellcheck="false">
                 </div>
-                <div class="space-y-2.5">
-                    <div>
-                        <div class="flex items-center justify-between">
-                            <label class="text-[11px] font-mono-code font-bold uppercase theme-muted" id="lbl-folder">Папки</label>
-                        </div>
-                        <div class="text-[11px] theme-muted leading-snug mt-1" id="lbl-ai-cat-hint">Введіть назви через кому. Підказки нижче можна додати дотиком.</div>
-                        <input id="sheet-cat" type="text" placeholder="Дизайн, Код та Технології..." class="w-full mt-1 theme-input rounded-lg px-3.5 py-2.5 text-sm font-bold outline-none">
-                        <div id="sheet-cat-suggestions" class="flex flex-wrap gap-1.5 mt-2"></div>
+                <div class="cc-edit-field">
+                    <div class="cc-edit-label-row">
+                        <label for="sheet-title" class="cc-edit-label" id="lbl-card-title">Назва</label>
+                        <span class="cc-edit-hint">Можна змінити</span>
                     </div>
-                    <div>
-                        <label class="text-[11px] font-mono-code font-bold uppercase theme-muted" id="lbl-tags">#Теги</label>
-                        <input id="sheet-tags" type="text" placeholder="#аптека #ліки #здоров’я" class="w-full mt-1 theme-input rounded-lg px-3.5 py-2.5 text-sm font-mono-code outline-none">
-                    </div>
-                    <div id="sheet-same-domain-wrap" class="hidden pt-2">
-                        <button type="button" data-action="open-domain-links-sheet" class="key-press w-full py-3 px-4 rounded-xl theme-input border flex items-center justify-between gap-3 text-xs sm:text-sm font-bold hover:border-accent hover:text-accent transition">
-                            <span>Інші посилання з цього сайту</span>
-                            <span id="sheet-same-domain-count" class="font-mono-code font-black text-accent px-2.5 py-0.5 rounded-md bg-accent/15">0</span>
-                        </button>
-                    </div>
+                    <input id="sheet-title" type="text" class="cc-edit-input" autocomplete="off">
                 </div>
-            </div>
+                <div class="cc-edit-field">
+                    <div class="cc-edit-label-row">
+                        <label for="sheet-note" class="cc-edit-label" id="lbl-note">Нотатка</label>
+                        <span class="cc-edit-hint">Необов’язково</span>
+                    </div>
+                    <textarea id="sheet-note" rows="3" class="cc-edit-input cc-edit-textarea"></textarea>
+                    <button type="button" data-action="regen-ai-note" title="Створити нотатку заново" class="cc-edit-secondary-action" id="btn-regen">Створити нотатку</button>
+                </div>
+            </section>
+
+            <section class="cc-edit-section" aria-label="Організація посилання">
+                <div class="cc-edit-section-heading">ОРГАНІЗАЦІЯ</div>
+                <div class="cc-edit-field">
+                    <div class="cc-edit-label-row">
+                        <label for="sheet-cat" class="cc-edit-label" id="lbl-folder">Папки</label>
+                        <span class="cc-edit-hint">Необов’язково</span>
+                    </div>
+                    <div class="cc-edit-description" id="lbl-ai-cat-hint">Введіть назви через кому або виберіть підказку нижче.</div>
+                    <input id="sheet-cat" type="text" placeholder="Наприклад: Покупки, Технології" class="cc-edit-input" autocomplete="off">
+                    <div id="sheet-cat-suggestions" class="cc-edit-suggestions"></div>
+                </div>
+                <div class="cc-edit-field">
+                    <div class="cc-edit-label-row">
+                        <label for="sheet-tags" class="cc-edit-label" id="lbl-tags">Теги</label>
+                        <span class="cc-edit-hint">Необов’язково</span>
+                    </div>
+                    <div class="cc-edit-description">Автоматичні теги можна відредагувати вручну.</div>
+                    <input id="sheet-tags" type="text" placeholder="#аптека #ліки #здоров’я" class="cc-edit-input" autocomplete="off">
+                </div>
+                <div id="sheet-same-domain-wrap" class="hidden pt-1">
+                    <button type="button" data-action="open-domain-links-sheet" class="key-press cc-edit-related-button">
+                        <span>Інші посилання з цього сайту</span>
+                        <span id="sheet-same-domain-count" class="cc-edit-count">0</span>
+                    </button>
+                </div>
+            </section>
 
             <div class="flex items-center justify-between gap-2 pt-2">
                 <button data-action="item-history" class="key-press px-3 py-2.5 rounded-lg theme-input border text-xs font-bold">Історія</button>
