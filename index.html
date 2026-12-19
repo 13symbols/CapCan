@@ -1677,16 +1677,9 @@
    Transform compositing was causing the page header behind the sheet to visibly jump. */
 @media (max-width: 639px) {
     .sheet-panel {
-        transform: none !important;
-        transition: opacity 180ms ease-out !important;
-        opacity: 0;
-        will-change: opacity;
+        will-change: transform;
         touch-action: pan-y;
         overscroll-behavior-y: contain !important;
-    }
-    .sheet-backdrop.open .sheet-panel {
-        transform: none !important;
-        opacity: 1;
     }
     .sheet-backdrop {
         overscroll-behavior: none !important;
@@ -1951,6 +1944,9 @@ button.w-11.h-11 {
     cursor: not-allowed;
 }
 
+#about-sheet-panel { padding: 8px 8px 0 !important; gap: 0 !important; width: 100vw !important; max-width: 100vw !important; }
+#about-sheet-panel > #about-drag-handle { margin: 0 auto 4px !important; }
+@media (min-width: 640px) { #about-sheet-panel { padding: 14px 14px 0 !important; width: min(96vw, 1100px) !important; } }
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -3000,14 +2996,14 @@ button.w-11.h-11 {
     <div id="about-sheet-modal" data-backdrop="close-about-sheet" class="sheet-backdrop fixed inset-0 bg-black/60 z-60 hidden items-end sm:items-center justify-center p-0 sm:p-4">
         <div id="about-sheet-panel" class="sheet-panel theme-surface w-full max-w-4xl rounded-t-2xl sm:rounded-xl border-t sm:border flex flex-col max-h-[90vh] overflow-hidden" style="width:min(96vw, 1100px);">
             <div id="about-drag-handle" class="w-12 h-1.5 bg-stone-400/50 rounded-full mx-auto mt-3 mb-1 cursor-grab active:cursor-grabbing touch-none shrink-0 sm:hidden"></div>
-            <div class="flex items-center justify-between gap-3 px-5 py-3 shrink-0">
+            <div class="flex items-center justify-between gap-3 px-2 py-1 shrink-0">
                 <div class="min-w-0">
                     <div class="font-black text-base uppercase tracking-tight" id="about-sheet-title">Що вміє CapCan</div>
                 </div>
                 <button data-action="close-about-sheet" aria-label="Закрити" class="key-press w-9 h-9 rounded-lg theme-input flex items-center justify-center shrink-0"><svg class="w-4 h-4 mono-icon" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="h-px shrink-0" style="background:var(--border-main)"></div>
-            <div id="about-sheet-body" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pt-2 pb-6 text-[16px] leading-relaxed" style="-webkit-overflow-scrolling:touch;touch-action:pan-y"></div>
+            <div id="about-sheet-body" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-0 pt-2 pb-4 text-[16px] leading-relaxed" style="-webkit-overflow-scrolling:touch;touch-action:pan-y"></div>
         </div>
     </div>
 
@@ -3182,7 +3178,7 @@ button.w-11.h-11 {
                         <span class="cc-edit-hint">Необов’язково</span>
                     </div>
                     <textarea id="sheet-note" rows="3" class="cc-edit-input cc-edit-textarea"></textarea>
-                    <button type="button" data-action="regen-ai-note" title="Створити нотатку заново" class="cc-edit-secondary-action" id="btn-regen">Створити нотатку</button>
+                    <button type="button" data-action="regen-ai-note" title="Згенерувати нотатку заново" class="cc-edit-secondary-action" id="btn-regen">Оновити нотатку</button>
                 </div>
             </section>
 
@@ -3368,7 +3364,7 @@ button.w-11.h-11 {
                 allFolders: 'Усі посилання', importAi: 'Імпорт', exportHtml: 'Експорт',
                 expHtmlSub: 'Для браузера', expJsonSub: 'Повний бекап',
                 openMain: 'Відкрити', openBrowser: 'Відкрити',
-                titleLabel: 'Назва', noteLabel: 'Нотатка', regenBtn: 'Створити нотатку',
+                titleLabel: 'Назва', noteLabel: 'Нотатка', regenBtn: 'Оновити нотатку',
                 folderLabel: 'Папки', aiCatHint: 'Введіть назви через кому. Підказки нижче можна додати дотиком.',
                 tagsLabel: '#Теги', deleteBtn: 'Видалити', saveBtn: 'Зберегти',
                 copied: 'Скопійовано: ', exported: 'Експортовано у .HTML',
@@ -5927,7 +5923,7 @@ button.w-11.h-11 {
             const limitedCats = cats.slice(0, Math.max(10, pinnedCount));
             html += limitedCats.map(c => {
                 const active = selectedFolder === c.cat; const folderLocked = LOCKED_FOLDERS.has(c.cat); const folderPinned = PINNED_FOLDERS.has(c.cat); const safeColor = sanitizeColor(c.color);
-                const pillBg = active ? safeColor : `color-mix(in srgb, ${safeColor} 14%, var(--bg-input))`;
+                const pillBg = active ? safeColor : `color-mix(in srgb, ${safeColor} 11%, var(--bg-input))`;
                 const pillText = active ? onColor(safeColor) : catInk(safeColor);
                 return `<div data-flip-cat="${esc(c.cat)}" class="rounded-lg flex items-stretch overflow-hidden border transition" style="background:${pillBg}; color:${pillText}; border-color:color-mix(in srgb, ${safeColor} 40%, transparent);"><button data-action="select-folder" data-cat="${esc(c.cat)}" class="key-press flex-1 px-3 py-2 text-left flex items-center justify-between min-w-0"><span class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full shrink-0" style="background:${active ? pillText : safeColor}"></span><span class="text-xs sm:text-sm font-bold truncate">${esc(c.cat)}</span></span><span class="text-xs font-mono-code font-bold opacity-75 ml-1">${c.count}</span></button><button data-action="toggle-folder-pin" data-cat="${esc(c.cat)}" data-stop="1" title="${folderPinned ? 'Відкріпити папку' : 'Закріпити вгорі меню'}" class="key-press px-2.5 border-l flex items-center justify-center transition ${folderPinned ? 'opacity-100' : 'opacity-55 hover:opacity-100'}" style="border-color:color-mix(in srgb, ${safeColor} 30%, var(--border-main)); color:inherit">${folderPinned ? LINE_ICONS.pinFilled : LINE_ICONS.pin}</button><button data-action="toggle-folder-lock" data-cat="${esc(c.cat)}" data-stop="1" class="key-press px-2.5 border-l flex items-center justify-center transition ${folderLocked ? 'opacity-100' : 'opacity-55 hover:opacity-100'}" style="border-color:color-mix(in srgb, ${safeColor} 30%, var(--border-main)); color:inherit">${folderLocked ? LINE_ICONS.lock : LINE_ICONS.unlock}</button></div>`;
             }).join('');
@@ -6614,7 +6610,7 @@ button.w-11.h-11 {
                 const allCats = getItemCats(item);
                 const badges = allCats.map((cName) => {
                     const catColor = getStableCategoryColor(cName);
-                    return `<button type="button" data-action="filter-cat-card" data-cat="${esc(cName)}" data-stop="1" title="Перейти у категорію «${esc(cName)}»" class="key-press text-[11px] font-bold px-2 py-0.5 rounded-md hover:opacity-90 transition cursor-pointer" style="background:color-mix(in srgb, ${catColor} 14%, var(--bg-input)); color:${catInk(catColor)}; border:1px solid color-mix(in srgb, ${catColor} 40%, transparent)"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${catColor};margin-right:5px;vertical-align:middle"></span>${esc(cName)}</button>`;
+                    return `<button type="button" data-action="filter-cat-card" data-cat="${esc(cName)}" data-stop="1" title="Перейти у категорію «${esc(cName)}»" class="key-press text-[11px] font-bold px-2 py-0.5 rounded-md hover:opacity-90 transition cursor-pointer" style="background:color-mix(in srgb, ${catColor} 14%, var(--bg-input)); color:${catInk(catColor)}; border:1px solid color-mix(in srgb, ${catColor} 40%, transparent)">${esc(cName)}</button>`;
                 }).join('');
                 const offBadge = item.pendingOffline ? `<span class="text-[10px] font-mono-code font-bold px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-600 border border-amber-500/40">${t('offlineBadge')}</span>` : '';
                 return `${offBadge}${badges}`;
@@ -6816,45 +6812,45 @@ button.w-11.h-11 {
 
         // ===== Розумні правила (оцінки + навчання) та ШІ-режим =====
         const CAT_DEFS = [
-            { key: 'nsfw', name: 'NSFW 18+', color: '#E11D48', icon: 'nsfw', min: 4,
+            { key: 'nsfw', name: 'NSFW 18+', color: '#B4414F', icon: 'nsfw', min: 4,
               domains: ['pornhub', 'xvideos', 'xnxx', 'xhamster', 'onlyfans', 'rule34', 'chaturbate', 'bongacams', 'redtube', 'youporn', 'spankbang', 'eporner'],
               words: ['porn', 'porno', 'порно', 'nsfw', 'hentai', 'хентай', 'nude', 'nudes', 'ероти', 'onlyfans', 'sex', 'секс'] },
-            { key: 'book', name: 'Книги та Освіта', color: '#6366F1', icon: 'book',
+            { key: 'book', name: 'Книги та Освіта', color: '#5B63B0', icon: 'book',
               domains: ['wikipedia.org', 'coursera', 'udemy', 'prometheus.org.ua', 'yakaboo', 'goodreads', 'duolingo', 'chtivo', 'litres', 'ridero'],
               words: ['роман', 'книг*', 'книж*', 'літератур', 'фантастик', 'науков', 'наука', 'освіт', 'навчан', 'словник', 'енциклопед', 'підручник', 'лекці', 'бібліотек', 'вірш*', 'поезі', 'book', 'books', 'novel', 'library', 'wiki', 'course', 'education', 'libri', 'romanzo', 'scienza'] },
-            { key: 'music', name: 'Музика', color: '#16A34A', icon: 'music',
+            { key: 'music', name: 'Музика', color: '#3F8A5E', icon: 'music',
               domains: ['spotify', 'soundcloud', 'music.apple.com', 'deezer', 'bandcamp', 'last.fm', 'shazam'],
               words: ['музик', 'пісн*', 'альбом', 'плейліст', 'дискограф', 'подкаст', 'гітар', 'фортепіан', 'піаніно', 'вокал', 'концерт', 'мелоді', 'джаз', 'радіо', 'music', 'album', 'playlist', 'lyrics', 'podcast', 'radio', 'jazz', 'mp3', 'flac', 'lossless', 'musica', 'canzoni'] },
-            { key: 'video', name: 'Кіно та Серіали', color: '#F97316', icon: 'video',
+            { key: 'video', name: 'Кіно та Серіали', color: '#C0703A', icon: 'video',
               domains: ['youtube.com', 'youtu.be', 'netflix', 'megogo', 'sweet.tv', 'takflix', 'kinopoisk', 'imdb', 'vimeo', 'twitch', 'rezka', 'filmix', 'uaserial', 'raiplay'],
               words: ['фільм', 'серіал', 'кіно', 'мульт', 'аніме', 'трейлер', 'кінотеатр', 'режисер', 'movie', 'movies', 'film', 'cinema', 'trailer', 'episode', 'serietv'] },
-            { key: 'social', name: 'Соцмережі та Канали', color: '#A855F7', icon: 'social',
+            { key: 'social', name: 'Соцмережі та Канали', color: '#8A5BA8', icon: 'social',
               domains: [],
               words: ['соцмереж', 'соціальн мереж', 'social network', 'social media', 'форум', 'форумі', 'спільнот', 'community', 'обговоренн', 'discussion', 'канал', 'канали', 'channel', 'channels', 'профіль', 'profile', 'група', 'group', 'блогер', 'блог'] },
-            { key: 'code', name: 'Код та Технології', color: '#3B82F6', icon: 'code',
+            { key: 'code', name: 'Код та Технології', color: '#4A7CB5', icon: 'code',
               domains: ['github.com', 'gitlab.com', 'stackoverflow.com', 'habr', 'dou.ua', 'dev.to', 'itc.ua', 'ain.ua', 'gagadget', 'internetua', '4pda', 'xda-developers.com', 'aranzulla.it', 'openai.com', 'anthropic.com', 'claude.ai', 'chatgpt.com', 'vercel.com', 'docker.com', 'kyivstar', 'vodafone', 'lifecell'],
               words: ['процесор', 'ноутбук', 'комп’ютер', 'смартфон', 'планшет', 'гаджет', 'програм', 'код', 'коду', 'кодом', 'api', 'sdk', 'linux', 'windows', 'android', 'ios', 'python', 'javascript', 'java', 'html', 'css', 'github', 'git', 'docker', 'сервер', 'server', 'нейромереж', 'нейросет', 'ai', 'gpt', 'llm', 'технолог', 'technology', 'tech', 'software', 'hardware', 'laptop', 'processor', 'cpu', 'gpu', 'ssd', 'ram', 'wifi', 'роутер', 'відеокарт', 'прошивк', 'firmware', 'apk', 'vpn', 'bluetooth', 'usb', 'ubuntu', 'чіп', 'tecnologia'] },
-            { key: 'shop', name: 'Покупки', color: '#84CC16', icon: 'shop',
+            { key: 'shop', name: 'Покупки', color: '#7A9A3E', icon: 'shop',
               domains: ['rozetka', 'prom.ua', 'olx', 'epicentrk', 'allo.ua', 'comfy', 'foxtrot', 'moyo', 'citrus', 'amazon', 'aliexpress', 'ebay', 'subito.it', 'trovaprezzi', 'makeup', 'shafa', 'kasta', 'zakaz.ua', 'silpo', 'atb', 'mvideo.ru', 'dns-shop.ru'],
               words: ['купити', 'купівл', 'покупк', 'ціна', 'ціни', 'ціну', 'ціною', 'цені', 'знижк', 'скидк', 'магазин', 'замовити', 'доставк', 'кошик', 'товар', 'недорог', 'price', 'buy', 'shop', 'store', 'sale', 'discount', 'deal', 'cheap', 'order', 'cart', 'prezzo', 'offerte', 'acquista'] },
-            { key: 'design', name: 'Дизайн', color: '#EAB308', icon: 'design',
+            { key: 'design', name: 'Дизайн', color: '#BF9A32', icon: 'design',
               domains: ['figma.com', 'behance.net', 'dribbble.com', 'awwwards.com', 'pinterest', 'framer.com', 'unsplash.com', 'freepik.com', 'canva.com', 'adobe.com', 'artstation.com'],
               words: ['дизайн', 'design', 'ілюстрац', 'шрифт', 'font', 'figma', 'ui', 'ux', 'логотип', 'logo', 'макет', 'mockup', 'типограф', 'брендинг', 'branding', 'палітр', 'grafica'] },
-            { key: 'travel', name: 'Поїздки', color: '#14B8A6', icon: 'travel',
+            { key: 'travel', name: 'Поїздки', color: '#3A9A8E', icon: 'travel',
               domains: ['airbnb', 'booking.com', 'skyscanner', 'tripadvisor', 'ryanair', 'trenitalia', 'italotreno', 'uz.gov.ua', 'tickets.ua', 'infobus', 'maps.google.com', 'waze.com', 'wizzair'],
               words: ['подорож', 'мандрів', 'готел', 'hotel', 'travel', 'trip', 'квитк', 'авіаквитк', 'маршрут', 'карпат', 'відпустк', 'viaggi', 'vacation', 'flight', 'курорт', 'пляж', 'hostel', 'хостел'] },
-            { key: 'finance', name: 'Фінанси та Бізнес', color: '#06B6D4', icon: 'finance',
+            { key: 'finance', name: 'Фінанси та Бізнес', color: '#3A8FA3', icon: 'finance',
               domains: ['privatbank', 'privat24', 'monobank', 'oschadbank', 'minfin.com.ua', 'finance.ua', 'kurs.com.ua', 'binance.com', 'tradingview.com', 'diia.gov.ua', 'tax.gov.ua', 'ilsole24ore'],
               words: ['фінанс', 'банк', 'банку', 'банки', 'банків', 'банка', 'кредит', 'інвест', 'біткоїн', 'bitcoin', 'крипт', 'податк', 'гривн', 'валют', 'економік', 'бізнес', 'стартап', 'дивіденд', 'finance', 'bank', 'invest', 'stock', 'trading', 'трейдинг', 'forex', 'форекс', 'іпотек', 'страхув', 'finanza'] },
-            { key: 'news', name: 'Новини та ЗМІ', color: '#EC4899', icon: 'news',
+            { key: 'news', name: 'Новини та ЗМІ', color: '#B05A86', icon: 'news',
               domains: ['pravda.com.ua', 'unian', 'nv.ua', 'tsn.ua', 'rbc', 'liga.net', 'censor.net', 'telegraf', 'ukranews', '24tv', 'hromadske', 'babel.ua', 'forbes', 'bbc', 'reuters', 'bloomberg', 'repubblica.it', 'corriere.it', 'ansa.it', 'gazzetta', 'ilpost', 'fanpage', 'korrespondent', 'zn.ua', 'obozrevatel', 'nytimes.com', 'theguardian.com', 'cnn.com'],
               words: ['новин', 'news', 'notizie', 'змі', 'преса', 'репортаж', 'breaking', 'політик', 'війна', 'уряд', 'президент', 'парламент'] }
         ];
-        const WEB_DEF = { key: 'web', name: 'Веб-ресурси', color: '#94A3B8', icon: 'globe' };
+        const WEB_DEF = { key: 'web', name: 'Веб-ресурси', color: '#8A94A3', icon: 'globe' };
         // ---- Єдине джерело кольору категорії: вбудовані мають фіксований, власні — унікальний із пулу, зберігається ----
         const CAT_COLOR_POOL = (() => {
             const hsl = (h, sat, l) => { sat /= 100; l /= 100; const k = n => (n + h / 30) % 12; const a = sat * Math.min(l, 1 - l); const f = n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))))); return '#' + [f(0), f(8), f(4)].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase(); };
-            const out = []; for (let h = 0; h < 360; h += 10) { out.push(hsl(h, 62, 54)); out.push(hsl((h + 5) % 360, 60, 42)); } return out;
+            const out = []; for (let h = 0; h < 360; h += 10) { out.push(hsl(h, 38, 50)); out.push(hsl((h + 5) % 360, 36, 40)); } return out;
         })();
         function _hexToRgb(h) { let x = String(h).replace('#', ''); if (x.length === 3) x = x.split('').map(ch => ch + ch).join(''); const n = parseInt(x.slice(0, 6), 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
         function _colorDist(a, b) { const A = _hexToRgb(a), B = _hexToRgb(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); }
@@ -8543,7 +8539,7 @@ button.w-11.h-11 {
                 const st = isSelected
                     ? `background:${col}; color:${onColor(col)}; border:1px solid ${col}`
                     : `background:color-mix(in srgb, ${col} 14%, var(--bg-input)); color:${catInk(col)}; border:1px solid color-mix(in srgb, ${col} 40%, transparent)`;
-                const mark = isSelected ? '<span>✓</span>' : `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${col}"></span>`;
+                const mark = isSelected ? '<span>✓</span>' : '';
                 return `<button type="button" data-action="toggle-suggested-cat" data-cat="${esc(catName)}" class="${base}" style="${st}">${mark}<span>${esc(catName)}</span>${n > 0 ? `<span style="font-size:10px;opacity:.65">${n}</span>` : ''}${isAiRecommended && !isSelected ? '<span class="text-[9px] uppercase opacity-70">ШІ</span>' : ''}</button>`;
             }).join('');
         }
@@ -8766,7 +8762,8 @@ button.w-11.h-11 {
             const panel = document.getElementById(panelId); 
             if (!handle || !panel) return;
             
-            let startX = 0, startY = 0, currentY = 0, dragging = false, isPullDown = null;
+            let startX = 0, startY = 0, currentY = 0, dragging = false, isPullDown = null, lastY = 0, lastT = 0, vel = 0;
+            const backdrop = panel.parentElement;
             
             function isScrolledInside(target) {
                 if (panel.scrollTop > 0) return true;
@@ -8801,10 +8798,17 @@ button.w-11.h-11 {
                     }
                 }
 
+                const now = performance.now();
+                if (lastT && now > lastT) vel = (y - lastY) / (now - lastT);
+                lastY = y; lastT = now;
                 currentY = y;
                 if (diff > 0) {
                     if (e.cancelable && e.type.includes('touch')) e.preventDefault();
                     panel.style.transform = `translateY(${diff}px)`;
+                    if (backdrop) { backdrop.style.transition = 'none'; backdrop.style.opacity = String(Math.max(0, 1 - diff / Math.max(panel.offsetHeight, 1))); }
+                } else {
+                    panel.style.transform = 'translateY(0)';
+                    if (backdrop) { backdrop.style.transition = 'none'; backdrop.style.opacity = '1'; }
                 }
             }
             
@@ -8817,11 +8821,13 @@ button.w-11.h-11 {
                 panel.removeEventListener('touchend', onEnd);
                 panel.removeEventListener('touchcancel', onEnd);
                 
+                if (backdrop) { backdrop.style.transition = ''; backdrop.style.opacity = ''; }
                 if (isPullDown) {
                     panel.style.transition = 'transform 0.34s cubic-bezier(0.16, 1, 0.3, 1)';
-                    if (currentY - startY > 90) closeFn(); else panel.style.transform = 'translateY(0)';
+                    const dist = currentY - startY;
+                    if (dist > panel.offsetHeight * 0.28 || (dist > 30 && vel > 0.6)) closeFn(); else panel.style.transform = 'translateY(0)';
                 }
-                startY = 0; currentY = 0; isPullDown = null;
+                startY = 0; currentY = 0; isPullDown = null; lastY = 0; lastT = 0; vel = 0;
             }
             
             function onStart(e) {
