@@ -2,8 +2,8 @@
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#F3F4F7" id="meta-theme-color">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -853,8 +853,9 @@
             min-height: 0;
             overflow-y: auto;
             overscroll-behavior: contain;
+            touch-action: pan-y;
             -webkit-overflow-scrolling: touch;
-            padding: 0.5rem 1.25rem 1.5rem 1.25rem;
+            padding: 0.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom, 0px)) 1.25rem;
         }
         #tags-sheet-body-wrap.scrub-right #tags-sheet-scroll { padding-right: 2.75rem; }
         #tags-sheet-body-wrap.scrub-left #tags-sheet-scroll { padding-left: 2.75rem; }
@@ -3381,7 +3382,7 @@ button.w-11.h-11 {
                 aboutSheetTitle: 'Як усе влаштовано', pinBtn: 'Закріпити на головному екрані',
                 pinnedToast: 'Закріплено у швидкій панелі на головній', unpinnedToast: 'Відкріплено зі швидкої панелі',
                 priorityBtn: 'Першою в папці', priorityActiveBtn: 'На першому місці ★',
-                offlineFolderName: '⏳ Очікують мережі', offlineBadge: '⏳ Очікує мережі', unreadFolderName: '🔥 Непрочитані (НОВІ)',
+                offlineFolderName: '⏳ Без опису', offlineBadge: '⏳ Очікує мережі', metaPendingBadge: '⏳ Завантажується опис', metaFailedBadge: 'Опис недоступний', unreadFolderName: '🔥 Непрочитані (НОВІ)',
                 offlineSyncedToast: 'Мережа з’явилась! Оброблено посилань: ', offlineStillNoNet: 'Немає з’єднання. Посилання чекають на інтернет ⏳',
                 sortNewest: '↓ Нові', sortOldest: '↓ Старі', sortAZ: 'А–Я', tagSortPopular: 'Популярні',
                 fontScaleLabel: 'Розмір тексту'
@@ -3710,23 +3711,61 @@ button.w-11.h-11 {
         }
 
         (() => {
-            let lastY = 0;
+            let lastX = 0, lastY = 0;
+            function findScrollableAncestor(target, boundary, dx, dy) {
+                const isHorizontal = Math.abs(dx) > Math.abs(dy);
+                for (let el = target; el && el !== boundary.parentElement; el = el.parentElement) {
+                    if (!(el instanceof HTMLElement)) continue;
+                    const cs = window.getComputedStyle(el);
+                    if (isHorizontal) {
+                        const ox = cs.overflowX;
+                        if ((ox === 'auto' || ox === 'scroll' || ox === 'overlay') && el.scrollWidth > el.clientWidth + 1) {
+                            return { el, axis: 'x' };
+                        }
+                    } else {
+                        const oy = cs.overflowY;
+                        if ((oy === 'auto' || oy === 'scroll' || oy === 'overlay') && el.scrollHeight > el.clientHeight + 1) {
+                            return { el, axis: 'y' };
+                        }
+                    }
+                    if (el === boundary) break;
+                }
+                return null;
+            }
             document.addEventListener('touchstart', (e) => {
                 if (!document.documentElement.classList.contains('app-sheet-scroll-locked') || !e.touches.length) return;
+                lastX = e.touches[0].clientX;
                 lastY = e.touches[0].clientY;
             }, { passive: true, capture: true });
             document.addEventListener('touchmove', (e) => {
                 if (!document.documentElement.classList.contains('app-sheet-scroll-locked') || !e.touches.length) return;
                 const target = e.target instanceof Element ? e.target : null;
+                if (target && target.closest('#tags-scrubber')) return;
                 const panel = target && target.closest('.sheet-panel');
-                const y = e.touches[0].clientY, delta = y - lastY;
-                lastY = y;
+                const x = e.touches[0].clientX, y = e.touches[0].clientY;
+                const dx = x - lastX, dy = y - lastY;
+                lastX = x; lastY = y;
                 if (!panel) { if (e.cancelable) e.preventDefault(); return; }
-                const canScroll = panel.scrollHeight > panel.clientHeight + 1;
-                const atTop = panel.scrollTop <= 0;
-                const atBottom = panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 1;
-                if (!canScroll || (atTop && delta > 0) || (atBottom && delta < 0))
+                const found = findScrollableAncestor(target, panel, dx, dy);
+                if (!found) {
+                    if (Math.abs(dx) < 2 && Math.abs(dy) < 2) return;
                     if (e.cancelable) e.preventDefault();
+                    return;
+                }
+                const { el, axis } = found;
+                if (axis === 'x') {
+                    const atStart = el.scrollLeft <= 0;
+                    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
+                    if ((atStart && dx > 0) || (atEnd && dx < 0)) {
+                        if (e.cancelable) e.preventDefault();
+                    }
+                } else {
+                    const atTop = el.scrollTop <= 0;
+                    const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+                    if ((atTop && dy > 0) || (atBottom && dy < 0)) {
+                        if (e.cancelable) e.preventDefault();
+                    }
+                }
             }, { passive: false, capture: true });
         })();
 
@@ -6087,8 +6126,14 @@ button.w-11.h-11 {
                 try {
                     const safeFilename = String(filename || '').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
                     const safeMime = ['text/html', 'application/json'].includes(String(mimeType)) ? String(mimeType) : 'application/octet-stream';
-                    if (!safeFilename || safeFilename === '.' || safeFilename === '..' || String(contentStr || '').length > 50 * 1024 * 1024) throw new Error('Некоректний файл для експорту');
-                    const savedPath = window.CapCanNative.exportFile(safeFilename, String(contentStr || ''), safeMime);
+                    const MAX_NATIVE_EXPORT_BYTES = 15 * 1024 * 1024;
+                    const payloadStr = String(contentStr || '');
+                    if (!safeFilename || safeFilename === '.' || safeFilename === '..') throw new Error('Некоректний файл для експорту');
+                    if (payloadStr.length > MAX_NATIVE_EXPORT_BYTES) {
+                        showToast('Файл занадто великий для швидкого експорту — спробую через меню поширення.');
+                        throw new Error('Файл перевищує безпечний ліміт нативного мосту');
+                    }
+                    const savedPath = window.CapCanNative.exportFile(safeFilename, payloadStr, safeMime);
                     if (savedPath) {
                         recordFileBackupDone(ITEMS.length);
                         showToast(`Збережено в папку «Завантаження»/${filename} ✓`);
@@ -6546,7 +6591,7 @@ button.w-11.h-11 {
                 lbl.style.color = 'rgb(var(--accent-rgb))';
                 pill.style.borderColor = 'rgb(var(--accent-rgb) / 0.4)';
             } else if (selectedFolder === OFFLINE_FOLDER_KEY) {
-                lbl.textContent = 'Очікують мережі';
+                lbl.textContent = 'Без опису / чекають';
                 lbl.style.color = '#d97706';
                 pill.style.borderColor = 'rgba(245, 158, 11, 0.45)';
             } else if (selectedFolder && selectedFolder !== 'ALL') {
@@ -6668,7 +6713,18 @@ button.w-11.h-11 {
                     const catColor = getStableCategoryColor(cName);
                     return `<button type="button" data-action="filter-cat-card" data-cat="${esc(cName)}" data-stop="1" title="Перейти у категорію «${esc(cName)}»" class="key-press text-[11px] font-bold px-2 py-0.5 rounded-md hover:opacity-90 transition cursor-pointer" style="background:color-mix(in srgb, ${catColor} 14%, var(--bg-input)); color:${catInk(catColor)}; border:1px solid color-mix(in srgb, ${catColor} 40%, transparent)">${esc(cName)}</button>`;
                 }).join('');
-                const offBadge = item.pendingOffline ? `<span class="text-[10px] font-mono-code font-bold px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-600 border border-amber-500/40">${t('offlineBadge')}</span>` : '';
+                const _isCurrentlyOffline = !_lastKnownOnlineState || !navigator.onLine;
+                let offBadge = '';
+                if (item.pendingOffline) {
+                    const badgeLabel = _isCurrentlyOffline
+                        ? t('offlineBadge')
+                        : (item.processingError ? t('metaFailedBadge') : t('metaPendingBadge'));
+                    const badgeTitle = item.processingError ? ` title="${esc(item.processingError)}"` : '';
+                    offBadge = `<span${badgeTitle} class="text-[10px] font-mono-code font-bold px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-600 border border-amber-500/40">${badgeLabel}</span>`;
+                } else if (item.queueExhausted && !item.userEdited) {
+                    const badgeTitle = item.processingError ? ` title="${esc(item.processingError)}"` : '';
+                    offBadge = `<span${badgeTitle} class="text-[10px] font-mono-code font-bold px-1.5 py-0.5 rounded-md theme-input theme-muted border">${t('metaFailedBadge')}</span>`;
+                }
                 return `${offBadge}${badges}`;
             }
 
@@ -7007,11 +7063,11 @@ button.w-11.h-11 {
             const body = opts.body == null ? '' : String(opts.body);
             let parsedUrl;
             try { parsedUrl = new URL(String(url)); } catch (_) { return Promise.reject(new Error('Некоректна адреса запиту')); }
-            if (!['http:', 'https:'].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password || !['GET', 'POST'].includes(method)) {
-                return Promise.reject(new Error('Заборонений тип адреси або HTTP-метод'));
+            if (parsedUrl.protocol !== 'https:' || parsedUrl.username || parsedUrl.password || !['GET', 'POST'].includes(method)) {
+                return Promise.reject(new Error('Для AI-сервера дозволено лише захищене HTTPS-з’єднання.'));
             }
-            if (parsedUrl.protocol === 'http:' && !isLocalNetworkHost(parsedUrl.hostname)) {
-                return Promise.reject(new Error('Для віддаленого AI-сервера потрібен HTTPS. HTTP дозволено лише для локального сервера.'));
+            if (isLocalNetworkHost(parsedUrl.hostname)) {
+                return Promise.reject(new Error('Локальні та приватні AI-сервери не підтримуються. Вкажіть публічний HTTPS-сервер.'));
             }
             if (body.length > 2 * 1024 * 1024) return Promise.reject(new Error('Занадто великий запит'));
             const safeHeaders = {};
@@ -7097,14 +7153,16 @@ button.w-11.h-11 {
                 keyPrefix: ['sk-'],
                 keyPlaceholder: 'Напр.: sk-proj-1a2B3c4D5e6F7g8H9i0J...',
                 steps: ['Відкрий platform.openai.com/api-keys', 'Зареєструйся й поповни баланс', 'Натисни Create new secret key', 'Скопіюй ключ (sk-proj-…) і встав нижче'] },
-            custom: { label: 'Свій (OpenAI-сумісний)', kind: 'openai', base: '', model: '',
+            custom: { label: 'Свій HTTPS-сервер (OpenAI-сумісний)', kind: 'openai', base: '', model: '',
                 fallbackModels: [],
                 link: '',
                 keyPrefix: [],
                 keyPlaceholder: 'Напр.: sk-xxxxxxxx... або Bearer-токен',
-                steps: ['Вкажи базову адресу сервера (наприклад https://host/v1), модель і ключ свого сервісу', 'Підходить будь-який сервіс із форматом /chat/completions'] }
+                steps: ['Вкажи публічну HTTPS-адресу сервера (наприклад https://api.example.com/v1), модель і ключ', 'Підходить будь-який зовнішній сервіс із форматом /chat/completions (локальні сервери не підтримуються)'] }
         };
         let _aiBatchError = '';
+        let _aiDecryptWarning = '';
+        let _aiDecryptToastShown = false;
         function _storeAiRaw(obj) {
             try {
                 let v = JSON.stringify(obj);
@@ -7114,17 +7172,35 @@ button.w-11.h-11 {
                     if (!enc) return false;
                     v = 'enc:' + enc;
                 }
-                _safeLocalSet(AI_KEY, v);
-                return true;
+                const saved = _safeLocalSet(AI_KEY, v);
+                if (saved) _aiDecryptWarning = '';
+                return saved;
             } catch (e) { return false; }
         }
         function _loadAiRaw() {
             try {
                 let v = _safeLocalGet(AI_KEY) || '{}';
-                if (v.startsWith('enc:')) v = window.CapCanNative.decryptSecret(v.slice(4)) || '{}';
-                else if (v !== '{}' && window.CapCanNative && window.CapCanNative.encryptSecret) _storeAiRaw(JSON.parse(v));
+                if (v.startsWith('enc:')) {
+                    const n = window.CapCanNative;
+                    if (!n || typeof n.decryptSecret !== 'function') {
+                        _aiDecryptWarning = 'Збережений API-ключ зашифровано на Android — відкрийте застосунок або введіть ключ заново.';
+                        return {};
+                    }
+                    const dec = n.decryptSecret(v.slice(4));
+                    if (!dec) {
+                        _aiDecryptWarning = 'Не вдалося розшифрувати збережений API-ключ (наприклад, після перенесення на інший телефон). Введіть ключ заново.';
+                        return {};
+                    }
+                    _aiDecryptWarning = '';
+                    v = dec;
+                } else if (v !== '{}' && window.CapCanNative && typeof window.CapCanNative.encryptSecret === 'function') {
+                    _storeAiRaw(JSON.parse(v));
+                }
                 return JSON.parse(v) || {};
-            } catch (e) { return {}; }
+            } catch (e) {
+                _aiDecryptWarning = 'Не вдалося прочитати налаштування ШІ. Введіть ключ заново.';
+                return {};
+            }
         }
         function getAiConfig() {
             const o = _loadAiRaw(); if (!o.key || !o.provider || !AI_PROVIDERS[o.provider]) return null;
@@ -7169,8 +7245,8 @@ button.w-11.h-11 {
                 url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelName) + ':generateContent';
                 headers = { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key };
                 const genCfg = { responseMimeType: 'application/json' };
-                // У нових моделях Gemini 3.5+ параметр temperature застарів
-                if (!/^gemini-3\.[5-9]/i.test(modelName)) genCfg.temperature = 0.2;
+                // У нових моделях Gemini 3.5+ (та майбутніх 4.x+) параметр temperature застарів
+                if (/^gemini-([12]\.|3\.[0-4])(?:\b|[-_])/i.test(modelName)) genCfg.temperature = 0.2;
                 body = { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: genCfg };
             } else if (cfg.kind === 'anthropic') {
                 url = 'https://api.anthropic.com/v1/messages';
@@ -7438,7 +7514,9 @@ button.w-11.h-11 {
             if (sel.value === 'gemini' && savedModel === 'gemini-2.5-flash') savedModel = '';
             _aiEl('ai-key').value = o.key || ''; _aiEl('ai-model').value = savedModel; _aiEl('ai-base').value = o.base || '';
             toggleAiKeyVisibility(true);
-            renderAiGuide(); renderAiBadge(); _resortArmed = false; if (!_resortRunning) _aiEl('resort-status').textContent = ''; renderResortCard();
+            renderAiGuide(); renderAiBadge();
+            if (_aiDecryptWarning) _setAiStatusUI('err', '⚠ ' + _aiDecryptWarning);
+            _resortArmed = false; if (!_resortRunning) _aiEl('resort-status').textContent = ''; renderResortCard();
             const modal = _aiEl('ai-sheet-modal'); const panel = _aiEl('ai-sheet-panel');
             panel.style.transform = ''; panel.scrollTop = 0; modal.classList.remove('hidden'); modal.style.display = 'flex'; setTimeout(() => modal.classList.add('open'), 10);
         }
@@ -7453,6 +7531,22 @@ button.w-11.h-11 {
         }
         function saveAiSettings() {
             const f = _readAiForm();
+            if (f.provider === 'custom' && f.base) {
+                try {
+                    const bu = new URL(f.base);
+                    if (bu.protocol !== 'https:' || bu.username || bu.password) {
+                        _setAiStatusUI('err', '✕ Для власного AI-сервера дозволено лише публічну HTTPS-адресу.');
+                        return;
+                    }
+                    if (isLocalNetworkHost(bu.hostname)) {
+                        _setAiStatusUI('err', '✕ Локальні та приватні адреси AI-серверів не підтримуються.');
+                        return;
+                    }
+                } catch (_) {
+                    _setAiStatusUI('err', '✕ Некоректна адреса сервера. Вкажіть адресу виду https://api.example.com/v1');
+                    return;
+                }
+            }
             if (f.key) {
                 const warn = _validateKeyFormat(f.provider, f.key);
                 if (warn) {
@@ -8019,7 +8113,8 @@ button.w-11.h-11 {
                     saveStateToStorage(); renderApp();
                     const successCount = processedCount - failedCount;
                     if (!failedCount) showToast(`${t('offlineSyncedToast')}${successCount} ✓`, 5000);
-                    else showToast(`Оброблено: ${successCount}. Не вдалося: ${failedCount}. Для кожного посилання доступно не більше трьох спроб.`, 6000);
+                    else if (successCount === 0 && failedCount === 1) showToast('Посилання збережено, але сайт не віддав опис — можна залишити так або відредагувати вручну.', 5500);
+                    else showToast(`Оновлено опис: ${successCount}. Не вдалося підтягнути: ${failedCount} (сайт не відповів або закритий).`, 6000);
                     if (_aiBatchError) setTimeout(() => showToast('ШІ недоступний (' + _aiBatchError + '), працюють вбудовані правила', 5000), 1800);
                 }
             }
@@ -8180,7 +8275,7 @@ button.w-11.h-11 {
             setTimeout(() => { highlightedDuplicateId = null; renderApp(); }, 2600);
         }
 
-        function addLinkByAI(forceAsUrl = false) {
+        function addLinkByAI(forceAsUrl = false, sharedTitle = '') {
             const input = document.getElementById('url-input'); const rawText = (input?.value || '').trim(); if (!rawText) return;
             if (!forceAsUrl) {
                 const kind = classifyOmniboxInput(rawText);
@@ -8197,7 +8292,8 @@ button.w-11.h-11 {
             if (candidates.length === 1) {
                 const singleUrl = candidates[0]; const existing = findDuplicateItem(singleUrl);
                 if (existing) { showToast(`${t('duplicateFound')}${existing.name} (${getItemCats(existing).join(', ')})`); highlightExistingCard(existing); return; }
-                const newItem = buildSmartAIItem(singleUrl);
+                const cleanSharedTitle = typeof sharedTitle === 'string' ? sharedTitle.trim().slice(0, 180) : '';
+                const newItem = buildSmartAIItem(singleUrl, cleanSharedTitle);
                 newItem.pendingOffline = true;
                 ITEMS.unshift(newItem); newItem.tags = buildSemanticTagsForItem(newItem, ITEMS, newItem.tags || []); clearSearchInput(); saveStateToStorage(); renderApp();
                 if (isOfflineNow) showToast(t('aiAddedOffline')); else { showToast(t('aiAddedSingle').replace('{cat}', newItem.cat || 'без папки').replace('{lang}', newItem.siteLang || 'AUTO')); processOfflineQueue(false); }
@@ -8243,7 +8339,7 @@ button.w-11.h-11 {
                     if (window.CapCanNative && typeof window.CapCanNative.saveSilentBackup === 'function') {
                         try {
                             const snapJson = JSON.stringify(snap);
-                            const silentSaved = snapJson.length <= 50 * 1024 * 1024 ? window.CapCanNative.saveSilentBackup('CapCan_autosnap.json', snapJson) : false;
+                            const silentSaved = snapJson.length <= 15 * 1024 * 1024 ? window.CapCanNative.saveSilentBackup('CapCan_autosnap.json', snapJson) : false;
                             if (silentSaved) recordFileBackupDone(ITEMS.length);
                         } catch (e) {}
                     }
@@ -8871,7 +8967,7 @@ button.w-11.h-11 {
                     const onHandle = (e.target === handle || handle.contains(e.target));
                     if (!onHandle && Math.abs(diffX) >= Math.abs(diff)) {
                         isPullDown = false;
-                        dragging = false;
+                        onEnd();
                         return;
                     }
                     if (diff > 0 && (onHandle || !isScrolledInside(e.target))) {
@@ -8879,7 +8975,7 @@ button.w-11.h-11 {
                         panel.style.transition = 'none';
                     } else {
                         isPullDown = false;
-                        dragging = false;
+                        onEnd();
                         return;
                     }
                 }
@@ -9813,11 +9909,12 @@ button.w-11.h-11 {
             
             const params = new URLSearchParams(window.location.search);
             const sharedUrl = params.get('url') || params.get('text');
+            const sharedTitle = (params.get('title') || '').trim();
             if (sharedUrl) {
                 const urlMatches = sharedUrl.match(/(?:https?:\/\/|www\.)[^\s"'<>]+/gi);
                 if (urlMatches && urlMatches.length > 0) {
                     document.getElementById('url-input').value = urlMatches.join(' ');
-                    setTimeout(() => addLinkByAI(), 400);
+                    setTimeout(() => addLinkByAI(false, sharedTitle), 400);
                 }
                 window.history.replaceState({ appBase: true }, '', window.location.pathname + '#home');
             }
@@ -9855,9 +9952,29 @@ button.w-11.h-11 {
             _ensureBaseHistoryGuard();
             attachEdgeBackGesture();
             if (navigator.onLine) { processOfflineQueue(false); }
+            _loadAiRaw();
+            if (_aiDecryptWarning && !_aiDecryptToastShown) {
+                _aiDecryptToastShown = true;
+                setTimeout(() => showToast('Не вдалося розшифрувати API-ключ — введіть його заново в налаштуваннях ШІ.', 6500), 1200);
+            }
             renderApp();
         });
     })();
+    </script>
+    <script>
+        window.addEventListener('load', function () {
+            setTimeout(function () { window.__shareReady = true; }, 400);
+        });
+        window.receiveShared = function (text, title) {
+            try {
+                if (!window.__shareReady || typeof window.addLinkByAI !== 'function') return false;
+                var inp = document.getElementById('url-input');
+                if (!inp) return false;
+                inp.value = String(text || '');
+                window.addLinkByAI(false, typeof title === 'string' ? title : '');
+                return true;
+            } catch (e) { return false; }
+        };
     </script>
 </body>
 </html>
