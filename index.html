@@ -6980,23 +6980,40 @@ deleteSelected: 'Видалити вибрані', cancelSelect: 'Скасува
             return hit.size;
         }
 
-        const LEARN_KEY = 'CapCan_learn_v1';
+        // Навчання зберігає лише явні виправлення категорій користувачем.
+        // Кожна картка має один запис, тому повторне збереження не накручує статистику.
+        const LEARN_KEY = 'CapCan_learn_v2';
+        const LEARN_MAX_EXAMPLES = 1000;
         function _loadLearn() {
-            try { const o = JSON.parse(_safeLocalGet(LEARN_KEY) || '{}'); return { d: o.d || {}, w: o.w || {} }; }
-            catch (e) { return { d: {}, w: {} }; }
+            try {
+                const raw = JSON.parse(_safeLocalGet(LEARN_KEY) || '{}');
+                const items = raw && raw.items && typeof raw.items === 'object' && !Array.isArray(raw.items) ? raw.items : {};
+                return { items };
+            } catch (e) { return { items: {} }; }
         }
         function learnFromItem(item, prevCats) {
-            const L = _loadLearn(); const host = String(item.domain || '').toLowerCase().replace(/^www\./, '');
-            const cats = getItemCats(item); const prev = Array.isArray(prevCats) ? prevCats : [];
-            if (host) {
-                L.d[host] = L.d[host] || {};
-                prev.forEach(c => { if (!cats.includes(c) && L.d[host][c]) L.d[host][c] = Math.max(0, L.d[host][c] - 1); });
-                cats.forEach(c => { L.d[host][c] = (L.d[host][c] || 0) + 1; });
+            if (!item || item.id == null) return false;
+            const prev = Array.isArray(prevCats) ? prevCats : [];
+            const cats = getItemCats(item);
+            if ((prev[0] || '') === (cats[0] || '')) return false;
+            const known = cats.filter(c => CAT_DEFS.some(d => d.name.toLowerCase() === String(c).toLowerCase()));
+            const L = _loadLearn();
+            const id = String(item.id);
+            if (!known.length) {
+                delete L.items[id];
+            } else {
+                const host = String(item.domain || '').toLowerCase().replace(/^www\./, '');
+                const tokens = Array.from(new Set(_tokens(item.title).filter(x => x.length >= 4))).slice(0, 12);
+                if (!host && !tokens.length) return false;
+                L.items[id] = { host, cat: known[0], tokens, updatedAt: Date.now() };
             }
-            const toks = Array.from(new Set(_tokens(item.title).filter(x => x.length >= 4))).slice(0, 8);
-            toks.forEach(tk => { L.w[tk] = L.w[tk] || {}; cats.forEach(c => { L.w[tk][c] = (L.w[tk][c] || 0) + 1; }); });
-            const wk = Object.keys(L.w); if (wk.length > 4000) wk.slice(0, wk.length - 4000).forEach(k => delete L.w[k]);
-            try { _safeLocalSet(LEARN_KEY, JSON.stringify(L)); } catch (e) {}
+            const keys = Object.keys(L.items);
+            if (keys.length > LEARN_MAX_EXAMPLES) {
+                keys.sort((a, b) => (Number(L.items[a]?.updatedAt) || 0) - (Number(L.items[b]?.updatedAt) || 0));
+                keys.slice(0, keys.length - LEARN_MAX_EXAMPLES).forEach(k => delete L.items[k]);
+            }
+            try { _safeLocalSet(LEARN_KEY, JSON.stringify(L)); return true; }
+            catch (e) { return false; }
         }
         function _lookupFolderLook(name) {
             const def = CAT_DEFS.find(d => d.name.toLowerCase() === String(name).toLowerCase());
@@ -7012,6 +7029,20 @@ deleteSelected: 'Видалити вибрані', cancelSelect: 'Скасува
             const T = _tokens(sig.title), D = _tokens(sig.desc), P = _tokens(sig.path);
             const scores = new Map();
             const mins = new Map();
+            const learned = _loadLearn();
+            const learnedDomain = new Map();
+            const learnedWords = new Map();
+            Object.values(learned.items).forEach(example => {
+                if (!example || typeof example !== 'object') return;
+                const cat = CAT_DEFS.find(d => d.name.toLowerCase() === String(example.cat || '').toLowerCase());
+                if (!cat) return;
+                if (example.host && example.host === host) learnedDomain.set(cat.name, (learnedDomain.get(cat.name) || 0) + 1);
+                (Array.isArray(example.tokens) ? example.tokens : []).forEach(token => {
+                    if (!T.includes(token) && !D.includes(token) && !P.includes(token)) return;
+                    if (!learnedWords.has(cat.name)) learnedWords.set(cat.name, new Set());
+                    learnedWords.get(cat.name).add(token);
+                });
+            });
             CAT_DEFS.forEach(def => {
                 let score = 0;
                 // Домен може бути підказкою лише для вузькоспеціалізованого сервісу.
@@ -7020,6 +7051,10 @@ deleteSelected: 'Видалити вибрані', cancelSelect: 'Скасува
                 score += Math.min(3, _countHits(T, def.matcher)) * 2.2;
                 score += Math.min(4, _countHits(D, def.matcher)) * 1.1;
                 score += Math.min(2, _countHits(P, def.matcher)) * 0.6;
+                // Виправлення користувача підсилюють лише відповідну категорію; вплив обмежений.
+                const domainExamples = learnedDomain.get(def.name) || 0;
+                if (domainExamples) score += Math.min(3.5, 2.2 + (domainExamples - 1) * 0.65);
+                score += Math.min(2.0, (learnedWords.get(def.name)?.size || 0) * 0.35);
                 scores.set(def.name, score);
                 mins.set(def.name, def.key === 'nsfw' ? 4 : (def.key === 'social' ? 3.2 : 4.2));
             });
@@ -8861,9 +8896,11 @@ deleteSelected: 'Видалити вибрані', cancelSelect: 'Скасува
             // Порожнє поле означає свідоме очищення, а не повернення старого значення.
             item.title = document.getElementById('sheet-title').value.trim();
             item.note = document.getElementById('sheet-note').value.trim();
+            const previousCats = getItemCats(item).slice();
             const parsedCats = document.getElementById('sheet-cat').value.split(',').map(c => c.trim()).filter(Boolean);
             item.cats = Array.from(new Set(parsedCats));
             item.cat = item.cats[0] || '';
+            learnFromItem(item, previousCats);
             item.autoCat = false;
             item.userEdited = true;
             // Ручні категорії зберігаються, але більше не впливають на автоматичну класифікацію інших карток.
@@ -9202,11 +9239,13 @@ deleteSelected: 'Видалити вибрані', cancelSelect: 'Скасува
                 it.autoCat = false;
                 it.userEdited = true;
                 if (newCats.length > 0) {
+                    const previousCats = getItemCats(it).slice();
                     if (mode === 'replace') { it.cats = [...newCats]; it.cat = it.cats[0]; }
-                    else { 
+                    else {
                         const merged = Array.from(new Set([...(it.cats||[it.cat]), ...newCats]));
                         it.cats = merged; it.cat = merged[0];
                     }
+                    learnFromItem(it, previousCats);
                 }
                 
                 if (newTags.length > 0) {
