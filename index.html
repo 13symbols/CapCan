@@ -3268,7 +3268,6 @@ button.w-11.h-11 {
         'use strict';
         
 
-        const currentLang = 'uk';
         let currentCalDate = new Date();
         const MONTH_NAMES = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
         let highlightedDuplicateId = null;
@@ -3361,8 +3360,7 @@ button.w-11.h-11 {
                 menu: 'Меню', addBtn: 'Додати', random: 'Рандом',
                 foldersSection: 'Категорії', hashtagsSection: 'Хештеги',
                 catsSheetTitle: 'Усі категорії', tagsSheetTitle: 'Усі хештеги',
-                urlPlaceholder: 'https://www...',
-                allFolders: 'Усі посилання', importAi: 'Імпорт', exportHtml: 'Експорт',
+                allFolders: 'Усі посилання',
                 expHtmlSub: 'Для браузера', expJsonSub: 'Повний бекап',
                 openMain: 'Відкрити', openBrowser: 'Відкрити',
                 titleLabel: 'Назва', noteLabel: 'Нотатка', regenBtn: 'Оновити нотатку',
@@ -3377,7 +3375,7 @@ button.w-11.h-11 {
                 allLockedRandom: 'Усі посилання заблоковані для прямого переходу', duplicateFound: 'Дублікат! Вже є в базі: ',
                 aiAddedSingle: 'Додано у «{cat}» ({lang}) ✓', aiAddedOffline: 'Збережено в офлайн-чергу «Очікують мережі» ⏳',
                 aiImportReport: 'Імпорт: +{added} нових (дублікатів: {dups})', selectAll: 'Вибрати всі',
-                selectedCount: 'вибрано', deleteSelected: 'Видалити вибрані', cancelSelect: 'Скасувати',
+deleteSelected: 'Видалити вибрані', cancelSelect: 'Скасувати',
                 bulkDeleted: 'Видалено карток: ', homeReset: 'Показано всі посилання',
                 aboutSheetTitle: 'Як усе влаштовано', pinBtn: 'Закріпити на головному екрані',
                 pinnedToast: 'Закріплено у швидкій панелі на головній', unpinnedToast: 'Відкріплено зі швидкої панелі',
@@ -3392,9 +3390,6 @@ button.w-11.h-11 {
         function t(key) { return DICT.uk[key] || key; }
         function esc(str) {
             return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-        }
-        function escJsAttr(str) {
-            return esc(String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n'));
         }
         function sanitizeColor(c) {
             const s = String(c ?? '').trim();
@@ -4240,9 +4235,6 @@ button.w-11.h-11 {
             }, { passive: true, once: true });
         }
 
-        function _forceCloseAllUI() {
-            _hideSidebar(); _hideCatsSheet(); _hideTagsSheet(); _hideTagSettingsSheet(); _hideSettingsSheet(); _hideAppearanceSheet(); _hidePinbarSheet(); _hideBackupSheet(); _hideAboutSheet(); _hideCalendarSheet(); _hideEditSheet(); _hideDomainLinksSheet(); _hideBulkEditSheet(); _hideQRModal(); _hideConfirmModal();
-        }
 
         function openMobileSidebar() {
             _pushModalState();
@@ -6112,12 +6104,6 @@ button.w-11.h-11 {
             const val = cleanRawUrl(document.getElementById('sheet-url').value); if (!val) return; openExternalUrlInNewTab(val);
         }
 
-        function toggleExportChoiceBar() {
-            const bar = document.getElementById('export-choice-bar'); if (!bar) return;
-            const impBar = document.getElementById('import-choice-bar');
-            if (impBar && !impBar.classList.contains('hidden')) { impBar.classList.add('hidden'); impBar.classList.remove('flex'); }
-            if (bar.classList.contains('hidden')) { bar.classList.remove('hidden'); bar.classList.add('grid'); } else { bar.classList.add('hidden'); bar.classList.remove('grid'); }
-        }
 
         async function _exportFileAndroidAndShare(filename, contentStr, mimeType, toastMsg) {
             closeBackupSheet();
@@ -6802,9 +6788,6 @@ button.w-11.h-11 {
             return mainBrand;
         }
 
-        function detectSiteLanguage() {
-            return 'uk';
-        }
 
         function decodeUrlPathToHumanTopic(urlStr) {
             try {
@@ -7593,7 +7576,6 @@ button.w-11.h-11 {
         function openAiKeyPage() { const p = AI_PROVIDERS[_aiEl('ai-provider').value]; if (p && p.link) openExternalUrlInNewTab(p.link); }
 
         // ---- Повторний аналіз уже збережених посилань ----
-        const RESORT_UNDO_KEY = 'CapCan_resort_undo_v1';
         const AUTO_TITLE_SUFFIX = /^\s*—\s*(Книги та наука|Музика та аудіо|Кіно та серіали|Канали та спільноти|Технології та ІТ|Товар у каталозі|Дизайн-референс|Подорожі та маршрути|Фінанси та бізнес|Публікація|18\+ Контент|Веб-сторінка)\s*$/;
         let _resortMode = 'web', _resortRunning = false, _resortAbort = false, _resortArmed = false, _resortArmTimer = null;
         function _usableTitle(it) {
@@ -7762,14 +7744,6 @@ button.w-11.h-11 {
         }
         function _domainKeyForTags(item) {
             return String(item?.domain || '').toLowerCase().replace(/^www\./, '').replace(/^(?:m|mobile)\./, '').split(':')[0];
-        }
-        function _semanticItemsRelated(a, b) {
-            const A = _semanticTokenSet(a), B = _semanticTokenSet(b);
-            if (A.size < 2 || B.size < 2) return false;
-            let shared = 0;
-            A.forEach(t => { if (B.has(t)) shared++; });
-            const ratio = shared / Math.max(1, Math.min(A.size, B.size));
-            return shared >= 2 && ratio >= 0.22;
         }
         function _isTelegramPage(item) {
             const domain = _domainKeyForTags(item);
@@ -8418,23 +8392,6 @@ button.w-11.h-11 {
             await saveStateToStorage(true); renderFoldersInMenu(); renderApp(); closeBackupSheet(); showToast('Попередню базу відновлено ✓');
         }
 
-        function toggleImportChoiceBar() {
-            const bar = document.getElementById('import-choice-bar');
-            const expBar = document.getElementById('export-choice-bar');
-            if (!bar) return;
-            if (expBar && !expBar.classList.contains('hidden')) {
-                expBar.classList.add('hidden');
-                expBar.classList.remove('grid');
-            }
-            syncAutoSnapButtonUI();
-            if (bar.classList.contains('hidden')) {
-                bar.classList.remove('hidden');
-                bar.classList.add('flex');
-            } else {
-                bar.classList.add('hidden');
-                bar.classList.remove('flex');
-            }
-        }
 
         function triggerAIFileImport(mode = 'skip') {
             importDuplicateMode = mode === 'update' ? 'update' : 'skip';
@@ -9677,9 +9634,7 @@ button.w-11.h-11 {
                     case 'close-sidebar': closeMobileSidebar(); break;
                     case 'open-sidebar': openMobileSidebar(); break;
                     case 'reset-and-close-sidebar': resetToAllLinks(); closeMobileSidebar(); break;
-                    case 'reset-all': resetToAllLinks(); break;
                     case 'clear-search': clearSearchInput(); break;
-                    case 'open-random': openRandomLink(); break;
                     case 'open-cats-sheet': openCategoriesSheet(); break;
                     case 'close-cats-sheet': closeCategoriesSheet(); break;
                     case 'open-tags-sheet': openTagsSheet(); break;
@@ -9687,7 +9642,6 @@ button.w-11.h-11 {
                     case 'open-settings-sheet': openSettingsSheet(); break;
                     case 'close-settings-sheet': closeSettingsSheet(); break;
                     case 'set-font-scale': setFontScale(actionEl.dataset.scale); break;
-                    case 'set-import-dup-mode': setImportDupMode(actionEl.dataset.mode); break;
                     case 'trigger-import-file': triggerAIFileImport(importDuplicateMode); break;
                     case 'toggle-select-mode-from-sidebar': {
                         _ignoreNextNavEvent = true;
@@ -9748,7 +9702,6 @@ button.w-11.h-11 {
                     case 'tag-dock-rename': renameTagEverywhere(_activeDockTag); break;
                     case 'tag-dock-merge': startTagMerge(_activeDockTag); break;
                     case 'tag-dock-delete': deleteTagEverywhere(_activeDockTag); break;
-                    case 'tag-dock-close': hideTagActionDock(); break;
                     case 'cancel-tag-merge': cancelTagMerge(); break;
                     case 'close-pinbar-sheet': closePinbarSheet(); break;
                     case 'set-pinbar-mode': setPinBarMode(actionEl.dataset.mode); break;
@@ -9788,15 +9741,11 @@ button.w-11.h-11 {
                     case 'set-sort': setSortMode(actionEl.dataset.mode); break;
                     case 'set-cats-sort': setCatsSortMode(actionEl.dataset.mode); break;
                     case 'set-tags-sort': setTagsSortMode(actionEl.dataset.mode); break;
-                    case 'cycle-font': cycleFontScale(); break;
                     case 'export-html': exportBrowserBookmarks(); break;
                     case 'export-json': exportFullJsonBackup(); break;
-                    case 'trigger-import': toggleImportChoiceBar(); break;
-                    case 'import-with-mode': triggerAIFileImport(actionEl.dataset.mode); break;
                     case 'restore-auto-snapshot': restoreFromAutoSnapshot(); break;
                     case 'diagnose-database': diagnoseDatabase(); break;
                     case 'restore-pre-import': restorePreImportSnapshot(); break;
-                    case 'toggle-export-bar': toggleExportChoiceBar(); break;
                     case 'delete-demo-items': {
                         requestDeleteDemoItems();
                         break;
@@ -9818,7 +9767,6 @@ button.w-11.h-11 {
                     }
                     case 'process-offline': processOfflineQueue(true); break;
                     case 'toggle-select-mode': toggleSelectMode(); break;
-                    case 'add-link': addLinkByAI(false); break;
                     case 'omnibox-action': handleOmniboxAction(); break;
                     case 'ambiguous-save': addLinkByAI(true); break;
                     case 'ambiguous-search': hideAmbiguousPrompt(); renderApp(); break;
@@ -9865,12 +9813,6 @@ button.w-11.h-11 {
                         setTimeout(() => openItemById(id), 100);
                         break;
                     }
-                    case 'cal-show-qr': {
-                        const id = Number(actionEl.dataset.id);
-                        closeCalendarSheet();
-                        setTimeout(() => showQRCode(id), 100);
-                        break;
-                    }
                     case 'cal-open-edit': {
                         const id = Number(actionEl.dataset.id);
                         closeCalendarSheet();
@@ -9883,12 +9825,6 @@ button.w-11.h-11 {
                         const id = Number(actionEl.dataset.id);
                         closeDomainLinksSheet();
                         setTimeout(() => openItemById(id), 100);
-                        break;
-                    }
-                    case 'domain-show-qr': {
-                        const id = Number(actionEl.dataset.id);
-                        closeDomainLinksSheet();
-                        setTimeout(() => showQRCode(id), 100);
                         break;
                     }
                     case 'domain-open-edit': {
